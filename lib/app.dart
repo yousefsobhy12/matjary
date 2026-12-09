@@ -6,20 +6,25 @@ import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:matjary/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:matjary/core/theme/app_theme.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 
 /// The root widget of Matjary.
 ///
 /// Language and theme come from the [PreferencesCubit] above the whole
 /// app, so switching either rebuilds every screen — including the
 /// text direction, which Flutter derives from the locale (Arabic is
-/// RTL, English is LTR).
+/// RTL, English is LTR). The [AuthCubit] sits beside it: the session
+/// is app-wide, and the router guards read the same instance.
 class MatjaryApp extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: getIt<PreferencesCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: getIt<PreferencesCubit>()),
+        BlocProvider.value(value: getIt<AuthCubit>()),
+      ],
       child: BlocBuilder<PreferencesCubit, PreferencesState>(
         // A save error must not rebuild the whole app.
         buildWhen: (previous, current) =>

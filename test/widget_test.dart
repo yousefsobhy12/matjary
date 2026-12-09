@@ -6,6 +6,7 @@ import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
 import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 
+import 'helpers/fake_auth_repository.dart';
 import 'helpers/fake_preferences_repository.dart';
 
 void main() {
@@ -19,7 +20,10 @@ void main() {
         themeMode: AppThemeMode.light,
       ),
     );
-    await configureDependencies(preferencesRepository: repository);
+    await configureDependencies(
+      preferencesRepository: repository,
+      authRepository: FakeAuthRepository(),
+    );
     await getIt<PreferencesCubit>().load();
   });
 
@@ -41,12 +45,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('S6 and S7'), findsOneWidget);
 
+    // The cart needs an account: a guest lands on sign-in instead.
     await tester.tap(find.text('Cart'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    // The demo account signs in with one tap and returns to the cart.
+    await tester.tap(find.text('Try the demo account'));
     await tester.pumpAndSettle();
     expect(find.textContaining('S10'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    expect(find.text('Demo Customer'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Settings'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('Theme'), findsOneWidget);
@@ -99,6 +115,15 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    // Guests see the sign-in prompt above the settings.
+    expect(find.text('You are browsing as a guest'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Dark'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Dark'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();

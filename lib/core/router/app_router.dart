@@ -1,8 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/router/route_error_page.dart';
 import 'package:matjary/core/router/shell_page.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
+import 'package:matjary/features/auth/presentation/pages/forgot_password_page.dart';
+import 'package:matjary/features/auth/presentation/pages/login_page.dart';
+import 'package:matjary/features/auth/presentation/pages/register_page.dart';
+import 'package:matjary/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:matjary/features/cart/presentation/pages/cart_page.dart';
 import 'package:matjary/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:matjary/features/home/presentation/pages/start_page.dart';
@@ -10,14 +18,34 @@ import 'package:matjary/features/profile/presentation/pages/profile_page.dart';
 import 'package:matjary/features/wishlist/presentation/pages/wishlist_page.dart';
 
 /// The app router. Guest browsing is the default (see the project
-/// scope); routes that need sign-in get a redirect guard in S5, when
-/// auth exists to guard with.
-GoRouter createAppRouter() {
+/// scope): home, catalog and profile stay open, wishlist and cart
+/// redirect guests to sign-in (carrying where to return), and the
+/// auth screens sit outside the shell without the bottom nav.
+GoRouter createAppRouter(AuthCubit authCubit) {
   return GoRouter(
     initialLocation: AppRoutes.home,
     debugLogDiagnostics: kDebugMode,
+    refreshListenable: _AuthRefreshListenable(authCubit),
+    redirect: (context, state) => _redirect(authCubit.state, state),
     errorBuilder: (context, state) => const RouteErrorPage(),
     routes: [
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) =>
+            LoginPage(returnTo: state.uri.queryParameters['from']),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => const ResetPasswordPage(),
+      ),
       // The tabs. Each one keeps its own pages and state while hidden,
       // and is built on its first visit. The order must match
       // `AppNavTab`.
@@ -59,8 +87,8 @@ GoRouter createAppRouter() {
           ),
           StatefulShellBranch(
             routes: [
-              // The preferences cubit lives above the whole app, so the
-              // settings here need no provider of their own.
+              // The cubits live above the whole app, so the account
+              // section and settings here need no providers of their own.
               GoRoute(
                 path: AppRoutes.profile,
                 builder: (context, state) => const ProfilePage(),
@@ -71,4 +99,64 @@ GoRouter createAppRouter() {
       ),
     ],
   );
+}
+
+/// The route guards, in one place:
+///
+/// - A password-recovery session goes to set a new password, from
+///   wherever the deep link landed.
+/// - Guests hitting a protected tab go to sign-in and return after.
+/// - Signed-in users hitting an auth screen go to their profile (or
+///   back where the guard sent them from).
+/// - The reset screen without a recovery session goes to request a
+///   link first.
+/// - While the session is still restoring ([AuthStatus.unknown])
+///   nothing is redirected; the refresh re-runs this as soon as the
+///   restored state is known, so a signed-in user is never bounced.
+String? _redirect(AuthState auth, GoRouterState state) {
+  final path = state.uri.path;
+
+  if (auth.status == AuthStatus.passwordRecovery) {
+    return path == AppRoutes.resetPassword ? null : AppRoutes.resetPassword;
+  }
+
+  if (path == AppRoutes.resetPassword) {
+    return switch (auth.status) {
+      AuthStatus.signedIn => AppRoutes.profile,
+      AuthStatus.guest => AppRoutes.forgotPassword,
+      _ => null,
+    };
+  }
+
+  if (AppRoutes.protectedPaths.contains(path) &&
+      auth.status == AuthStatus.guest) {
+    return AppRoutes.loginLocation(returnTo: path);
+  }
+
+  if (AppRoutes.authPaths.contains(path) &&
+      auth.status == AuthStatus.signedIn) {
+    return AppRoutes.safeReturnTo(state.uri.queryParameters['from']) ??
+        AppRoutes.profile;
+  }
+
+  return null;
+}
+
+/// Re-runs the guards when the session status changes (sign-in,
+/// sign-out, recovery deep link, restored session).
+class _AuthRefreshListenable extends ChangeNotifier {
+  new(AuthCubit cubit) {
+    _subscription = cubit.stream
+        .map((state) => state.status)
+        .distinct()
+        .listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<AuthStatus> _subscription;
+
+  @override
+  void dispose() {
+    unawaited(_subscription.cancel());
+    super.dispose();
+  }
 }

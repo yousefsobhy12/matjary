@@ -23,21 +23,18 @@ class SupabaseAuthDataSource implements AuthRemoteDataSource {
   @override
   Stream<AuthChange> authStateChanges() {
     return _client.auth.onAuthStateChange.map(
-      (state) => AuthChange(
-        switch (state.event) {
-          supabase.AuthChangeEvent.initialSession => AuthChangeKind.initial,
-          supabase.AuthChangeEvent.signedIn => AuthChangeKind.signedIn,
-          supabase.AuthChangeEvent.signedOut => AuthChangeKind.signedOut,
-          supabase.AuthChangeEvent.passwordRecovery =>
-            AuthChangeKind.passwordRecovery,
-          supabase.AuthChangeEvent.userUpdated => AuthChangeKind.userUpdated,
-          supabase.AuthChangeEvent.tokenRefreshed => AuthChangeKind.signedIn,
-          // Deprecated / MFA events carry no session change we act on;
-          // reporting the current user keeps the state truthful.
-          _ => AuthChangeKind.userUpdated,
-        },
-        _toAppUser(state.session?.user),
-      ),
+      (state) => AuthChange(switch (state.event) {
+        supabase.AuthChangeEvent.initialSession => AuthChangeKind.initial,
+        supabase.AuthChangeEvent.signedIn => AuthChangeKind.signedIn,
+        supabase.AuthChangeEvent.signedOut => AuthChangeKind.signedOut,
+        supabase.AuthChangeEvent.passwordRecovery =>
+          AuthChangeKind.passwordRecovery,
+        supabase.AuthChangeEvent.userUpdated => AuthChangeKind.userUpdated,
+        supabase.AuthChangeEvent.tokenRefreshed => AuthChangeKind.signedIn,
+        // Deprecated / MFA events carry no session change we act on;
+        // reporting the current user keeps the state truthful.
+        _ => AuthChangeKind.userUpdated,
+      }, _toAppUser(state.session?.user)),
     );
   }
 

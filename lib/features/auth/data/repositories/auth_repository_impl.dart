@@ -159,18 +159,21 @@ Failure mapAuthError(Object error) {
         const InvalidCredentialsFailure(),
       _ when message.contains('email not confirmed') =>
         const EmailNotConfirmedFailure(),
-      _ when message.contains('already registered') ||
-            message.contains('already exists') =>
+      _
+          when message.contains('already registered') ||
+              message.contains('already exists') =>
         const EmailAlreadyRegisteredFailure(),
-      _ when message.contains('password') &&
-            (message.contains('weak') ||
-                message.contains('at least') ||
-                message.contains('should be')) =>
+      _
+          when message.contains('password') &&
+              (message.contains('weak') ||
+                  message.contains('at least') ||
+                  message.contains('should be')) =>
         const WeakPasswordFailure(),
-      _ when message.contains('socketexception') ||
-            message.contains('failed host lookup') ||
-            message.contains('connection') ||
-            message.contains('network') =>
+      _
+          when message.contains('socketexception') ||
+              message.contains('failed host lookup') ||
+              message.contains('connection') ||
+              message.contains('network') =>
         const NetworkFailure(),
       _ => const UnexpectedFailure(),
     };
