@@ -67,10 +67,10 @@ class AppColors extends ThemeExtension<AppColors> {
   );
 
   static const dark = AppColors(
-    // Deep navy, not pure black: the dark mode is dark blue by request.
-    background: Color(0xFF0A1628),
-    surface: Color(0xFF12233C),
-    surfaceMuted: Color(0xFF1B3050),
+    // Deep violet-navy picked by Yousef for the dark mode trial.
+    background: Color(0xFF100B20),
+    surface: Color(0xFF1A1430),
+    surfaceMuted: Color(0xFF251D42),
     // Lightened so it stays vivid and readable on the navy background.
     primary: Color(0xFF6FA8F5), // 7.42:1 on background
     onPrimary: Color(0xFF06182E), // 7.30:1 on primary
