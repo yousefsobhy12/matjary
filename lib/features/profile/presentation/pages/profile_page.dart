@@ -33,7 +33,12 @@ class ProfilePage extends StatelessWidget {
         listenWhen: (previous, current) =>
             (previous.notice != current.notice &&
                 current.notice == AuthNotice.profileSaved) ||
-            (previous.failure != current.failure && current.failure != null),
+            // Failures only while signed in (profile save, sign-out):
+            // a guest's login failure is the login screen's banner,
+            // not a snackbar from the profile underneath it.
+            (previous.failure != current.failure &&
+                current.failure != null &&
+                current.isSignedIn),
         listener: (context, state) {
           final message = state.notice == AuthNotice.profileSaved
               ? l10n.profileSaved

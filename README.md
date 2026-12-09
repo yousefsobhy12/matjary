@@ -6,10 +6,11 @@ home goods, and personal care.
 
 ## Status
 
-Early development. Session S1 (project setup) is done: feature-first
-structure, core dependencies, and strict lints. The catalog, cart,
-checkout, payment, and order tracking are planned in later sessions and
-are not implemented yet.
+Early development. Done so far: project setup, design tokens and
+glass surfaces, Arabic/English localization with the app shell, the
+Supabase backend (schema, RLS, order RPCs, seed), and auth with a
+basic profile. The catalog, cart, checkout, payment, and order
+tracking are planned in later sessions and are not implemented yet.
 
 ## Tech stack
 
@@ -18,16 +19,23 @@ are not implemented yet.
 - Dependency injection: `get_it`
 - Navigation: `go_router`
 - Error handling: `fpdart` (`Either<Failure, T>`)
-- Backend (planned): Supabase (Auth, Postgres with RLS, Storage)
+- Backend: Supabase (Auth, Postgres with RLS, Storage)
 - Tests: `bloc_test`, `mocktail`
 - Lints: `very_good_analysis`
 
 ## Getting started
 
-```sh
+```powershell
 flutter pub get
-flutter run
+flutter run --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ```
+
+Only the publishable key goes to the app, via `--dart-define`; never
+the service-role key. Without the defines the app opens for guest
+browsing and account actions report the missing configuration.
+
+Demo account (one tap from the login screen, intentionally public):
+`demo@matjary.app` / `MatjaryDemo123!`.
 
 Run the checks with:
 

@@ -169,7 +169,7 @@ python scripts/upload_product_images.py
 Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY
 ```
 
-## App configuration (later sessions)
+## App configuration
 
 The Flutter app receives only the public project URL and the publishable
 (anon) key, via `--dart-define` — RLS is what protects the data:
@@ -179,6 +179,36 @@ flutter run --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co --dart-
 ```
 
 Never pass the service-role key to the app, in any build flavor.
+Without both defines the app still opens for guest browsing and
+account actions report the missing configuration instead of crashing.
+
+## Auth configuration (S5)
+
+Email + password auth, with these project settings (Supabase
+dashboard → Authentication, or the Management API
+`PATCH /v1/projects/<ref>/config/auth`):
+
+- Email provider enabled, sign-ups open, **email confirmation on**
+  (`mailer_autoconfirm: false`): a new account has no session until
+  the confirmation link is opened, and the app says so.
+- Minimum password length 6 (the app validates the same).
+- Redirect allow-list contains exactly `matjary://auth-callback/`
+  (trailing slash included — without it the value is silently not
+  stored). Confirmation and password-recovery emails return through
+  this deep link; Android declares a matching intent-filter for the
+  `matjary` scheme, and the app routes a recovery session to the
+  set-new-password screen.
+
+Sign-up sends `full_name` in the user metadata, which the
+`handle_new_user` trigger copies into `profiles`. The app reads and
+updates only its own profile row (RLS), and wishlist/cart routes
+redirect guests to sign-in while home, catalog and profile stay open.
+
+Demo account for clients: `demo@matjary.app` / `MatjaryDemo123!`,
+entered with one tap from the login screen. The credentials are
+intentionally public; the account holds no real data. It is created
+and email-confirmed by the project owner on the Supabase project —
+if it stops working, recreate it there with these values.
 
 ## Verification
 

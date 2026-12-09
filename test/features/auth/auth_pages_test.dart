@@ -1,0 +1,160 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:matjary/app.dart';
+import 'package:matjary/core/di/injection.dart';
+import 'package:matjary/core/errors/failure.dart';
+import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
+import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
+
+import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_preferences_repository.dart';
+
+void main() {
+  late FakeAuthRepository authRepository;
+
+  Future<void> setUpApp(WidgetTester tester, {FakeAuthRepository? auth}) async {
+    await getIt.reset();
+    authRepository = auth ?? FakeAuthRepository();
+    await configureDependencies(
+      preferencesRepository: FakePreferencesRepository(
+        const AppPreferences(
+          language: AppLanguage.english,
+          themeMode: AppThemeMode.light,
+        ),
+      ),
+      authRepository: authRepository,
+    );
+    await getIt<PreferencesCubit>().load();
+    await tester.pumpWidget(const MatjaryApp());
+    await tester.pumpAndSettle();
+  }
+
+  tearDown(getIt.reset);
+
+  Finder field(String label) => find.widgetWithText(TextFormField, label);
+
+  Future<void> openLogin(WidgetTester tester) async {
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+  }
+
+  testWidgets('login validates before calling the backend', (tester) async {
+    await setUpApp(tester);
+    await openLogin(tester);
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your email.'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget);
+    expect(authRepository.signInCalls, 0);
+
+    await tester.enterText(field('Email'), 'not-an-email');
+    await tester.enterText(field('Password'), 'secret1');
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+    expect(authRepository.signInCalls, 0);
+  });
+
+  testWidgets('login failure shows the localized message', (tester) async {
+    await setUpApp(
+      tester,
+      auth: FakeAuthRepository()..failure = const InvalidCredentialsFailure(),
+    );
+    await openLogin(tester);
+
+    await tester.enterText(field('Email'), 'user@example.com');
+    await tester.enterText(field('Password'), 'wrong-password');
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Email or password is incorrect.'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
+  });
+
+  testWidgets('register explains the confirmation email', (tester) async {
+    await setUpApp(tester);
+    await openLogin(tester);
+
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create account'), findsWidgets);
+
+    await tester.enterText(field('Full name'), 'Yousef');
+    await tester.enterText(field('Email'), 'user@example.com');
+    await tester.enterText(field('Password'), 'secret1');
+    await tester.enterText(field('Confirm password'), 'secret2');
+    await tester.tap(find.text('Create account').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Passwords do not match.'), findsOneWidget);
+
+    await tester.enterText(field('Confirm password'), 'secret1');
+    await tester.tap(find.text('Create account').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Check your email'), findsOneWidget);
+    expect(find.text('Back to sign in'), findsOneWidget);
+  });
+
+  testWidgets('forgot password sends the reset link', (tester) async {
+    await setUpApp(tester);
+    await openLogin(tester);
+
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Forgot password'), findsOneWidget);
+
+    await tester.enterText(field('Email'), 'user@example.com');
+    await tester.tap(find.text('Send reset link'));
+    await tester.pumpAndSettle();
+
+    expect(authRepository.lastResetEmail, 'user@example.com');
+    expect(find.textContaining('reset link is on its way'), findsOneWidget);
+  });
+
+  testWidgets('signed-in profile edits, saves and signs out', (tester) async {
+    await setUpApp(
+      tester,
+      auth: FakeAuthRepository(
+        user: FakeAuthRepository.demoUser,
+        profile: FakeAuthRepository.demoProfile,
+      ),
+    );
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo Customer'), findsWidgets);
+    expect(find.text('demo@matjary.app'), findsOneWidget);
+
+    await tester.enterText(field('Full name'), 'Renamed Customer');
+    await tester.scrollUntilVisible(
+      find.text('Save changes'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile saved.'), findsOneWidget);
+    expect(find.text('Renamed Customer'), findsWidgets);
+
+    await tester.scrollUntilVisible(
+      find.text('Sign out'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out?'), findsOneWidget);
+
+    await tester.tap(find.text('Sign out').last);
+    await tester.pumpAndSettle();
+    expect(authRepository.signOutCalls, 1);
+    expect(find.text('You are browsing as a guest'), findsOneWidget);
+  });
+}
