@@ -104,11 +104,89 @@ abstract class AppLocalizations {
   /// **'Matjary'**
   String get appTitle;
 
+  /// No description provided for @authConfirmationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Check your email and open the confirmation link, then sign in.'**
+  String get authConfirmationRequired;
+
+  /// No description provided for @authForgotSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account email and we will send you a link to set a new password.'**
+  String get authForgotSubtitle;
+
+  /// No description provided for @authForgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get authForgotTitle;
+
+  /// No description provided for @authLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your wishlist, cart and orders.'**
+  String get authLoginSubtitle;
+
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get authLoginTitle;
+
+  /// No description provided for @authPasswordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated. You are signed in.'**
+  String get authPasswordUpdated;
+
+  /// No description provided for @authRegisterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account to save your wishlist, cart and orders.'**
+  String get authRegisterSubtitle;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authResetEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If this email has an account, a password reset link is on its way. Check your inbox.'**
+  String get authResetEmailSent;
+
+  /// No description provided for @authResetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password for your account.'**
+  String get authResetSubtitle;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get authResetTitle;
+
   /// No description provided for @backToHome.
   ///
   /// In en, this message translates to:
   /// **'Back to home'**
   String get backToHome;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignIn;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
 
   /// No description provided for @cartPlaceholderBody.
   ///
@@ -139,6 +217,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPassword;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @demoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap, no sign-up needed.'**
+  String get demoHint;
+
+  /// No description provided for @demoSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the demo account'**
+  String get demoSignIn;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get emailHint;
+
+  /// No description provided for @failureConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'Account features are not configured in this build. Guest browsing still works.'**
+  String get failureConfiguration;
+
+  /// No description provided for @failureEmailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Try signing in instead.'**
+  String get failureEmailAlreadyRegistered;
+
+  /// No description provided for @failureEmailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email first: open the link we sent you, then sign in.'**
+  String get failureEmailNotConfirmed;
+
+  /// No description provided for @failureInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is incorrect.'**
+  String get failureInvalidCredentials;
+
+  /// No description provided for @failureNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get failureNetwork;
+
+  /// No description provided for @failureRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a little and try again.'**
+  String get failureRateLimit;
+
+  /// No description provided for @failureServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The store server could not complete this. Try again shortly.'**
+  String get failureServer;
+
+  /// No description provided for @failureSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Sign in again.'**
+  String get failureSessionExpired;
+
+  /// No description provided for @failureUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get failureUnexpected;
+
+  /// No description provided for @failureWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too weak. Use at least 6 characters.'**
+  String get failureWeakPassword;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @fullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get fullNameHint;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get haveAccount;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
 
   /// No description provided for @language.
   ///
@@ -194,11 +404,83 @@ abstract class AppLocalizations {
   /// **'Wishlist'**
   String get navWishlist;
 
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @noAccountYet.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Matjary?'**
+  String get noAccountYet;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters'**
+  String get passwordHint;
+
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (optional)'**
+  String get phone;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'01xxxxxxxxx'**
+  String get phoneHint;
+
+  /// No description provided for @profileGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save your wishlist and cart, place orders and track them. Browsing stays open without an account.'**
+  String get profileGuestBody;
+
+  /// No description provided for @profileGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are browsing as a guest'**
+  String get profileGuestTitle;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your profile.'**
+  String get profileLoadError;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved.'**
+  String get profileSaved;
+
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:
   /// **'Profile'**
   String get profileTitle;
+
+  /// No description provided for @resetPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get resetPasswordAction;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
 
   /// No description provided for @routeErrorBody.
   ///
@@ -212,17 +494,35 @@ abstract class AppLocalizations {
   /// **'Page not found'**
   String get routeErrorTitle;
 
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
   /// **'Search products'**
   String get searchHint;
 
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get sendResetLink;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsTitle;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
 
   /// No description provided for @showcaseAll.
   ///
@@ -368,6 +668,30 @@ abstract class AppLocalizations {
   /// **'Typography'**
   String get showcaseTypography;
 
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign back in any time. Your wishlist, cart and orders stay saved on your account.'**
+  String get signOutConfirmBody;
+
+  /// No description provided for @signOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmTitle;
+
   /// No description provided for @theme.
   ///
   /// In en, this message translates to:
@@ -397,6 +721,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch theme'**
   String get themeToggleTooltip;
+
+  /// No description provided for @validationConfirmRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the password.'**
+  String get validationConfirmRequired;
+
+  /// No description provided for @validationEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get validationEmailInvalid;
+
+  /// No description provided for @validationEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email.'**
+  String get validationEmailRequired;
+
+  /// No description provided for @validationNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get validationNameRequired;
+
+  /// No description provided for @validationPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get validationPasswordRequired;
+
+  /// No description provided for @validationPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 6 characters.'**
+  String get validationPasswordTooShort;
+
+  /// No description provided for @validationPasswordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get validationPasswordsDoNotMatch;
 
   /// No description provided for @wishlistPlaceholderBody.
   ///

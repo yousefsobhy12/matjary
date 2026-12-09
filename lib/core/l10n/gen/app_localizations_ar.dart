@@ -13,7 +13,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'متجري';
 
   @override
+  String get authConfirmationRequired =>
+      'تم إنشاء الحساب. راجع إيميلك وافتح رابط التأكيد، وبعدين سجّل دخولك.';
+
+  @override
+  String get authForgotSubtitle =>
+      'اكتب إيميل حسابك وهنبعتلك رابط تعيّن منه كلمة سر جديدة.';
+
+  @override
+  String get authForgotTitle => 'نسيت كلمة السر';
+
+  @override
+  String get authLoginSubtitle => 'سجّل دخولك عشان تشوف مفضلتك وسلتك وطلباتك.';
+
+  @override
+  String get authLoginTitle => 'أهلاً بعودتك';
+
+  @override
+  String get authPasswordUpdated => 'تم تحديث كلمة السر، وانت مسجّل دخولك.';
+
+  @override
+  String get authRegisterSubtitle =>
+      'اعمل حساب عشان تحفظ مفضلتك وسلتك وطلباتك.';
+
+  @override
+  String get authRegisterTitle => 'إنشاء حساب';
+
+  @override
+  String get authResetEmailSent =>
+      'لو الإيميل ده ليه حساب، رابط استعادة كلمة السر في الطريق. راجع بريدك.';
+
+  @override
+  String get authResetSubtitle => 'اختار كلمة سر جديدة لحسابك.';
+
+  @override
+  String get authResetTitle => 'تعيين كلمة سر جديدة';
+
+  @override
   String get backToHome => 'العودة للرئيسية';
+
+  @override
+  String get backToSignIn => 'العودة لتسجيل الدخول';
+
+  @override
+  String get cancel => 'إلغاء';
 
   @override
   String get cartPlaceholderBody =>
@@ -31,6 +74,77 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get close => 'إغلاق';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة السر';
+
+  @override
+  String get createAccount => 'إنشاء الحساب';
+
+  @override
+  String get demoHint => 'بضغطة واحدة، من غير تسجيل.';
+
+  @override
+  String get demoSignIn => 'جرّب الحساب التجريبي';
+
+  @override
+  String get editProfile => 'تعديل البيانات';
+
+  @override
+  String get email => 'الإيميل';
+
+  @override
+  String get emailHint => 'you@example.com';
+
+  @override
+  String get failureConfiguration =>
+      'ميزات الحساب مش مهيأة في النسخة دي. التصفح كزائر شغال عادي.';
+
+  @override
+  String get failureEmailAlreadyRegistered =>
+      'الإيميل ده ليه حساب بالفعل. جرّب تسجّل دخولك بدل كده.';
+
+  @override
+  String get failureEmailNotConfirmed =>
+      'أكّد إيميلك الأول: افتح الرابط اللي بعتناهولك، وبعدين سجّل دخولك.';
+
+  @override
+  String get failureInvalidCredentials => 'الإيميل أو كلمة السر غلط.';
+
+  @override
+  String get failureNetwork => 'مفيش اتصال. راجع الإنترنت وحاول تاني.';
+
+  @override
+  String get failureRateLimit => 'محاولات كتير. استنى شوية وحاول تاني.';
+
+  @override
+  String get failureServer =>
+      'سيرفر المتجر مقدرش يكمّل العملية. حاول تاني بعد شوية.';
+
+  @override
+  String get failureSessionExpired => 'جلستك انتهت. سجّل دخولك تاني.';
+
+  @override
+  String get failureUnexpected => 'حصلت مشكلة. حاول تاني.';
+
+  @override
+  String get failureWeakPassword =>
+      'كلمة السر دي ضعيفة. استخدم 6 حروف على الأقل.';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة السر؟';
+
+  @override
+  String get fullName => 'الاسم بالكامل';
+
+  @override
+  String get fullNameHint => 'اسمك';
+
+  @override
+  String get haveAccount => 'عندك حساب بالفعل؟';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة السر';
 
   @override
   String get language => 'اللغة';
@@ -60,7 +174,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navWishlist => 'المفضلة';
 
   @override
+  String get newPassword => 'كلمة السر الجديدة';
+
+  @override
+  String get noAccountYet => 'جديد على متجري؟';
+
+  @override
+  String get password => 'كلمة السر';
+
+  @override
+  String get passwordHint => '6 حروف على الأقل';
+
+  @override
+  String get phone => 'رقم التليفون (اختياري)';
+
+  @override
+  String get phoneHint => '01xxxxxxxxx';
+
+  @override
+  String get profileGuestBody =>
+      'سجّل دخولك عشان تحفظ مفضلتك وسلتك وتطلب وتتابع طلباتك. التصفح مفتوح من غير حساب.';
+
+  @override
+  String get profileGuestTitle => 'انت بتتصفح كزائر';
+
+  @override
+  String get profileLoadError => 'مقدرناش نحمّل بياناتك.';
+
+  @override
+  String get profileSaved => 'تم حفظ البيانات.';
+
+  @override
   String get profileTitle => 'حسابي';
+
+  @override
+  String get resetPasswordAction => 'حفظ كلمة السر الجديدة';
+
+  @override
+  String get retry => 'حاول تاني';
 
   @override
   String get routeErrorBody => 'هذا الرابط لا يؤدي إلى أي مكان في متجري.';
@@ -69,10 +220,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get routeErrorTitle => 'الصفحة غير موجودة';
 
   @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
   String get searchHint => 'ابحث عن منتج';
 
   @override
+  String get sendResetLink => 'إرسال رابط الاستعادة';
+
+  @override
   String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get showPassword => 'إظهار كلمة السر';
 
   @override
   String get showcaseAll => 'الكل';
@@ -151,6 +311,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showcaseTypography => 'الخطوط';
 
   @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get signOutConfirmBody =>
+      'تقدر ترجع تسجّل دخولك في أي وقت. مفضلتك وسلتك وطلباتك محفوظة على حسابك.';
+
+  @override
+  String get signOutConfirmTitle => 'تسجيل الخروج؟';
+
+  @override
   String get theme => 'المظهر';
 
   @override
@@ -164,6 +337,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeToggleTooltip => 'تبديل الثيم';
+
+  @override
+  String get validationConfirmRequired => 'كرّر كلمة السر.';
+
+  @override
+  String get validationEmailInvalid => 'اكتب إيميل صحيح.';
+
+  @override
+  String get validationEmailRequired => 'اكتب إيميلك.';
+
+  @override
+  String get validationNameRequired => 'اكتب اسمك.';
+
+  @override
+  String get validationPasswordRequired => 'اكتب كلمة السر.';
+
+  @override
+  String get validationPasswordTooShort => 'استخدم 6 حروف على الأقل.';
+
+  @override
+  String get validationPasswordsDoNotMatch => 'كلمتا السر مش متطابقتين.';
 
   @override
   String get wishlistPlaceholderBody => 'الهيكل جاهز. المنتجات المحفوظة في S9.';

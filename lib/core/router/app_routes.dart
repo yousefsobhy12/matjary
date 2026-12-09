@@ -7,6 +7,40 @@ abstract final class AppRoutes {
   static const wishlist = '/wishlist';
   static const cart = '/cart';
   static const profile = '/profile';
+
+  // Auth screens live outside the shell (no bottom nav).
+  static const login = '/login';
+  static const register = '/register';
+  static const forgotPassword = '/forgot-password';
+  static const resetPassword = '/reset-password';
+
+  /// Tabs that need a signed-in account. Home, catalog and profile
+  /// stay open to guests (profile shows the sign-in prompt there).
+  static const Set<String> protectedPaths = {wishlist, cart};
+
+  static const Set<String> authPaths = {
+    login,
+    register,
+    forgotPassword,
+    resetPassword,
+  };
+
+  /// The login location carrying where to return after sign-in.
+  static String loginLocation({String? returnTo}) {
+    if (returnTo == null || returnTo.isEmpty) return login;
+    return Uri(path: login, queryParameters: {'from': returnTo}).toString();
+  }
+
+  /// A return location is honored only when it is an internal path
+  /// outside the auth screens, so a crafted link cannot bounce the
+  /// user somewhere unexpected after sign-in.
+  static String? safeReturnTo(String? location) {
+    if (location == null) return null;
+    if (!location.startsWith('/') || location.startsWith('//')) return null;
+    final path = Uri.tryParse(location)?.path;
+    if (path == null || authPaths.contains(path)) return null;
+    return location;
+  }
 }
 
 /// The shell tabs, in bar order. The router branches follow this order.
