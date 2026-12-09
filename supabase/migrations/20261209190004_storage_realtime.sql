@@ -10,14 +10,11 @@ insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
 on conflict (id) do nothing;
 
--- Public read for this bucket only. (For a public bucket this policy also
--- covers listing via the API; direct file URLs work regardless.)
+-- No SELECT policy on storage.objects: a public bucket already serves
+-- direct file URLs without auth, and a broad select policy would also let
+-- clients list every file in the bucket via the API, which the app never
+-- needs (image paths come from the catalog tables).
 drop policy if exists product_images_public_read on storage.objects;
-create policy product_images_public_read
-  on storage.objects
-  for select
-  to anon, authenticated
-  using (bucket_id = 'product-images');
 
 -- Live order status + courier tracking in the app. RLS still applies to
 -- realtime payloads, so a user only receives their own orders/tracking
