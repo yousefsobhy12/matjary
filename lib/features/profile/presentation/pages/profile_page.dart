@@ -371,6 +371,7 @@ class _SettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
 
     return BlocBuilder<PreferencesCubit, PreferencesState>(
       builder: (context, state) {
@@ -384,45 +385,53 @@ class _SettingsSection extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(l10n.language, style: textTheme.titleMedium),
+                    _SettingLabel(icon: Icons.language, label: l10n.language),
                     const SizedBox(height: AppSpacing.s12),
-                    Wrap(
-                      spacing: AppSpacing.s8,
-                      children: [
-                        ChoiceChip(
+                    SegmentedButton<AppLanguage>(
+                      segments: [
+                        ButtonSegment(
+                          value: AppLanguage.arabic,
                           label: Text(l10n.languageArabic),
-                          selected: state.language == AppLanguage.arabic,
-                          onSelected: (_) =>
-                              unawaited(cubit.setLanguage(AppLanguage.arabic)),
                         ),
-                        ChoiceChip(
+                        ButtonSegment(
+                          value: AppLanguage.english,
                           label: Text(l10n.languageEnglish),
-                          selected: state.language == AppLanguage.english,
-                          onSelected: (_) =>
-                              unawaited(cubit.setLanguage(AppLanguage.english)),
                         ),
                       ],
+                      selected: {state.language},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (selection) =>
+                          unawaited(cubit.setLanguage(selection.first)),
                     ),
                     const SizedBox(height: AppSpacing.s24),
-                    Text(l10n.theme, style: textTheme.titleMedium),
+                    Divider(color: colors.surfaceMuted, height: 1),
+                    const SizedBox(height: AppSpacing.s24),
+                    _SettingLabel(
+                      icon: Icons.brightness_6_outlined,
+                      label: l10n.theme,
+                    ),
                     const SizedBox(height: AppSpacing.s12),
-                    Wrap(
-                      spacing: AppSpacing.s8,
-                      children: [
-                        for (final (mode, label) in [
-                          (AppThemeMode.system, l10n.themeSystem),
-                          (AppThemeMode.light, l10n.themeLight),
-                          (AppThemeMode.dark, l10n.themeDark),
-                        ])
-                          ChoiceChip(
-                            label: Text(label),
-                            selected: state.preferences.themeMode == mode,
-                            onSelected: (_) =>
-                                unawaited(cubit.setThemeMode(mode)),
-                          ),
+                    SegmentedButton<AppThemeMode>(
+                      segments: [
+                        ButtonSegment(
+                          value: AppThemeMode.system,
+                          label: Text(l10n.themeSystem),
+                        ),
+                        ButtonSegment(
+                          value: AppThemeMode.light,
+                          label: Text(l10n.themeLight),
+                        ),
+                        ButtonSegment(
+                          value: AppThemeMode.dark,
+                          label: Text(l10n.themeDark),
+                        ),
                       ],
+                      selected: {state.preferences.themeMode},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (selection) =>
+                          unawaited(cubit.setThemeMode(selection.first)),
                     ),
                   ],
                 ),
@@ -431,6 +440,35 @@ class _SettingsSection extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// A settings row label: a soft icon tile beside the setting name,
+/// so the card reads as structured rows instead of loose chips.
+class _SettingLabel extends StatelessWidget {
+  const new({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: colors.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppSpacing.s12),
+          ),
+          child: Icon(icon, size: 20, color: colors.textAccent),
+        ),
+        const SizedBox(width: AppSpacing.s12),
+        Text(label, style: Theme.of(context).textTheme.titleMedium),
+      ],
     );
   }
 }

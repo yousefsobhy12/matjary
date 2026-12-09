@@ -22,9 +22,17 @@ class HomeHeroCarousel extends StatefulWidget {
 }
 
 class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
-  final _pageController = PageController(viewportFraction: 0.94);
+  // Start far into an endless page range so swiping or auto-play
+  // past the last offer lands on the first one again, seamlessly,
+  // in both directions.
+  static const _initialPage = 10000;
+
+  late final _pageController = PageController(
+    viewportFraction: 0.94,
+    initialPage: _initialPage,
+  );
   Timer? _autoPlayTimer;
-  int _currentPage = 0;
+  int _currentPage = _initialPage;
 
   bool get _canAutoPlay =>
       widget.products.length > 1 && !MediaQuery.disableAnimationsOf(context);
@@ -47,9 +55,8 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
     if (!_canAutoPlay) return;
     _autoPlayTimer = Timer.periodic(const Duration(seconds: 4), (_) {
       if (!mounted || !_pageController.hasClients) return;
-      final next = (_currentPage + 1) % widget.products.length;
       _pageController.animateToPage(
-        next,
+        _currentPage + 1,
         duration: const Duration(milliseconds: 450),
         curve: Curves.easeOutCubic,
       );
@@ -79,14 +86,15 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
             },
             child: PageView.builder(
               controller: _pageController,
-              itemCount: products.length,
               onPageChanged: (page) => setState(() => _currentPage = page),
               itemBuilder: (context, index) {
                 return Padding(
                   padding: const EdgeInsetsDirectional.only(
                     end: AppSpacing.s12,
                   ),
-                  child: HomeHeroBanner(product: products[index]),
+                  child: HomeHeroBanner(
+                    product: products[index % products.length],
+                  ),
                 );
               },
             ),
@@ -105,10 +113,10 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
                     margin: const EdgeInsetsDirectional.symmetric(
                       horizontal: 3,
                     ),
-                    width: i == _currentPage ? 20 : 7,
+                    width: i == _currentPage % products.length ? 20 : 7,
                     height: 7,
                     decoration: BoxDecoration(
-                      color: i == _currentPage
+                      color: i == _currentPage % products.length
                           ? colors.textAccent
                           : colors.surfaceMuted,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
