@@ -19,6 +19,8 @@ Future<T?> showGlassSheet<T>(
     // Lets the sheet be taller than half the screen.
     isScrollControlled: true,
     useSafeArea: true,
+    // Above the shell: the glass nav bar must not cover the sheet.
+    useRootNavigator: true,
     backgroundColor: Colors.transparent,
     barrierColor: modalGlassBarrierColor,
     builder: (sheetContext) => GlassSurface(

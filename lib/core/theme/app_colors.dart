@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Matjary color tokens (S2 identity).
 ///
-/// A royal-blue primary with a warm amber accent for offers and discounts,
-/// on a blue-grey background in Light and a deep navy in Dark. Trial
-/// identity (2026-12-09): Yousef asked to try blue instead of the first
-/// teal/green version, and to revert to green if blue reads worse. The
+/// An indigo primary with a warm amber accent for offers and discounts,
+/// on a blue-grey background in Light and a deep navy in Dark.
+/// Yousef chose indigo (2026-12-09) after trying blue and the first
+/// teal/green version. The
 /// green values are recorded in the project tracking file.
 ///
 /// Every text pair reaches 4.5:1 and every interactive element 3:1 in both

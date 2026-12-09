@@ -1,43 +1,46 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:matjary/core/di/injection.dart';
+import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
+import 'package:matjary/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:matjary/core/theme/app_theme.dart';
-import 'package:matjary/features/home/presentation/pages/start_page.dart';
 
 /// The root widget of Matjary.
 ///
-/// Theme mode is held here temporarily for the S2 showcase toggle.
-/// Persistence and the settings UI land with localization (S3) and the
-/// profile/settings session (S14).
-class MatjaryApp extends StatefulWidget {
+/// Language and theme come from the [PreferencesCubit] above the whole
+/// app, so switching either rebuilds every screen — including the
+/// text direction, which Flutter derives from the locale (Arabic is
+/// RTL, English is LTR).
+class MatjaryApp extends StatelessWidget {
   const new({super.key});
 
   @override
-  State<MatjaryApp> createState() => _MatjaryAppState();
-}
-
-class _MatjaryAppState extends State<MatjaryApp> {
-  ThemeMode _themeMode = ThemeMode.light;
-
-  void _toggleTheme() {
-    setState(() {
-      _themeMode = _themeMode == ThemeMode.dark
-          ? ThemeMode.light
-          : ThemeMode.dark;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // Fixed locale until S3 wires real localization; Arabic text already
-    // renders through the Readex Pro fallback.
-    const locale = Locale('en');
-    return MaterialApp(
-      title: 'Matjary',
-      theme: AppTheme.light(locale),
-      darkTheme: AppTheme.dark(locale),
-      themeMode: _themeMode,
-      home: StartPage(
-        isDark: _themeMode == ThemeMode.dark,
-        onToggleTheme: _toggleTheme,
+    return BlocProvider.value(
+      value: getIt<PreferencesCubit>(),
+      child: BlocBuilder<PreferencesCubit, PreferencesState>(
+        // A save error must not rebuild the whole app.
+        buildWhen: (previous, current) =>
+            previous.locale != current.locale ||
+            previous.preferences != current.preferences,
+        builder: (context, state) {
+          return MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            onGenerateTitle: (context) => context.l10n.appTitle,
+            routerConfig: getIt<GoRouter>(),
+            locale: state.locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            themeMode: state.themeMode,
+            theme: AppTheme.light(state.locale),
+            darkTheme: AppTheme.dark(state.locale),
+          );
+        },
       ),
     );
   }

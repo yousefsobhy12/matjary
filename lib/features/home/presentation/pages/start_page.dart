@@ -1,72 +1,91 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
+import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/glass_sheet.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 
-/// Temporary S2 design showcase: tokens, typography, buttons, a product
-/// card placeholder and a floating glass surface, in Light and Dark.
+/// Temporary design showcase (S2), now localized (S3): tokens,
+/// typography, buttons, a product card placeholder and a floating
+/// glass surface, in Arabic/English and Light/Dark.
 ///
 /// Replaced by the real home screen in S6. The only controls are the
-/// theme toggle and small selection demos, so nothing here is a dead
-/// button pretending to be a feature.
+/// language/theme toggles and small selection demos, so nothing here
+/// is a dead button pretending to be a feature.
 class StartPage extends StatefulWidget {
-  const new({super.key, required this.isDark, required this.onToggleTheme});
-
-  final bool isDark;
-  final VoidCallback onToggleTheme;
+  const new({super.key});
 
   @override
   State<StartPage> createState() => _StartPageState();
 }
 
 class _StartPageState extends State<StartPage> {
-  String _selectedButton = 'None';
+  String? _selectedButton;
   int _selectedChip = 0;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final preferences = context.watch<PreferencesCubit>().state;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cubit = context.read<PreferencesCubit>();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Matjary · متجري'),
+        title: Text(l10n.appTitle),
         actions: [
-          // Glass pill toggle, like the theme button on Evolo's onboarding.
+          // Glass pill toggles, like Evolo's onboarding top row: the
+          // language one flips the whole direction live.
+          GlassSurface(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: TextButton(
+              onPressed: () => unawaited(cubit.toggleLanguage()),
+              child: Text(
+                preferences.language == AppLanguage.arabic ? 'EN' : 'العربية',
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.s8),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: AppSpacing.s12),
             child: GlassSurface(
               borderRadius: BorderRadius.circular(AppRadius.pill),
               child: IconButton(
-                tooltip: widget.isDark ? 'Light mode' : 'Dark mode',
+                tooltip: l10n.themeToggleTooltip,
                 icon: Icon(
-                  widget.isDark ? Icons.light_mode : Icons.dark_mode_outlined,
+                  isDark ? Icons.light_mode : Icons.dark_mode_outlined,
                 ),
-                onPressed: widget.onToggleTheme,
+                onPressed: () => unawaited(
+                  cubit.setThemeMode(
+                    isDark ? AppThemeMode.light : AppThemeMode.dark,
+                  ),
+                ),
               ),
             ),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsetsDirectional.fromSTEB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           AppSpacing.screen,
           AppSpacing.s8,
           AppSpacing.screen,
-          AppSpacing.s32,
+          AppSpacing.s32 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
-          Text('Design showcase — S2', style: textTheme.headlineMedium),
+          Text(l10n.showcaseTitle, style: textTheme.headlineMedium),
           const SizedBox(height: AppSpacing.s4),
-          Text(
-            'Temporary page for the visual test. '
-            'Toggle Light/Dark from the top corner.',
-            style: textTheme.bodySmall,
-          ),
+          Text(l10n.showcaseSubtitle, style: textTheme.bodySmall),
           const SizedBox(height: AppSpacing.s24),
-          const _SectionTitle('Colors'),
+          _SectionTitle(l10n.showcaseColors),
           const SizedBox(height: AppSpacing.s12),
           Wrap(
             spacing: AppSpacing.s12,
@@ -80,46 +99,43 @@ class _StartPageState extends State<StartPage> {
             ],
           ),
           const SizedBox(height: AppSpacing.s24),
-          const _SectionTitle('Typography'),
+          _SectionTitle(l10n.showcaseTypography),
           const SizedBox(height: AppSpacing.s12),
-          Text('Shop everything you need', style: textTheme.headlineLarge),
-          Text('تسوق كل اللي تحتاجه', style: textTheme.headlineLarge),
+          Text(l10n.showcaseHeadline, style: textTheme.headlineLarge),
           const SizedBox(height: AppSpacing.s8),
-          Text(
-            'Body text in Outfit, with Readex Pro fallback for Arabic: '
-            'منتجات أصلية وتوصيل سريع لكل المحافظات.',
-            style: textTheme.bodyMedium,
-          ),
-          Text(
-            'Caption / secondary text · نص ثانوي',
-            style: textTheme.bodySmall,
-          ),
+          Text(l10n.showcaseBody, style: textTheme.bodyMedium),
+          Text(l10n.showcaseCaption, style: textTheme.bodySmall),
           const SizedBox(height: AppSpacing.s24),
-          const _SectionTitle('Buttons & chips'),
+          _SectionTitle(l10n.showcaseButtons),
           const SizedBox(height: AppSpacing.s12),
           Row(
             children: [
               FilledButton(
-                onPressed: () => setState(() => _selectedButton = 'Primary'),
-                child: const Text('Primary'),
+                onPressed: () =>
+                    setState(() => _selectedButton = l10n.showcasePrimary),
+                child: Text(l10n.showcasePrimary),
               ),
               const SizedBox(width: AppSpacing.s12),
               OutlinedButton(
-                onPressed: () => setState(() => _selectedButton = 'Secondary'),
-                child: const Text('Secondary'),
+                onPressed: () =>
+                    setState(() => _selectedButton = l10n.showcaseSecondary),
+                child: Text(l10n.showcaseSecondary),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.s8),
-          Text('Pressed: $_selectedButton', style: textTheme.bodySmall),
+          Text(
+            l10n.showcasePressed(_selectedButton ?? l10n.showcaseNone),
+            style: textTheme.bodySmall,
+          ),
           const SizedBox(height: AppSpacing.s12),
           Wrap(
             spacing: AppSpacing.s8,
             children: [
               for (final (index, label) in [
-                'All',
-                'Fashion',
-                'Electronics',
+                l10n.showcaseAll,
+                l10n.showcaseFashion,
+                l10n.showcaseElectronics,
               ].indexed)
                 ChoiceChip(
                   label: Text(label),
@@ -129,20 +145,20 @@ class _StartPageState extends State<StartPage> {
             ],
           ),
           const SizedBox(height: AppSpacing.s24),
-          const _SectionTitle('Input'),
+          _SectionTitle(l10n.showcaseInput),
           const SizedBox(height: AppSpacing.s12),
-          const TextField(
+          TextField(
             decoration: InputDecoration(
-              hintText: 'Search products · ابحث عن منتج',
-              prefixIcon: Icon(Icons.search),
+              hintText: l10n.searchHint,
+              prefixIcon: const Icon(Icons.search),
             ),
           ),
           const SizedBox(height: AppSpacing.s24),
-          const _SectionTitle('Product card (placeholder)'),
+          _SectionTitle(l10n.showcaseProductCard),
           const SizedBox(height: AppSpacing.s12),
           const _ProductPlaceholder(),
           const SizedBox(height: AppSpacing.s24),
-          const _SectionTitle('Glass surface'),
+          _SectionTitle(l10n.showcaseGlass),
           const SizedBox(height: AppSpacing.s12),
           const _GlassDemo(),
           const SizedBox(height: AppSpacing.s16),
@@ -161,26 +177,25 @@ class _StartPageState extends State<StartPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Glass sheet · ورقة زجاجية',
+                      l10n.showcaseSheetTitle,
                       style: Theme.of(sheetContext).textTheme.titleLarge,
                     ),
                     const SizedBox(height: AppSpacing.s8),
                     Text(
-                      'Same frosted glass as Evolo: half tint over a '
-                      'light barrier, page blurred behind.',
+                      l10n.showcaseSheetBody,
                       style: Theme.of(sheetContext).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     FilledButton(
                       onPressed: () => Navigator.of(sheetContext).pop(),
-                      child: const Text('Close'),
+                      child: Text(l10n.close),
                     ),
                   ],
                 ),
               ),
             ),
             icon: const Icon(Icons.vertical_align_top),
-            label: const Text('Open glass sheet'),
+            label: Text(l10n.showcaseOpenSheet),
           ),
         ],
       ),
@@ -233,6 +248,7 @@ class _ProductPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
 
@@ -270,7 +286,7 @@ class _ProductPlaceholder extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                     child: Text(
-                      'Offer',
+                      l10n.showcaseOffer,
                       style: textTheme.labelMedium?.copyWith(
                         color: colors.onAccent,
                       ),
@@ -280,8 +296,7 @@ class _ProductPlaceholder extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.s12),
-            Text('Product placeholder', style: textTheme.titleMedium),
-            Text('اسم المنتج هنا', style: textTheme.bodySmall),
+            Text(l10n.showcaseProductName, style: textTheme.titleMedium),
             const SizedBox(height: AppSpacing.s8),
             Text(
               'EGP —',
@@ -301,6 +316,7 @@ class _GlassDemo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
 
@@ -328,10 +344,7 @@ class _GlassDemo extends StatelessWidget {
             Icon(Icons.shopping_bag_outlined, color: colors.textAccent),
             const SizedBox(width: AppSpacing.s12),
             Expanded(
-              child: Text(
-                'Floating glass bar · شريط زجاجي عايم',
-                style: textTheme.titleMedium,
-              ),
+              child: Text(l10n.showcaseGlassBar, style: textTheme.titleMedium),
             ),
           ],
         ),
