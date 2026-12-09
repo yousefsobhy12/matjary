@@ -8,9 +8,12 @@ home goods, and personal care.
 
 Early development. Done so far: project setup, design tokens and
 glass surfaces, Arabic/English localization with the app shell, the
-Supabase backend (schema, RLS, order RPCs, seed), and auth with a
-basic profile. The catalog, cart, checkout, payment, and order
-tracking are planned in later sessions and are not implemented yet.
+Supabase backend (schema, RLS, order RPCs, seed), auth with a basic
+profile, and the home screen with live catalog data (hero offer,
+categories, featured products and new arrivals from Supabase, with
+loading, empty and error states). Catalog search and filters, product
+details, the cart, checkout, payment, and order tracking are planned
+in later sessions and are not implemented yet.
 
 ## Tech stack
 
@@ -20,6 +23,7 @@ tracking are planned in later sessions and are not implemented yet.
 - Navigation: `go_router`
 - Error handling: `fpdart` (`Either<Failure, T>`)
 - Backend: Supabase (Auth, Postgres with RLS, Storage)
+- Product images: `cached_network_image` (disk-cached)
 - Tests: `bloc_test`, `mocktail`
 - Lints: `very_good_analysis`
 
@@ -31,8 +35,10 @@ flutter run --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co --dart-
 ```
 
 Only the publishable key goes to the app, via `--dart-define`; never
-the service-role key. Without the defines the app opens for guest
-browsing and account actions report the missing configuration.
+the service-role key. Guests can browse the catalog without an
+account. Without the defines the app still opens, and the home screen
+explains the missing store configuration with a retry instead of
+crashing.
 
 Demo account (one tap from the login screen, intentionally public):
 `demo@matjary.app` / `MatjaryDemo123!`.
