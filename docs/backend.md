@@ -1,0 +1,194 @@
+# Matjary backend (Supabase)
+
+Backend for the Matjary e-commerce app: Postgres schema, row level security,
+order RPCs, product-image storage and realtime order tracking on Supabase
+(Free plan, `eu-central-1` — budget is zero, free tiers only).
+
+Project settings this design assumes:
+
+- Data API enabled.
+- Automatic API grants for new tables **disabled** — so migrations grant
+  table privileges explicitly; nothing is exposed by accident.
+- Automatic RLS on new tables **enabled** — migrations still enable RLS
+  explicitly per table, so they are correct on any configuration.
+
+## Schema overview
+
+Migrations live in `supabase/migrations/` and run in filename order:
+
+| File | Contents |
+| --- | --- |
+| `20261209190001_schema.sql` | Enums, tables, indexes, `updated_at` triggers, profile auto-create trigger, cart variant validation trigger |
+| `20261209190002_rls_grants.sql` | RLS enablement, policies, explicit grants |
+| `20261209190003_rpcs.sql` | `place_order`, `cancel_order`, `validate_promo_code` |
+| `20261209190004_storage_realtime.sql` | Public `product-images` bucket + read policy, realtime for `orders` and `delivery_tracking` |
+
+Enums: `order_status` (`pending`, `confirmed`, `preparing`, `shipped`,
+`delivered`, `cancelled`), `payment_method` (`cash_on_delivery`, `card`,
+`wallet`), `payment_status` (`pending`, `paid`, `failed`, `refunded`,
+`cancelled`), `discount_type` (`percent`, `fixed`), `delivery_status`
+(`pending`, `preparing`, `on_the_way`, `delivered`, `cancelled`).
+
+Tables (money is `numeric(12,2)` EGP everywhere; names/descriptions are
+Arabic + English pairs):
+
+| Table | Purpose |
+| --- | --- |
+| `categories` | Catalog categories (`slug`, `name_ar/en`, `image_path`, `sort_order`, `is_active`) |
+| `products` | Products (`category_id`, `slug`, `name_ar/en`, `description_ar/en`, `price`, `compare_at_price`, `stock`, `rating`, `rating_count`, `is_featured`, `is_active`) |
+| `product_images` | Image paths in the `product-images` bucket (`storage_path`, `sort_order`; unique per product) |
+| `product_variants` | Size/color variants (`sku`, `size`, `color_ar/en`, `price_delta`, own `stock`) |
+| `profiles` | One row per auth user, auto-created on sign-up (`full_name` from user metadata) |
+| `shipping_rates` | Per-governorate fee + delivery window, keyed by `governorate_code` |
+| `addresses` | User addresses; at most one `is_default` per user (partial unique index) |
+| `wishlist_items` | `(user_id, product_id)` primary key |
+| `cart_items` | Cart lines; one line per `(user, product, variant)` including the no-variant case (`unique nulls not distinct`); trigger ensures the variant belongs to the product |
+| `promo_codes` | Discount codes — never exposed to clients (see RLS) |
+| `orders` | Orders with server-computed totals and a `shipping_address` jsonb snapshot |
+| `order_items` | Bought-item snapshots (names, variant labels, `unit_price`); product/variant FKs are `on delete set null` so history survives catalog deletions |
+| `payments` | One pending payment per order at placement (`cash_on_delivery` or `paymob` provider) |
+| `delivery_tracking` | One tracking row per order (courier, coordinates, ETA); realtime-enabled |
+
+Stock model: `products.stock` is **total** availability. A variant order
+line checks and decrements both the variant's stock and the product's stock;
+a plain line only the product's. Seed/admin data must keep
+`products.stock >= sum(product_variants.stock)` for variant products.
+
+## RLS model
+
+RLS is enabled on every table; grants start from `revoke all ... from
+public, anon, authenticated` and are then given precisely:
+
+| Tables | anon | authenticated |
+| --- | --- | --- |
+| `categories`, `products`, `shipping_rates` | `select` active rows | `select` active rows |
+| `product_images`, `product_variants` | `select` when variant/parent product active | same |
+| `profiles` | — | `select`/`insert`/`update` own row (`id = auth.uid()`) |
+| `addresses`, `wishlist_items`, `cart_items` | — | full CRUD on own rows (`user_id = auth.uid()`) |
+| `orders`, `order_items`, `payments`, `delivery_tracking` | — | `select` own only (children via their order) |
+| `promo_codes` | — | — (no grants, no policies) |
+
+Consequences worth remembering:
+
+- Catalog writes and order writes are impossible from the app. Orders are
+  created/cancelled only through the RPCs below, so prices, totals and stock
+  are always computed server-side.
+- Promo codes cannot be listed or probed through the API; they are checked
+  only inside the security-definer RPCs.
+- `service_role` bypasses RLS by design. That key is for local scripts and
+  the dashboard only — never in the app, the repo, or chat.
+
+## RPC contracts
+
+All RPCs are `security definer` with `set search_path = public`, execute
+revoked from `public`/`anon` and granted to `authenticated` only. Call them
+from the app with `supabase.rpc(...)`.
+
+Failures raise SQLSTATE `P0001` with a stable machine-readable message
+`matjary:<code>`. Map codes to localized UI strings; never show raw errors.
+
+| Code | Meaning |
+| --- | --- |
+| `matjary:not_authenticated` | No signed-in user |
+| `matjary:address_not_found` | Address missing or not owned by the caller |
+| `matjary:cart_empty` | Nothing to order |
+| `matjary:product_unavailable` | A cart product is inactive |
+| `matjary:invalid_variant` | Variant inactive or does not belong to the product |
+| `matjary:invalid_price` | `price + price_delta` would be negative (bad catalog data) |
+| `matjary:insufficient_stock` | Variant and/or product stock below the requested quantity |
+| `matjary:invalid_promo_code` | Unknown, inactive, out of window, below minimum, or usage limit reached |
+| `matjary:shipping_unavailable` | No active shipping rate for the address governorate |
+| `matjary:order_not_found` | Order missing or not owned by the caller |
+| `matjary:order_not_cancellable` | Order is no longer `pending` |
+
+### `place_order(p_address_id uuid, p_payment_method payment_method, p_promo_code text = null, p_notes text = null) returns uuid`
+
+One transaction: validates the address and cart, locks cart/product/variant
+rows in deterministic id order (deadlock-safe), re-prices every line from
+the catalog, validates and applies the promo code under a row lock
+(percent or fixed, `max_discount_amount` cap, never more than the subtotal),
+adds the governorate shipping fee, then inserts the order (with address
+snapshot), item snapshots, a pending payment (`cash_on_delivery` provider
+for COD, otherwise `paymob`), a pending `delivery_tracking` row, decrements
+stock, increments promo `used_count`, clears the cart and returns the new
+order id. A blank promo string means "no promo". The client never sends
+prices or totals.
+
+### `cancel_order(p_order_id uuid) returns void`
+
+Only the owner, only while `pending`. Restores variant + product stock from
+the item snapshots, decrements promo `used_count` (floor 0), marks the order
+`cancelled` with `cancelled_at`, cancels the pending payment and the
+delivery tracking row.
+
+### `validate_promo_code(p_code text, p_subtotal numeric) returns table(is_valid boolean, discount_amount numeric, message text)`
+
+Read-only checkout UX check. Invalid codes return
+`(false, 0, 'matjary:invalid_promo_code')` instead of raising; valid ones
+return `(true, <discount>, 'matjary:ok')` with the same cap rules as
+`place_order`. It does not reserve the code — `place_order` re-validates
+under lock, so a code can still be rejected at order time.
+
+## Applying the backend
+
+Option A — dashboard SQL editor (no CLI needed): paste and run, in order,
+each file in `supabase/migrations/` (filename order), then
+`supabase/seed.sql`. Run each file as one script; do not reorder.
+
+Option B — Supabase CLI, if the project is linked locally:
+
+```powershell
+supabase link --project-ref <project-ref>
+supabase db push
+```
+
+`db push` applies pending migrations only; seed data is separate
+(`supabase db reset` replays migrations + `seed.sql` on a local stack, and
+must never be pointed at the hosted project).
+
+Then verify (see below) before wiring the app.
+
+## Product images
+
+Images live in the public `product-images` storage bucket;
+`product_images.storage_path` (and `categories.image_path`) store bucket
+paths like `products/<slug>/1.webp`, never full URLs. The app builds the
+public URL from the project URL + bucket + path. Clients can only read;
+uploads use the service-role key from a local script only.
+
+Upload script: `scripts/upload_product_images.py`, driven by the manifest
+`supabase/seed-images.json`. Set the environment variables locally in
+PowerShell (one command group per line), run it, then remove the key from
+the session. The key value is pasted by you, locally only — never commit it,
+never put it in the app, never paste it into chat:
+
+```powershell
+$env:SUPABASE_URL = "https://<project-ref>.supabase.co"
+$env:SUPABASE_SERVICE_ROLE_KEY = "<paste-service-role-key-locally>"
+python scripts/upload_product_images.py
+Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY
+```
+
+## App configuration (later sessions)
+
+The Flutter app receives only the public project URL and the publishable
+(anon) key, via `--dart-define` — RLS is what protects the data:
+
+```powershell
+flutter run --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+```
+
+Never pass the service-role key to the app, in any build flavor.
+
+## Verification
+
+`supabase/tests/verify_s4.sql` — paste into the dashboard SQL editor after
+migrations + seed and run it as one script. It checks RLS/policy counts,
+seed counts, the promo-code lockdown, the storage bucket and realtime
+publication, then runs a full order flow (sign-up trigger → address/cart →
+promo validation → `place_order` → totals/stock/cart assertions →
+`cancel_order` → stock restored → oversell rejected) plus anonymous-access
+spot checks. Auth is simulated with `set local role` + `request.jwt.claims`
+(see the script header), and the whole script runs in a transaction that
+ends in `rollback`, so no test data persists. Expect every result row to say
+`pass`.
