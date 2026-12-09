@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/widgets/glass_sheet.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 
 /// Temporary S2 design showcase: tokens, typography, buttons, a product
@@ -33,12 +34,19 @@ class _StartPageState extends State<StartPage> {
       appBar: AppBar(
         title: const Text('Matjary · متجري'),
         actions: [
-          IconButton(
-            tooltip: widget.isDark ? 'Light mode' : 'Dark mode',
-            icon: Icon(
-              widget.isDark ? Icons.light_mode : Icons.dark_mode_outlined,
+          // Glass pill toggle, like the theme button on Evolo's onboarding.
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.s12),
+            child: GlassSurface(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: IconButton(
+                tooltip: widget.isDark ? 'Light mode' : 'Dark mode',
+                icon: Icon(
+                  widget.isDark ? Icons.light_mode : Icons.dark_mode_outlined,
+                ),
+                onPressed: widget.onToggleTheme,
+              ),
             ),
-            onPressed: widget.onToggleTheme,
           ),
         ],
       ),
@@ -137,6 +145,43 @@ class _StartPageState extends State<StartPage> {
           const _SectionTitle('Glass surface'),
           const SizedBox(height: AppSpacing.s12),
           const _GlassDemo(),
+          const SizedBox(height: AppSpacing.s16),
+          FilledButton.tonalIcon(
+            onPressed: () => showGlassSheet<void>(
+              context,
+              builder: (sheetContext) => Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.screen,
+                  AppSpacing.s8,
+                  AppSpacing.screen,
+                  AppSpacing.s24,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Glass sheet · ورقة زجاجية',
+                      style: Theme.of(sheetContext).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: AppSpacing.s8),
+                    Text(
+                      'Same frosted glass as Evolo: half tint over a '
+                      'light barrier, page blurred behind.',
+                      style: Theme.of(sheetContext).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    FilledButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      child: const Text('Close'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.vertical_align_top),
+            label: const Text('Open glass sheet'),
+          ),
         ],
       ),
     );
@@ -272,6 +317,8 @@ class _GlassDemo extends StatelessWidget {
         ),
       ),
       child: GlassSurface(
+        // Modal tint, like Evolo's sheets, so the blur actually shows.
+        tintAlpha: modalGlassTintAlpha,
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpacing.s16,
           vertical: AppSpacing.s12,

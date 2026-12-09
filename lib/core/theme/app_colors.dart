@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Matjary color tokens (S2 identity).
 ///
-/// A deep teal primary with a warm amber accent for offers and discounts,
-/// on a calm green-grey background. Deliberately unlike Evolo's orange and
-/// cream, so the two portfolio apps read as different products.
+/// A royal-blue primary with a warm amber accent for offers and discounts,
+/// on a blue-grey background in Light and a deep navy in Dark. Trial
+/// identity (2026-12-09): Yousef asked to try blue instead of the first
+/// teal/green version, and to revert to green if blue reads worse. The
+/// green values are recorded in the project tracking file.
 ///
 /// Every text pair reaches 4.5:1 and every interactive element 3:1 in both
 /// themes; the ratios are locked by `test/core/theme/app_colors_test.dart`.
@@ -41,46 +43,46 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color textPrimary;
   final Color textSecondary;
 
-  /// Teal dark/light enough to read as text (prices, links, focus rings).
+  /// Blue dark/light enough to read as text (prices, links, focus rings).
   final Color textAccent;
   final Color error;
   final Color onError;
   final Color outline;
 
   static const light = AppColors(
-    background: Color(0xFFF4F7F5),
+    background: Color(0xFFF2F5FA),
     surface: Color(0xFFFFFFFF),
-    surfaceMuted: Color(0xFFE7EEEA),
-    primary: Color(0xFF0E7C66), // white on it: 5.13:1
+    surfaceMuted: Color(0xFFE2EAF4),
+    primary: Color(0xFF1D5FD6), // white on it: 5.74:1
     onPrimary: Color(0xFFFFFFFF),
     accent: Color(0xFFF2A93B),
     onAccent: Color(0xFF3A2703), // 7.15:1 on accent
     accentText: Color(0xFF9A6206), // 5.09:1 on surface
-    textPrimary: Color(0xFF14201C),
-    textSecondary: Color(0xFF4C5B55), // 6.63:1 on background
-    textAccent: Color(0xFF0B6553), // 7.00:1 on surface
+    textPrimary: Color(0xFF101E33),
+    textSecondary: Color(0xFF44566E), // 6.86:1 on background
+    textAccent: Color(0xFF174EA8), // 7.80:1 on surface
     error: Color(0xFFB3261E),
     onError: Color(0xFFFFFFFF),
-    outline: Color(0xFF6B7A73), // 4.18:1 on background
+    outline: Color(0xFF5F738C), // 4.45:1 on background
   );
 
   static const dark = AppColors(
-    // A real dark green-grey, not pure black.
-    background: Color(0xFF0F1714),
-    surface: Color(0xFF18221E),
-    surfaceMuted: Color(0xFF22302A),
-    // Lightened so it stays vivid and readable on the dark background.
-    primary: Color(0xFF2FBF9B), // 7.85:1 on background
-    onPrimary: Color(0xFF06231B), // 7.16:1 on primary
+    // Deep navy, not pure black: the dark mode is dark blue by request.
+    background: Color(0xFF0A1628),
+    surface: Color(0xFF12233C),
+    surfaceMuted: Color(0xFF1B3050),
+    // Lightened so it stays vivid and readable on the navy background.
+    primary: Color(0xFF6FA8F5), // 7.42:1 on background
+    onPrimary: Color(0xFF06182E), // 7.30:1 on primary
     accent: Color(0xFFF5B74D),
     onAccent: Color(0xFF33230A), // 8.49:1 on accent
-    accentText: Color(0xFFF5B74D), // 9.14:1 on surface
-    textPrimary: Color(0xFFEEF5F1),
-    textSecondary: Color(0xFFA9BBB2), // 9.05:1 on background
-    textAccent: Color(0xFF4FD1B0), // 8.61:1 on surface
+    accentText: Color(0xFFF5B74D), // 8.84:1 on surface
+    textPrimary: Color(0xFFEAF1FB),
+    textSecondary: Color(0xFFA9BCD4), // 9.35:1 on background
+    textAccent: Color(0xFF8FBBF7), // 7.98:1 on surface
     error: Color(0xFFFF8A80),
     onError: Color(0xFF2A0E0B),
-    outline: Color(0xFF7E9187), // 5.45:1 on background
+    outline: Color(0xFF7C93B0), // 5.75:1 on background
   );
 
   @override

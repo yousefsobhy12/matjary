@@ -15,7 +15,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.byType(GlassSurface), findsOneWidget);
+    expect(find.byType(GlassSurface), findsWidgets);
   });
 
   testWidgets('theme toggle switches between light and dark', (tester) async {
@@ -32,5 +32,24 @@ void main() {
     await tester.tap(find.byIcon(Icons.light_mode));
     await tester.pumpAndSettle();
     expect(app().themeMode, ThemeMode.light);
+  });
+
+  testWidgets('glass sheet opens and closes', (tester) async {
+    await tester.pumpWidget(const MatjaryApp());
+
+    await tester.scrollUntilVisible(
+      find.text('Open glass sheet'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Open glass sheet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open glass sheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Glass sheet · ورقة زجاجية'), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Glass sheet · ورقة زجاجية'), findsNothing);
   });
 }
