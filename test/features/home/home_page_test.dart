@@ -1,0 +1,131 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:matjary/app.dart';
+import 'package:matjary/core/di/injection.dart';
+import 'package:matjary/core/errors/failure.dart';
+import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
+import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
+
+import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_catalog_repository.dart';
+import '../../helpers/fake_preferences_repository.dart';
+
+void main() {
+  Future<void> setUpApp(
+    WidgetTester tester, {
+    required FakeCatalogRepository catalog,
+    AppLanguage language = AppLanguage.english,
+  }) async {
+    await getIt.reset();
+    await configureDependencies(
+      preferencesRepository: FakePreferencesRepository(
+        AppPreferences(language: language, themeMode: AppThemeMode.light),
+      ),
+      authRepository: FakeAuthRepository(),
+      catalogRepository: catalog,
+    );
+    await getIt<PreferencesCubit>().load();
+    await tester.pumpWidget(const MatjaryApp());
+  }
+
+  tearDown(getIt.reset);
+
+  testWidgets('home shows hero, categories, featured and new arrivals', (
+    tester,
+  ) async {
+    await setUpApp(tester, catalog: FakeCatalogRepository.withContent());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Featured offer'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Electronics'), findsOneWidget);
+    expect(find.text('Featured products'), findsOneWidget);
+    // The hero product also appears as the first featured card.
+    expect(find.text('iPhone 13 Pro'), findsNWidgets(2));
+    expect(find.text('55,000 EGP'), findsNWidgets(2));
+    expect(find.text('60,000 EGP'), findsNWidgets(2));
+    expect(find.text('-8%'), findsNWidgets(2));
+
+    await tester.scrollUntilVisible(
+      find.text('New arrivals'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Classic Sunglasses'), findsOneWidget);
+    expect(find.text('1,000 EGP'), findsOneWidget);
+  });
+
+  testWidgets('home is Arabic and RTL with Arabic names and prices', (
+    tester,
+  ) async {
+    await setUpApp(
+      tester,
+      catalog: FakeCatalogRepository.withContent(),
+      language: AppLanguage.arabic,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('متجري'), findsOneWidget);
+    expect(find.text('التصنيفات'), findsOneWidget);
+    expect(find.text('إلكترونيات'), findsOneWidget);
+    expect(find.text('منتجات مميزة'), findsOneWidget);
+    expect(find.text('55,000 ج.م.'), findsNWidgets(2));
+  });
+
+  testWidgets('home shows a loading skeleton while the catalog loads', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final catalog = FakeCatalogRepository.withContent()..gate = gate.future;
+    await setUpApp(tester, catalog: catalog);
+    await tester.pump();
+
+    expect(find.bySemanticsLabel('Loading the store'), findsOneWidget);
+    expect(find.text('Featured products'), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Featured products'), findsOneWidget);
+  });
+
+  testWidgets('home error explains itself and retry recovers', (tester) async {
+    final catalog = FakeCatalogRepository.withContent()
+      ..failure = const NetworkFailure();
+    await setUpApp(tester, catalog: catalog);
+    await tester.pumpAndSettle();
+
+    expect(find.text('We could not load the store'), findsOneWidget);
+    expect(
+      find.text('No connection. Check your internet and try again.'),
+      findsOneWidget,
+    );
+
+    catalog.failure = null;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Featured products'), findsOneWidget);
+  });
+
+  testWidgets('home without configuration shows the setup message', (
+    tester,
+  ) async {
+    await setUpApp(tester, catalog: FakeCatalogRepository(configured: false));
+    await tester.pumpAndSettle();
+
+    expect(find.text('We could not load the store'), findsOneWidget);
+    expect(find.textContaining('not connected to the store'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('an empty catalog shows the empty state with retry', (
+    tester,
+  ) async {
+    await setUpApp(tester, catalog: FakeCatalogRepository());
+    await tester.pumpAndSettle();
+
+    expect(find.text('The store is getting ready'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+}

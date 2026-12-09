@@ -4,9 +4,9 @@ import 'package:matjary/app.dart';
 import 'package:matjary/core/di/injection.dart';
 import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
 import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
-import 'package:matjary/core/widgets/glass_surface.dart';
 
 import 'helpers/fake_auth_repository.dart';
+import 'helpers/fake_catalog_repository.dart';
 import 'helpers/fake_preferences_repository.dart';
 
 void main() {
@@ -23,27 +23,29 @@ void main() {
     await configureDependencies(
       preferencesRepository: repository,
       authRepository: FakeAuthRepository(),
+      catalogRepository: FakeCatalogRepository.withContent(),
     );
     await getIt<PreferencesCubit>().load();
   });
 
   tearDown(getIt.reset);
 
-  testWidgets('shell shows the showcase and navigates between tabs', (
+  testWidgets('shell shows the home store and navigates between tabs', (
     tester,
   ) async {
     await tester.pumpWidget(const MatjaryApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Matjary'), findsOneWidget);
-    expect(find.text('Design showcase'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Featured products'), findsOneWidget);
     for (final label in ['Home', 'Catalog', 'Wishlist', 'Cart', 'Profile']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
 
     await tester.tap(find.text('Catalog'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('S6 and S7'), findsOneWidget);
+    expect(find.textContaining('S7'), findsOneWidget);
 
     // The cart needs an account: a guest lands on sign-in instead.
     await tester.tap(find.text('Cart'));
@@ -133,28 +135,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.stored.language, AppLanguage.arabic);
     expect(find.text('الإعدادات'), findsOneWidget);
-  });
-
-  testWidgets('glass sheet opens and closes', (tester) async {
-    await tester.pumpWidget(const MatjaryApp());
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('Open glass sheet'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.text('Open glass sheet'));
-    await tester.pumpAndSettle();
-    expect(find.byType(GlassSurface), findsWidgets);
-    await tester.tap(find.text('Open glass sheet'));
-    await tester.pumpAndSettle();
-    expect(find.text('Glass sheet'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Close'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
-    expect(find.text('Glass sheet'), findsNothing);
   });
 }

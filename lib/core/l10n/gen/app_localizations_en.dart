@@ -68,7 +68,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogPlaceholderBody =>
-      'The shell is ready. Products, search and filters land in S6 and S7.';
+      'The shell is ready. Products, search and filters land in S7.';
 
   @override
   String get catalogPlaceholderTitle => 'Catalog';
@@ -83,10 +83,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccount => 'Create account';
 
   @override
+  String get currencyEgp => 'EGP';
+
+  @override
   String get demoHint => 'One tap, no sign-up needed.';
 
   @override
   String get demoSignIn => 'Try the demo account';
+
+  @override
+  String discountBadge(int percent) {
+    return '-$percent%';
+  }
 
   @override
   String get editProfile => 'Edit profile';
@@ -99,7 +107,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failureConfiguration =>
-      'Account features are not configured in this build. Guest browsing still works.';
+      'This build is not connected to the store yet. Run it with the store configuration to load products and account features.';
 
   @override
   String get failureEmailAlreadyRegistered =>
@@ -150,6 +158,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hidePassword => 'Hide password';
 
   @override
+  String get homeCategories => 'Categories';
+
+  @override
+  String get homeEmptyBody => 'No products are available yet. Check back soon.';
+
+  @override
+  String get homeEmptyTitle => 'The store is getting ready';
+
+  @override
+  String get homeFeatured => 'Featured products';
+
+  @override
+  String get homeHeroEyebrow => 'Featured offer';
+
+  @override
+  String get homeLoadErrorTitle => 'We could not load the store';
+
+  @override
+  String get homeLoading => 'Loading the store';
+
+  @override
+  String get homeNewArrivals => 'New arrivals';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -183,6 +215,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAccountYet => 'New to Matjary?';
 
   @override
+  String get outOfStock => 'Out of stock';
+
+  @override
   String get password => 'Password';
 
   @override
@@ -193,6 +228,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneHint => '01xxxxxxxxx';
+
+  @override
+  String productCardSemantics(String name, String price) {
+    return '$name, $price';
+  }
 
   @override
   String get profileGuestBody =>
@@ -236,83 +276,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showPassword => 'Show password';
-
-  @override
-  String get showcaseAll => 'All';
-
-  @override
-  String get showcaseBody =>
-      'Original products and fast delivery to every governorate.';
-
-  @override
-  String get showcaseButtons => 'Buttons & chips';
-
-  @override
-  String get showcaseCaption => 'Caption / secondary text';
-
-  @override
-  String get showcaseColors => 'Colors';
-
-  @override
-  String get showcaseElectronics => 'Electronics';
-
-  @override
-  String get showcaseFashion => 'Fashion';
-
-  @override
-  String get showcaseGlass => 'Glass surface';
-
-  @override
-  String get showcaseGlassBar => 'Floating glass bar';
-
-  @override
-  String get showcaseHeadline => 'Shop everything you need';
-
-  @override
-  String get showcaseInput => 'Input';
-
-  @override
-  String get showcaseNone => 'None';
-
-  @override
-  String get showcaseOffer => 'Offer';
-
-  @override
-  String get showcaseOpenSheet => 'Open glass sheet';
-
-  @override
-  String showcasePressed(String button) {
-    return 'Pressed: $button';
-  }
-
-  @override
-  String get showcasePrimary => 'Primary';
-
-  @override
-  String get showcaseProductCard => 'Product card (placeholder)';
-
-  @override
-  String get showcaseProductName => 'Product placeholder';
-
-  @override
-  String get showcaseSecondary => 'Secondary';
-
-  @override
-  String get showcaseSheetBody =>
-      'Same frosted glass as Evolo: half tint over a light barrier, page blurred behind.';
-
-  @override
-  String get showcaseSheetTitle => 'Glass sheet';
-
-  @override
-  String get showcaseSubtitle =>
-      'Temporary home page for the S3 visual test. Switch the language or theme from the top corner and watch the direction flip.';
-
-  @override
-  String get showcaseTitle => 'Design showcase';
-
-  @override
-  String get showcaseTypography => 'Typography';
 
   @override
   String get signIn => 'Sign in';

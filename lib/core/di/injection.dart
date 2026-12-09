@@ -9,6 +9,11 @@ import 'package:matjary/features/auth/data/datasources/supabase_auth_data_source
 import 'package:matjary/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:matjary/features/auth/domain/repositories/auth_repository.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/catalog/data/datasources/supabase_catalog_data_source.dart';
+import 'package:matjary/features/catalog/data/repositories/catalog_repository_impl.dart';
+import 'package:matjary/features/catalog/domain/repositories/catalog_repository.dart';
+import 'package:matjary/features/home/domain/usecases/get_home_content.dart';
+import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,11 +27,12 @@ final GetIt getIt = GetIt.instance;
 /// The repositories are injectable so tests can drive the real app
 /// with in-memory fakes. [supabaseInitialized] is set by `main` only
 /// after a successful `Supabase.initialize` with the `--dart-define`
-/// values; without it the auth repository reports a configuration
-/// failure and guest browsing carries on.
+/// values; without it the auth and catalog repositories report a
+/// configuration failure and the app still opens.
 Future<void> configureDependencies({
   PreferencesRepository? preferencesRepository,
   AuthRepository? authRepository,
+  CatalogRepository? catalogRepository,
   bool supabaseInitialized = false,
 }) async {
   getIt
@@ -51,7 +57,21 @@ Future<void> configureDependencies({
           ),
     )
     ..registerLazySingleton<AuthCubit>(() => AuthCubit(getIt<AuthRepository>()))
+    ..registerLazySingleton<CatalogRepository>(
+      () =>
+          catalogRepository ??
+          CatalogRepositoryImpl(
+            supabaseInitialized
+                ? SupabaseCatalogDataSource(Supabase.instance.client)
+                : null,
+          ),
+    )
+    ..registerLazySingleton<GetHomeContent>(
+      () => GetHomeContent(getIt<CatalogRepository>()),
+    )
+    // A factory: each home page owns its cubit and its load.
+    ..registerFactory<HomeCubit>(() => HomeCubit(getIt<GetHomeContent>()))
     ..registerLazySingleton<GoRouter>(
-      () => createAppRouter(getIt<AuthCubit>()),
+      () => createAppRouter(getIt<AuthCubit>(), createHomeCubit: getIt.call),
     );
 }

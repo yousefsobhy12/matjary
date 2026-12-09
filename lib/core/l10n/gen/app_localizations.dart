@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @catalogPlaceholderBody.
   ///
   /// In en, this message translates to:
-  /// **'The shell is ready. Products, search and filters land in S6 and S7.'**
+  /// **'The shell is ready. Products, search and filters land in S7.'**
   String get catalogPlaceholderBody;
 
   /// No description provided for @catalogPlaceholderTitle.
@@ -230,6 +230,12 @@ abstract class AppLocalizations {
   /// **'Create account'**
   String get createAccount;
 
+  /// No description provided for @currencyEgp.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP'**
+  String get currencyEgp;
+
   /// No description provided for @demoHint.
   ///
   /// In en, this message translates to:
@@ -241,6 +247,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try the demo account'**
   String get demoSignIn;
+
+  /// No description provided for @discountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'-{percent}%'**
+  String discountBadge(int percent);
 
   /// No description provided for @editProfile.
   ///
@@ -263,7 +275,7 @@ abstract class AppLocalizations {
   /// No description provided for @failureConfiguration.
   ///
   /// In en, this message translates to:
-  /// **'Account features are not configured in this build. Guest browsing still works.'**
+  /// **'This build is not connected to the store yet. Run it with the store configuration to load products and account features.'**
   String get failureConfiguration;
 
   /// No description provided for @failureEmailAlreadyRegistered.
@@ -350,6 +362,54 @@ abstract class AppLocalizations {
   /// **'Hide password'**
   String get hidePassword;
 
+  /// No description provided for @homeCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get homeCategories;
+
+  /// No description provided for @homeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No products are available yet. Check back soon.'**
+  String get homeEmptyBody;
+
+  /// No description provided for @homeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The store is getting ready'**
+  String get homeEmptyTitle;
+
+  /// No description provided for @homeFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured products'**
+  String get homeFeatured;
+
+  /// No description provided for @homeHeroEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured offer'**
+  String get homeHeroEyebrow;
+
+  /// No description provided for @homeLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load the store'**
+  String get homeLoadErrorTitle;
+
+  /// No description provided for @homeLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the store'**
+  String get homeLoading;
+
+  /// No description provided for @homeNewArrivals.
+  ///
+  /// In en, this message translates to:
+  /// **'New arrivals'**
+  String get homeNewArrivals;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -416,6 +476,12 @@ abstract class AppLocalizations {
   /// **'New to Matjary?'**
   String get noAccountYet;
 
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStock;
+
   /// No description provided for @password.
   ///
   /// In en, this message translates to:
@@ -439,6 +505,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'01xxxxxxxxx'**
   String get phoneHint;
+
+  /// No description provided for @productCardSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {price}'**
+  String productCardSemantics(String name, String price);
 
   /// No description provided for @profileGuestBody.
   ///
@@ -523,150 +595,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show password'**
   String get showPassword;
-
-  /// No description provided for @showcaseAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get showcaseAll;
-
-  /// No description provided for @showcaseBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Original products and fast delivery to every governorate.'**
-  String get showcaseBody;
-
-  /// No description provided for @showcaseButtons.
-  ///
-  /// In en, this message translates to:
-  /// **'Buttons & chips'**
-  String get showcaseButtons;
-
-  /// No description provided for @showcaseCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Caption / secondary text'**
-  String get showcaseCaption;
-
-  /// No description provided for @showcaseColors.
-  ///
-  /// In en, this message translates to:
-  /// **'Colors'**
-  String get showcaseColors;
-
-  /// No description provided for @showcaseElectronics.
-  ///
-  /// In en, this message translates to:
-  /// **'Electronics'**
-  String get showcaseElectronics;
-
-  /// No description provided for @showcaseFashion.
-  ///
-  /// In en, this message translates to:
-  /// **'Fashion'**
-  String get showcaseFashion;
-
-  /// No description provided for @showcaseGlass.
-  ///
-  /// In en, this message translates to:
-  /// **'Glass surface'**
-  String get showcaseGlass;
-
-  /// No description provided for @showcaseGlassBar.
-  ///
-  /// In en, this message translates to:
-  /// **'Floating glass bar'**
-  String get showcaseGlassBar;
-
-  /// No description provided for @showcaseHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop everything you need'**
-  String get showcaseHeadline;
-
-  /// No description provided for @showcaseInput.
-  ///
-  /// In en, this message translates to:
-  /// **'Input'**
-  String get showcaseInput;
-
-  /// No description provided for @showcaseNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get showcaseNone;
-
-  /// No description provided for @showcaseOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'Offer'**
-  String get showcaseOffer;
-
-  /// No description provided for @showcaseOpenSheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Open glass sheet'**
-  String get showcaseOpenSheet;
-
-  /// No description provided for @showcasePressed.
-  ///
-  /// In en, this message translates to:
-  /// **'Pressed: {button}'**
-  String showcasePressed(String button);
-
-  /// No description provided for @showcasePrimary.
-  ///
-  /// In en, this message translates to:
-  /// **'Primary'**
-  String get showcasePrimary;
-
-  /// No description provided for @showcaseProductCard.
-  ///
-  /// In en, this message translates to:
-  /// **'Product card (placeholder)'**
-  String get showcaseProductCard;
-
-  /// No description provided for @showcaseProductName.
-  ///
-  /// In en, this message translates to:
-  /// **'Product placeholder'**
-  String get showcaseProductName;
-
-  /// No description provided for @showcaseSecondary.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary'**
-  String get showcaseSecondary;
-
-  /// No description provided for @showcaseSheetBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Same frosted glass as Evolo: half tint over a light barrier, page blurred behind.'**
-  String get showcaseSheetBody;
-
-  /// No description provided for @showcaseSheetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Glass sheet'**
-  String get showcaseSheetTitle;
-
-  /// No description provided for @showcaseSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Temporary home page for the S3 visual test. Switch the language or theme from the top corner and watch the direction flip.'**
-  String get showcaseSubtitle;
-
-  /// No description provided for @showcaseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Design showcase'**
-  String get showcaseTitle;
-
-  /// No description provided for @showcaseTypography.
-  ///
-  /// In en, this message translates to:
-  /// **'Typography'**
-  String get showcaseTypography;
 
   /// No description provided for @signIn.
   ///

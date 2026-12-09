@@ -1,8 +1,18 @@
 {
   "@@locale": "en",
-  "@showcasePressed": {
+  "@discountBadge": {
     "placeholders": {
-      "button": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@productCardSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
         "type": "String"
       }
     }
@@ -24,17 +34,19 @@
   "cancel": "Cancel",
   "cartPlaceholderBody": "The shell is ready. Cart items and promo codes land in S10.",
   "cartPlaceholderTitle": "Cart",
-  "catalogPlaceholderBody": "The shell is ready. Products, search and filters land in S6 and S7.",
+  "catalogPlaceholderBody": "The shell is ready. Products, search and filters land in S7.",
   "catalogPlaceholderTitle": "Catalog",
   "close": "Close",
   "confirmPassword": "Confirm password",
   "createAccount": "Create account",
+  "currencyEgp": "EGP",
   "demoHint": "One tap, no sign-up needed.",
   "demoSignIn": "Try the demo account",
+  "discountBadge": "-{percent}%",
   "editProfile": "Edit profile",
   "email": "Email",
   "emailHint": "you@example.com",
-  "failureConfiguration": "Account features are not configured in this build. Guest browsing still works.",
+  "failureConfiguration": "This build is not connected to the store yet. Run it with the store configuration to load products and account features.",
   "failureEmailAlreadyRegistered": "This email already has an account. Try signing in instead.",
   "failureEmailNotConfirmed": "Confirm your email first: open the link we sent you, then sign in.",
   "failureInvalidCredentials": "Email or password is incorrect.",
@@ -49,6 +61,14 @@
   "fullNameHint": "Your name",
   "haveAccount": "Already have an account?",
   "hidePassword": "Hide password",
+  "homeCategories": "Categories",
+  "homeEmptyBody": "No products are available yet. Check back soon.",
+  "homeEmptyTitle": "The store is getting ready",
+  "homeFeatured": "Featured products",
+  "homeHeroEyebrow": "Featured offer",
+  "homeLoadErrorTitle": "We could not load the store",
+  "homeLoading": "Loading the store",
+  "homeNewArrivals": "New arrivals",
   "language": "Language",
   "languageArabic": "العربية",
   "languageEnglish": "English",
@@ -60,10 +80,12 @@
   "navWishlist": "Wishlist",
   "newPassword": "New password",
   "noAccountYet": "New to Matjary?",
+  "outOfStock": "Out of stock",
   "password": "Password",
   "passwordHint": "At least 6 characters",
   "phone": "Phone (optional)",
   "phoneHint": "01xxxxxxxxx",
+  "productCardSemantics": "{name}, {price}",
   "profileGuestBody": "Sign in to save your wishlist and cart, place orders and track them. Browsing stays open without an account.",
   "profileGuestTitle": "You are browsing as a guest",
   "profileLoadError": "We could not load your profile.",
@@ -78,30 +100,6 @@
   "sendResetLink": "Send reset link",
   "settingsTitle": "Settings",
   "showPassword": "Show password",
-  "showcaseAll": "All",
-  "showcaseBody": "Original products and fast delivery to every governorate.",
-  "showcaseButtons": "Buttons & chips",
-  "showcaseCaption": "Caption / secondary text",
-  "showcaseColors": "Colors",
-  "showcaseElectronics": "Electronics",
-  "showcaseFashion": "Fashion",
-  "showcaseGlass": "Glass surface",
-  "showcaseGlassBar": "Floating glass bar",
-  "showcaseHeadline": "Shop everything you need",
-  "showcaseInput": "Input",
-  "showcaseNone": "None",
-  "showcaseOffer": "Offer",
-  "showcaseOpenSheet": "Open glass sheet",
-  "showcasePressed": "Pressed: {button}",
-  "showcasePrimary": "Primary",
-  "showcaseProductCard": "Product card (placeholder)",
-  "showcaseProductName": "Product placeholder",
-  "showcaseSecondary": "Secondary",
-  "showcaseSheetBody": "Same frosted glass as Evolo: half tint over a light barrier, page blurred behind.",
-  "showcaseSheetTitle": "Glass sheet",
-  "showcaseSubtitle": "Temporary home page for the S3 visual test. Switch the language or theme from the top corner and watch the direction flip.",
-  "showcaseTitle": "Design showcase",
-  "showcaseTypography": "Typography",
   "signIn": "Sign in",
   "signOut": "Sign out",
   "signOutConfirmBody": "You can sign back in any time. Your wishlist, cart and orders stay saved on your account.",

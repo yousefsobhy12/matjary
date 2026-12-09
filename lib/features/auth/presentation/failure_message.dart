@@ -1,22 +1,4 @@
-import 'package:matjary/core/errors/failure.dart';
-import 'package:matjary/core/l10n/l10n.dart';
-
-/// The localized, user-facing explanation of a [Failure]. This is the
-/// only place failures become words, so raw backend messages can
-/// never leak into the UI.
-extension FailureMessage on Failure {
-  String localized(AppLocalizations l10n) {
-    return switch (this) {
-      InvalidCredentialsFailure() => l10n.failureInvalidCredentials,
-      EmailNotConfirmedFailure() => l10n.failureEmailNotConfirmed,
-      EmailAlreadyRegisteredFailure() => l10n.failureEmailAlreadyRegistered,
-      WeakPasswordFailure() => l10n.failureWeakPassword,
-      RateLimitFailure() => l10n.failureRateLimit,
-      NetworkFailure() => l10n.failureNetwork,
-      ServerFailure() => l10n.failureServer,
-      ConfigurationFailure() => l10n.failureConfiguration,
-      SessionExpiredFailure() => l10n.failureSessionExpired,
-      UnexpectedFailure() => l10n.failureUnexpected,
-    };
-  }
-}
+// Failure messages moved to core in S6, when the home screen
+// became the second feature that needs them. This re-export keeps
+// the auth screens' imports working.
+export 'package:matjary/core/errors/failure_message.dart';

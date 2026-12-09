@@ -1,0 +1,171 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/theme/app_colors.dart';
+import 'package:matjary/core/theme/app_radius.dart';
+import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/utils/price_formatter.dart';
+import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
+import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
+
+/// A product in a list: big photo first, then name, rating and
+/// price with its discount.
+///
+/// Not tappable yet by design: product details land in S8, and a
+/// card that looks pressable but goes nowhere would be a dead
+/// button. The card gains its tap target in that session.
+class ProductCard extends StatelessWidget {
+  const new({required this.product, super.key});
+
+  final ProductSummary product;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final textTheme = Theme.of(context).textTheme;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final name = product.nameFor(isArabic: isArabic);
+    final discount = product.discountPercent;
+
+    return Semantics(
+      container: true,
+      label: l10n.productCardSemantics(
+        name,
+        formatEgpPrice(product.price, l10n),
+      ),
+      child: ExcludeSemantics(
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Stack(
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 1,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.tile),
+                        child: CatalogImage(
+                          imageUrl: product.imageUrl,
+                          memCacheWidth: 480,
+                        ),
+                      ),
+                    ),
+                    if (discount != null)
+                      PositionedDirectional(
+                        top: AppSpacing.s8,
+                        start: AppSpacing.s8,
+                        child: _Badge(
+                          label: l10n.discountBadge(discount),
+                          background: colors.accent,
+                          foreground: colors.onAccent,
+                        ),
+                      ),
+                    if (product.isOutOfStock)
+                      PositionedDirectional(
+                        bottom: AppSpacing.s8,
+                        start: AppSpacing.s8,
+                        child: _Badge(
+                          label: l10n.outOfStock,
+                          background: colors.surface,
+                          foreground: colors.error,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                // Fixed two-line height, so prices line up across
+                // cards whatever the name length.
+                SizedBox(
+                  height: 44,
+                  child: Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s4),
+                Row(
+                  children: [
+                    Icon(Icons.star, size: 16, color: colors.accentText),
+                    const SizedBox(width: AppSpacing.s4),
+                    Text(
+                      formatRating(product.rating),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s4),
+                    Text(
+                      '(${product.ratingCount})',
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.s4),
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      formatEgpPrice(product.price, l10n),
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colors.textAccent,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (product.compareAtPrice != null)
+                      Text(
+                        formatEgpPrice(product.compareAtPrice!, l10n),
+                        style: textTheme.bodySmall?.copyWith(
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String label;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.s8,
+        vertical: AppSpacing.s4,
+      ),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: foreground),
+      ),
+    );
+  }
+}

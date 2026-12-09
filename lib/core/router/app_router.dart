@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/router/route_error_page.dart';
@@ -13,7 +14,8 @@ import 'package:matjary/features/auth/presentation/pages/register_page.dart';
 import 'package:matjary/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:matjary/features/cart/presentation/pages/cart_page.dart';
 import 'package:matjary/features/catalog/presentation/pages/catalog_page.dart';
-import 'package:matjary/features/home/presentation/pages/start_page.dart';
+import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
+import 'package:matjary/features/home/presentation/pages/home_page.dart';
 import 'package:matjary/features/profile/presentation/pages/profile_page.dart';
 import 'package:matjary/features/wishlist/presentation/pages/wishlist_page.dart';
 
@@ -21,7 +23,10 @@ import 'package:matjary/features/wishlist/presentation/pages/wishlist_page.dart'
 /// scope): home, catalog and profile stay open, wishlist and cart
 /// redirect guests to sign-in (carrying where to return), and the
 /// auth screens sit outside the shell without the bottom nav.
-GoRouter createAppRouter(AuthCubit authCubit) {
+GoRouter createAppRouter(
+  AuthCubit authCubit, {
+  required HomeCubit Function() createHomeCubit,
+}) {
   return GoRouter(
     initialLocation: AppRoutes.home,
     debugLogDiagnostics: kDebugMode,
@@ -57,7 +62,16 @@ GoRouter createAppRouter(AuthCubit authCubit) {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const StartPage(),
+                // The home cubit is created (and loaded) with the
+                // page; the shell keeps both alive between tabs.
+                builder: (context, state) => BlocProvider(
+                  create: (context) {
+                    final cubit = createHomeCubit();
+                    unawaited(cubit.load());
+                    return cubit;
+                  },
+                  child: const HomePage(),
+                ),
               ),
             ],
           ),

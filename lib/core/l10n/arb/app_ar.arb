@@ -1,8 +1,18 @@
 {
   "@@locale": "ar",
-  "@showcasePressed": {
+  "@discountBadge": {
     "placeholders": {
-      "button": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@productCardSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
         "type": "String"
       }
     }
@@ -24,17 +34,19 @@
   "cancel": "إلغاء",
   "cartPlaceholderBody": "الهيكل جاهز. عناصر السلة وأكواد الخصم في S10.",
   "cartPlaceholderTitle": "السلة",
-  "catalogPlaceholderBody": "الهيكل جاهز. المنتجات والبحث والفلترة في S6 وS7.",
+  "catalogPlaceholderBody": "الهيكل جاهز. المنتجات والبحث والفلترة في S7.",
   "catalogPlaceholderTitle": "الكتالوج",
   "close": "إغلاق",
   "confirmPassword": "تأكيد كلمة السر",
   "createAccount": "إنشاء الحساب",
+  "currencyEgp": "ج.م.",
   "demoHint": "بضغطة واحدة، من غير تسجيل.",
   "demoSignIn": "جرّب الحساب التجريبي",
+  "discountBadge": "-{percent}%",
   "editProfile": "تعديل البيانات",
   "email": "الإيميل",
   "emailHint": "you@example.com",
-  "failureConfiguration": "ميزات الحساب مش مهيأة في النسخة دي. التصفح كزائر شغال عادي.",
+  "failureConfiguration": "النسخة دي مش متوصلة بالمتجر لسه. شغّلها بإعدادات المتجر عشان المنتجات وميزات الحساب تتحمل.",
   "failureEmailAlreadyRegistered": "الإيميل ده ليه حساب بالفعل. جرّب تسجّل دخولك بدل كده.",
   "failureEmailNotConfirmed": "أكّد إيميلك الأول: افتح الرابط اللي بعتناهولك، وبعدين سجّل دخولك.",
   "failureInvalidCredentials": "الإيميل أو كلمة السر غلط.",
@@ -49,6 +61,14 @@
   "fullNameHint": "اسمك",
   "haveAccount": "عندك حساب بالفعل؟",
   "hidePassword": "إخفاء كلمة السر",
+  "homeCategories": "التصنيفات",
+  "homeEmptyBody": "مفيش منتجات متاحة دلوقتي. ارجع قريب.",
+  "homeEmptyTitle": "المتجر بيجهز",
+  "homeFeatured": "منتجات مميزة",
+  "homeHeroEyebrow": "عرض مميز",
+  "homeLoadErrorTitle": "مقدرناش نحمّل المتجر",
+  "homeLoading": "جاري تحميل المتجر",
+  "homeNewArrivals": "وصل حديثاً",
   "language": "اللغة",
   "languageArabic": "العربية",
   "languageEnglish": "English",
@@ -60,10 +80,12 @@
   "navWishlist": "المفضلة",
   "newPassword": "كلمة السر الجديدة",
   "noAccountYet": "جديد على متجري؟",
+  "outOfStock": "غير متوفر",
   "password": "كلمة السر",
   "passwordHint": "6 حروف على الأقل",
   "phone": "رقم التليفون (اختياري)",
   "phoneHint": "01xxxxxxxxx",
+  "productCardSemantics": "{name}، {price}",
   "profileGuestBody": "سجّل دخولك عشان تحفظ مفضلتك وسلتك وتطلب وتتابع طلباتك. التصفح مفتوح من غير حساب.",
   "profileGuestTitle": "انت بتتصفح كزائر",
   "profileLoadError": "مقدرناش نحمّل بياناتك.",
@@ -78,30 +100,6 @@
   "sendResetLink": "إرسال رابط الاستعادة",
   "settingsTitle": "الإعدادات",
   "showPassword": "إظهار كلمة السر",
-  "showcaseAll": "الكل",
-  "showcaseBody": "منتجات أصلية وتوصيل سريع لكل المحافظات.",
-  "showcaseButtons": "الأزرار والشرائح",
-  "showcaseCaption": "نص توضيحي / ثانوي",
-  "showcaseColors": "الألوان",
-  "showcaseElectronics": "إلكترونيات",
-  "showcaseFashion": "أزياء",
-  "showcaseGlass": "السطح الزجاجي",
-  "showcaseGlassBar": "شريط زجاجي عائم",
-  "showcaseHeadline": "تسوق كل اللي تحتاجه",
-  "showcaseInput": "حقل إدخال",
-  "showcaseNone": "لا شيء",
-  "showcaseOffer": "عرض",
-  "showcaseOpenSheet": "افتح الورقة الزجاجية",
-  "showcasePressed": "تم الضغط: {button}",
-  "showcasePrimary": "أساسي",
-  "showcaseProductCard": "بطاقة منتج (مؤقتة)",
-  "showcaseProductName": "اسم المنتج هنا",
-  "showcaseSecondary": "ثانوي",
-  "showcaseSheetBody": "نفس زجاج Evolo: نصف تظليل فوق حاجز خفيف، والصفحة ضبابية خلفه.",
-  "showcaseSheetTitle": "ورقة زجاجية",
-  "showcaseSubtitle": "صفحة رئيسية مؤقتة لاختبار S3 البصري. بدّل اللغة أو الثيم من الركن العلوي ولاحظ انعكاس الاتجاه.",
-  "showcaseTitle": "عرض التصميم",
-  "showcaseTypography": "الخطوط",
   "signIn": "تسجيل الدخول",
   "signOut": "تسجيل الخروج",
   "signOutConfirmBody": "تقدر ترجع تسجّل دخولك في أي وقت. مفضلتك وسلتك وطلباتك محفوظة على حسابك.",

@@ -67,7 +67,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get catalogPlaceholderBody =>
-      'الهيكل جاهز. المنتجات والبحث والفلترة في S6 وS7.';
+      'الهيكل جاهز. المنتجات والبحث والفلترة في S7.';
 
   @override
   String get catalogPlaceholderTitle => 'الكتالوج';
@@ -82,10 +82,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createAccount => 'إنشاء الحساب';
 
   @override
+  String get currencyEgp => 'ج.م.';
+
+  @override
   String get demoHint => 'بضغطة واحدة، من غير تسجيل.';
 
   @override
   String get demoSignIn => 'جرّب الحساب التجريبي';
+
+  @override
+  String discountBadge(int percent) {
+    return '-$percent%';
+  }
 
   @override
   String get editProfile => 'تعديل البيانات';
@@ -98,7 +106,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get failureConfiguration =>
-      'ميزات الحساب مش مهيأة في النسخة دي. التصفح كزائر شغال عادي.';
+      'النسخة دي مش متوصلة بالمتجر لسه. شغّلها بإعدادات المتجر عشان المنتجات وميزات الحساب تتحمل.';
 
   @override
   String get failureEmailAlreadyRegistered =>
@@ -147,6 +155,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hidePassword => 'إخفاء كلمة السر';
 
   @override
+  String get homeCategories => 'التصنيفات';
+
+  @override
+  String get homeEmptyBody => 'مفيش منتجات متاحة دلوقتي. ارجع قريب.';
+
+  @override
+  String get homeEmptyTitle => 'المتجر بيجهز';
+
+  @override
+  String get homeFeatured => 'منتجات مميزة';
+
+  @override
+  String get homeHeroEyebrow => 'عرض مميز';
+
+  @override
+  String get homeLoadErrorTitle => 'مقدرناش نحمّل المتجر';
+
+  @override
+  String get homeLoading => 'جاري تحميل المتجر';
+
+  @override
+  String get homeNewArrivals => 'وصل حديثاً';
+
+  @override
   String get language => 'اللغة';
 
   @override
@@ -180,6 +212,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noAccountYet => 'جديد على متجري؟';
 
   @override
+  String get outOfStock => 'غير متوفر';
+
+  @override
   String get password => 'كلمة السر';
 
   @override
@@ -190,6 +225,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneHint => '01xxxxxxxxx';
+
+  @override
+  String productCardSemantics(String name, String price) {
+    return '$name، $price';
+  }
 
   @override
   String get profileGuestBody =>
@@ -233,82 +273,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showPassword => 'إظهار كلمة السر';
-
-  @override
-  String get showcaseAll => 'الكل';
-
-  @override
-  String get showcaseBody => 'منتجات أصلية وتوصيل سريع لكل المحافظات.';
-
-  @override
-  String get showcaseButtons => 'الأزرار والشرائح';
-
-  @override
-  String get showcaseCaption => 'نص توضيحي / ثانوي';
-
-  @override
-  String get showcaseColors => 'الألوان';
-
-  @override
-  String get showcaseElectronics => 'إلكترونيات';
-
-  @override
-  String get showcaseFashion => 'أزياء';
-
-  @override
-  String get showcaseGlass => 'السطح الزجاجي';
-
-  @override
-  String get showcaseGlassBar => 'شريط زجاجي عائم';
-
-  @override
-  String get showcaseHeadline => 'تسوق كل اللي تحتاجه';
-
-  @override
-  String get showcaseInput => 'حقل إدخال';
-
-  @override
-  String get showcaseNone => 'لا شيء';
-
-  @override
-  String get showcaseOffer => 'عرض';
-
-  @override
-  String get showcaseOpenSheet => 'افتح الورقة الزجاجية';
-
-  @override
-  String showcasePressed(String button) {
-    return 'تم الضغط: $button';
-  }
-
-  @override
-  String get showcasePrimary => 'أساسي';
-
-  @override
-  String get showcaseProductCard => 'بطاقة منتج (مؤقتة)';
-
-  @override
-  String get showcaseProductName => 'اسم المنتج هنا';
-
-  @override
-  String get showcaseSecondary => 'ثانوي';
-
-  @override
-  String get showcaseSheetBody =>
-      'نفس زجاج Evolo: نصف تظليل فوق حاجز خفيف، والصفحة ضبابية خلفه.';
-
-  @override
-  String get showcaseSheetTitle => 'ورقة زجاجية';
-
-  @override
-  String get showcaseSubtitle =>
-      'صفحة رئيسية مؤقتة لاختبار S3 البصري. بدّل اللغة أو الثيم من الركن العلوي ولاحظ انعكاس الاتجاه.';
-
-  @override
-  String get showcaseTitle => 'عرض التصميم';
-
-  @override
-  String get showcaseTypography => 'الخطوط';
 
   @override
   String get signIn => 'تسجيل الدخول';
