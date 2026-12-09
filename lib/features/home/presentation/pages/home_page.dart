@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/errors/failure_message.dart';
 import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
 import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
+import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
@@ -15,9 +17,9 @@ import 'package:matjary/features/home/domain/entities/home_content.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
 import 'package:matjary/features/home/presentation/cubit/home_state.dart';
 import 'package:matjary/features/home/presentation/widgets/category_tile.dart';
-import 'package:matjary/features/home/presentation/widgets/home_hero_banner.dart';
+import 'package:matjary/features/home/presentation/widgets/home_hero_carousel.dart';
 
-/// The store home: hero offer, categories, featured products and
+/// The store home: search entry, offer carousel, categories,
 /// new arrivals, all real catalog data from Supabase (guest
 /// browsing included), with loading, empty and error states.
 ///
@@ -69,37 +71,130 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
-      body: BlocConsumer<HomeCubit, HomeState>(
-        listenWhen: (previous, current) =>
-            current.failure != null &&
-            previous.failure != current.failure &&
-            current.content != null,
-        listener: (context, state) {
-          // A failed refresh keeps the loaded store on screen; the
-          // failure is announced once instead of replacing it.
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.failure!.localized(l10n))),
-          );
-        },
-        builder: (context, state) {
-          return switch (state.status) {
-            HomeStatus.loading => const _HomeLoading(),
-            HomeStatus.error => _HomeMessage(
-              icon: Icons.cloud_off_outlined,
-              title: l10n.homeLoadErrorTitle,
-              body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
-              onRetry: () => unawaited(context.read<HomeCubit>().load()),
-            ),
-            HomeStatus.empty => _HomeMessage(
-              icon: Icons.storefront_outlined,
-              title: l10n.homeEmptyTitle,
-              body: l10n.homeEmptyBody,
-              onRetry: () => unawaited(context.read<HomeCubit>().load()),
-            ),
-            HomeStatus.loaded => _HomeContentView(content: state.content!),
-          };
-        },
+      body: Column(
+        children: [
+          const _HomeSearchBar(),
+          Expanded(child: _homeBody(context, l10n)),
+        ],
       ),
+    );
+  }
+
+  Widget _homeBody(BuildContext context, AppLocalizations l10n) {
+    return BlocConsumer<HomeCubit, HomeState>(
+      listenWhen: (previous, current) =>
+          current.failure != null &&
+          previous.failure != current.failure &&
+          current.content != null,
+      listener: (context, state) {
+        // A failed refresh keeps the loaded store on screen; the
+        // failure is announced once instead of replacing it.
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(state.failure!.localized(l10n))));
+      },
+      builder: (context, state) {
+        return switch (state.status) {
+          HomeStatus.loading => const _HomeLoading(),
+          HomeStatus.error => _HomeMessage(
+            icon: Icons.cloud_off_outlined,
+            title: l10n.homeLoadErrorTitle,
+            body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
+            onRetry: () => unawaited(context.read<HomeCubit>().load()),
+          ),
+          HomeStatus.empty => _HomeMessage(
+            icon: Icons.storefront_outlined,
+            title: l10n.homeEmptyTitle,
+            body: l10n.homeEmptyBody,
+            onRetry: () => unawaited(context.read<HomeCubit>().load()),
+          ),
+          HomeStatus.loaded => _HomeContentView(content: state.content!),
+        };
+      },
+    );
+  }
+}
+
+/// The search entry point, like the big store apps. Tapping it goes
+/// to the catalog tab; the search itself lands in S7, so this is a
+/// real navigation, not a dead field pretending to type.
+class _HomeSearchBar extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.screen,
+        AppSpacing.s4,
+        AppSpacing.screen,
+        AppSpacing.s12,
+      ),
+      child: Semantics(
+        button: true,
+        label: l10n.searchHint,
+        child: Material(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: InkWell(
+            onTap: () => context.go(AppRoutes.catalog),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: Container(
+              height: 52,
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.s16,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(color: colors.surfaceMuted),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.search, color: colors.textSecondary),
+                  const SizedBox(width: AppSpacing.s12),
+                  Expanded(
+                    child: Text(
+                      l10n.searchHint,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: colors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A gentle fade-and-rise when a home section first appears.
+/// Disabled when the system asks for reduced motion.
+class _FadeSlideIn extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 14 * (1 - value)),
+            child: child,
+          ),
+        );
+      },
+      child: child,
     );
   }
 }
@@ -123,29 +218,33 @@ class _HomeContentView extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.screen,
-                AppSpacing.s8,
-                AppSpacing.screen,
+                AppSpacing.s4,
+                0,
                 0,
               ),
               sliver: SliverToBoxAdapter(
-                child: HomeHeroBanner(product: content.featuredProducts.first),
+                child: _FadeSlideIn(
+                  child: HomeHeroCarousel(products: content.featuredProducts),
+                ),
               ),
             ),
           if (content.categories.isNotEmpty) ...[
             _SectionHeader(title: l10n.homeCategories),
             SliverToBoxAdapter(
-              child: SizedBox(
-                height: 126,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: AppSpacing.screen,
+              child: _FadeSlideIn(
+                child: SizedBox(
+                  height: 122,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: AppSpacing.screen,
+                    ),
+                    itemCount: content.categories.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: AppSpacing.s12),
+                    itemBuilder: (context, index) =>
+                        CategoryTile(category: content.categories[index]),
                   ),
-                  itemCount: content.categories.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: AppSpacing.s12),
-                  itemBuilder: (context, index) =>
-                      CategoryTile(category: content.categories[index]),
                 ),
               ),
             ),
@@ -153,20 +252,22 @@ class _HomeContentView extends StatelessWidget {
           if (content.featuredProducts.isNotEmpty) ...[
             _SectionHeader(title: l10n.homeFeatured),
             SliverToBoxAdapter(
-              child: SizedBox(
-                height: 368,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: AppSpacing.screen,
-                  ),
-                  itemCount: content.featuredProducts.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: AppSpacing.cardGap),
-                  itemBuilder: (context, index) => SizedBox(
-                    width: 208,
-                    child: ProductCard(
-                      product: content.featuredProducts[index],
+              child: _FadeSlideIn(
+                child: SizedBox(
+                  height: 336,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: AppSpacing.screen,
+                    ),
+                    itemCount: content.featuredProducts.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: AppSpacing.cardGap),
+                    itemBuilder: (context, index) => SizedBox(
+                      width: 176,
+                      child: ProductCard(
+                        product: content.featuredProducts[index],
+                      ),
                     ),
                   ),
                 ),

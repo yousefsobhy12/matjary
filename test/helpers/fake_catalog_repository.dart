@@ -19,7 +19,7 @@ class FakeCatalogRepository implements CatalogRepository {
   factory withContent() {
     return FakeCatalogRepository(
       categories: const [sampleCategory],
-      featuredProducts: const [sampleFeatured],
+      featuredProducts: const [sampleFeatured, sampleSecondFeatured],
       newArrivals: const [sampleNewArrival],
     );
   }
@@ -57,6 +57,20 @@ class FakeCatalogRepository implements CatalogRepository {
     stock: 18,
     rating: 4.8,
     ratingCount: 342,
+    isFeatured: true,
+  );
+
+  static const sampleSecondFeatured = ProductSummary(
+    id: 'prod-3',
+    categoryId: 'cat-1',
+    slug: 'galaxy-phone',
+    nameAr: 'هاتف جالاكسي بشاشة كبيرة وبطارية قوية جدا',
+    nameEn: 'Galaxy Phone',
+    price: 32000,
+    compareAtPrice: 40000,
+    stock: 12,
+    rating: 4.6,
+    ratingCount: 210,
     isFeatured: true,
   );
 

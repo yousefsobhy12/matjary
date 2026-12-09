@@ -7,6 +7,7 @@ import 'package:matjary/core/di/injection.dart';
 import 'package:matjary/core/errors/failure.dart';
 import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
 import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
+import 'package:matjary/features/home/presentation/widgets/home_hero_banner.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_catalog_repository.dart';
@@ -38,7 +39,7 @@ void main() {
     await setUpApp(tester, catalog: FakeCatalogRepository.withContent());
     await tester.pumpAndSettle();
 
-    expect(find.text('Featured offer'), findsOneWidget);
+    expect(find.text('Featured offer'), findsWidgets);
     expect(find.text('Categories'), findsOneWidget);
     expect(find.text('Electronics'), findsOneWidget);
     expect(find.text('Featured products'), findsOneWidget);
@@ -72,6 +73,34 @@ void main() {
     expect(find.text('إلكترونيات'), findsOneWidget);
     expect(find.text('منتجات مميزة'), findsOneWidget);
     expect(find.text('55,000 ج.م.'), findsNWidgets(2));
+  });
+
+  testWidgets('offer carousel auto-advances to the next product', (
+    tester,
+  ) async {
+    await setUpApp(tester, catalog: FakeCatalogRepository.withContent());
+    await tester.pumpAndSettle();
+
+    // The visible slide is the banner whose left edge is on screen.
+    String visibleSlideId() {
+      final banners = find.byType(HomeHeroBanner);
+      var bestId = '';
+      var bestLeft = double.infinity;
+      for (var i = 0; i < banners.evaluate().length; i++) {
+        final rect = tester.getRect(banners.at(i));
+        if (rect.left > -50 && rect.left < bestLeft) {
+          bestLeft = rect.left;
+          bestId = tester.widget<HomeHeroBanner>(banners.at(i)).product.id;
+        }
+      }
+      return bestId;
+    }
+
+    expect(visibleSlideId(), 'prod-1');
+
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(visibleSlideId(), 'prod-3');
   });
 
   testWidgets('home shows a loading skeleton while the catalog loads', (

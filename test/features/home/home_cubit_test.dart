@@ -11,7 +11,10 @@ import '../../helpers/fake_catalog_repository.dart';
 void main() {
   const content = HomeContent(
     categories: [FakeCatalogRepository.sampleCategory],
-    featuredProducts: [FakeCatalogRepository.sampleFeatured],
+    featuredProducts: [
+      FakeCatalogRepository.sampleFeatured,
+      FakeCatalogRepository.sampleSecondFeatured,
+    ],
     newArrivals: [FakeCatalogRepository.sampleNewArrival],
   );
 
