@@ -376,7 +376,7 @@ class _SettingsSection extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<PreferencesCubit>();
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l10n.settingsTitle, style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.s16),

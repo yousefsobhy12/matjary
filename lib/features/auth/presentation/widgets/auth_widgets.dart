@@ -1,5 +1,7 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
@@ -24,28 +26,45 @@ class AuthScaffold extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colors = context.colors;
 
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: ListView(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.screen,
-            AppSpacing.s8,
-            AppSpacing.screen,
-            AppSpacing.s32 + MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          children: [
-            Text(title, style: textTheme.headlineMedium),
-            const SizedBox(height: AppSpacing.s8),
-            Text(
-              subtitle,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colors.textSecondary,
-              ),
+    // Auth screens can be reached by a route guard redirect with
+    // nothing under them in the stack; back must return into the
+    // app (home) instead of exiting it.
+    void goBack() {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(AppRoutes.home);
+      }
+    }
+
+    return PopScope(
+      canPop: context.canPop(),
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) context.go(AppRoutes.home);
+      },
+      child: Scaffold(
+        appBar: AppBar(leading: BackButton(onPressed: goBack)),
+        body: SafeArea(
+          child: ListView(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.screen,
+              AppSpacing.s8,
+              AppSpacing.screen,
+              AppSpacing.s32 + MediaQuery.viewInsetsOf(context).bottom,
             ),
-            const SizedBox(height: AppSpacing.s24),
-            ...children,
-          ],
+            children: [
+              Text(title, style: textTheme.headlineMedium),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                subtitle,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              ...children,
+            ],
+          ),
         ),
       ),
     );

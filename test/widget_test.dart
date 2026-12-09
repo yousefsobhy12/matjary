@@ -70,6 +70,32 @@ void main() {
     expect(find.text('Theme'), findsOneWidget);
   });
 
+  testWidgets('guest back from sign-in returns home, search opens catalog', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MatjaryApp());
+    await tester.pumpAndSettle();
+
+    // The search bar is a real entry point to the catalog tab.
+    await tester.tap(find.text('Search products'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('S7'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+
+    // A guest opening the wishlist lands on sign-in; back must
+    // return into the app instead of exiting it.
+    await tester.tap(find.text('Wishlist'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Search products'), findsOneWidget);
+    expect(find.text('Welcome back'), findsNothing);
+  });
+
   testWidgets('language toggle flips the whole app to Arabic RTL', (
     tester,
   ) async {
