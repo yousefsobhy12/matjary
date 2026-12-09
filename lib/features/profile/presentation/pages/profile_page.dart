@@ -371,7 +371,6 @@ class _SettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
-    final colors = context.colors;
 
     return BlocBuilder<PreferencesCubit, PreferencesState>(
       builder: (context, state) {
@@ -387,51 +386,70 @@ class _SettingsSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _SettingLabel(icon: Icons.language, label: l10n.language),
+                    Text(l10n.language, style: textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.s12),
-                    SegmentedButton<AppLanguage>(
-                      segments: [
-                        ButtonSegment(
-                          value: AppLanguage.arabic,
-                          label: Text(l10n.languageArabic),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ChoiceChip(
+                            label: SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                l10n.languageArabic,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            selected: state.language == AppLanguage.arabic,
+                            showCheckmark: false,
+                            onSelected: (_) => unawaited(
+                              cubit.setLanguage(AppLanguage.arabic),
+                            ),
+                          ),
                         ),
-                        ButtonSegment(
-                          value: AppLanguage.english,
-                          label: Text(l10n.languageEnglish),
+                        const SizedBox(width: AppSpacing.s8),
+                        Expanded(
+                          child: ChoiceChip(
+                            label: SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                l10n.languageEnglish,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            selected: state.language == AppLanguage.english,
+                            showCheckmark: false,
+                            onSelected: (_) => unawaited(
+                              cubit.setLanguage(AppLanguage.english),
+                            ),
+                          ),
                         ),
                       ],
-                      selected: {state.language},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (selection) =>
-                          unawaited(cubit.setLanguage(selection.first)),
                     ),
                     const SizedBox(height: AppSpacing.s24),
-                    Divider(color: colors.surfaceMuted, height: 1),
-                    const SizedBox(height: AppSpacing.s24),
-                    _SettingLabel(
-                      icon: Icons.brightness_6_outlined,
-                      label: l10n.theme,
-                    ),
+                    Text(l10n.theme, style: textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.s12),
-                    SegmentedButton<AppThemeMode>(
-                      segments: [
-                        ButtonSegment(
-                          value: AppThemeMode.system,
-                          label: Text(l10n.themeSystem),
-                        ),
-                        ButtonSegment(
-                          value: AppThemeMode.light,
-                          label: Text(l10n.themeLight),
-                        ),
-                        ButtonSegment(
-                          value: AppThemeMode.dark,
-                          label: Text(l10n.themeDark),
-                        ),
+                    Row(
+                      children: [
+                        for (final (index, (mode, label)) in [
+                          (AppThemeMode.system, l10n.themeSystem),
+                          (AppThemeMode.light, l10n.themeLight),
+                          (AppThemeMode.dark, l10n.themeDark),
+                        ].indexed) ...[
+                          if (index > 0) const SizedBox(width: AppSpacing.s8),
+                          Expanded(
+                            child: ChoiceChip(
+                              label: SizedBox(
+                                width: double.infinity,
+                                child: Text(label, textAlign: TextAlign.center),
+                              ),
+                              selected: state.preferences.themeMode == mode,
+                              showCheckmark: false,
+                              onSelected: (_) =>
+                                  unawaited(cubit.setThemeMode(mode)),
+                            ),
+                          ),
+                        ],
                       ],
-                      selected: {state.preferences.themeMode},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (selection) =>
-                          unawaited(cubit.setThemeMode(selection.first)),
                     ),
                   ],
                 ),
@@ -440,35 +458,6 @@ class _SettingsSection extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-/// A settings row label: a soft icon tile beside the setting name,
-/// so the card reads as structured rows instead of loose chips.
-class _SettingLabel extends StatelessWidget {
-  const new({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: colors.primary.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(AppSpacing.s12),
-          ),
-          child: Icon(icon, size: 20, color: colors.textAccent),
-        ),
-        const SizedBox(width: AppSpacing.s12),
-        Text(label, style: Theme.of(context).textTheme.titleMedium),
-      ],
     );
   }
 }
