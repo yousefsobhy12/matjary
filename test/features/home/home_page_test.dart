@@ -47,7 +47,8 @@ void main() {
     expect(find.text('iPhone 13 Pro'), findsNWidgets(2));
     expect(find.text('55,000 EGP'), findsNWidgets(2));
     expect(find.text('60,000 EGP'), findsNWidgets(2));
-    expect(find.text('-8%'), findsNWidgets(2));
+    // Badge, watermark figure, and the featured card.
+    expect(find.text('-8%'), findsNWidgets(3));
 
     await tester.scrollUntilVisible(
       find.text('New arrivals'),

@@ -94,6 +94,7 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
                   ),
                   child: HomeHeroBanner(
                     product: products[index % products.length],
+                    colorIndex: index % products.length,
                   ),
                 );
               },
