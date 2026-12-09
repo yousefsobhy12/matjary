@@ -41,6 +41,7 @@ dependencies:
   intl: any
   material_ui: ^1.1.0
   shared_preferences: ^2.5.6
+  supabase_flutter: ^2.18.4
 
 dev_dependencies:
   bloc_test: ^10.0.0
