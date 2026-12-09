@@ -1,0 +1,2 @@
+-- Matjary seed data.
+-- Placeholder only: the schema, RLS policies, and seed rows land in S4.
