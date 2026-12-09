@@ -53,14 +53,14 @@ class AppColors extends ThemeExtension<AppColors> {
     background: Color(0xFFF2F5FA),
     surface: Color(0xFFFFFFFF),
     surfaceMuted: Color(0xFFE2EAF4),
-    primary: Color(0xFF1D5FD6), // white on it: 5.74:1
+    primary: Color(0xFF5B4BD6), // indigo, white on it: 6.14:1
     onPrimary: Color(0xFFFFFFFF),
     accent: Color(0xFFF2A93B),
     onAccent: Color(0xFF3A2703), // 7.15:1 on accent
     accentText: Color(0xFF9A6206), // 5.09:1 on surface
     textPrimary: Color(0xFF101E33),
     textSecondary: Color(0xFF44566E), // 6.86:1 on background
-    textAccent: Color(0xFF174EA8), // 7.80:1 on surface
+    textAccent: Color(0xFF4636B8), // darker indigo for text on surface
     error: Color(0xFFB3261E),
     onError: Color(0xFFFFFFFF),
     outline: Color(0xFF5F738C), // 4.45:1 on background
@@ -72,14 +72,14 @@ class AppColors extends ThemeExtension<AppColors> {
     surface: Color(0xFF12233C),
     surfaceMuted: Color(0xFF1B3050),
     // Lightened so it stays vivid and readable on the navy background.
-    primary: Color(0xFF6FA8F5), // 7.42:1 on background
-    onPrimary: Color(0xFF06182E), // 7.30:1 on primary
+    primary: Color(0xFF9D8FF5), // lightened indigo on the navy background
+    onPrimary: Color(0xFF17103A), // on lightened indigo primary
     accent: Color(0xFFF5B74D),
     onAccent: Color(0xFF33230A), // 8.49:1 on accent
     accentText: Color(0xFFF5B74D), // 8.84:1 on surface
     textPrimary: Color(0xFFEAF1FB),
     textSecondary: Color(0xFFA9BCD4), // 9.35:1 on background
-    textAccent: Color(0xFF8FBBF7), // 7.98:1 on surface
+    textAccent: Color(0xFFB7ABFA), // light indigo for text on dark surface
     error: Color(0xFFFF8A80),
     onError: Color(0xFF2A0E0B),
     outline: Color(0xFF7C93B0), // 5.75:1 on background
