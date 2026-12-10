@@ -66,11 +66,102 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartPlaceholderTitle => 'السلة';
 
   @override
-  String get catalogPlaceholderBody =>
-      'الهيكل جاهز. المنتجات والبحث والفلترة في S7.';
+  String get catalogAllCategories => 'الكل';
 
   @override
-  String get catalogPlaceholderTitle => 'الكتالوج';
+  String get catalogClearFilters => 'مسح الفلاتر';
+
+  @override
+  String get catalogClearSearch => 'مسح البحث';
+
+  @override
+  String get catalogEmptyBody => 'جرّب كلمة بحث تانية أو قلّل الفلاتر.';
+
+  @override
+  String get catalogEmptyTitle => 'مفيش نتائج مطابقة';
+
+  @override
+  String get catalogFilterPrice => 'نطاق السعر';
+
+  @override
+  String get catalogFilters => 'الفلاتر';
+
+  @override
+  String get catalogInStockOnly => 'المتوفر فقط';
+
+  @override
+  String get catalogLoadErrorTitle => 'مقدرناش نحمّل الكتالوج';
+
+  @override
+  String get catalogLoading => 'جاري تحميل الكتالوج';
+
+  @override
+  String get catalogLoadingMore => 'جاري تحميل منتجات أكتر';
+
+  @override
+  String get catalogMinRating => 'التقييم';
+
+  @override
+  String get catalogPriceAny => 'أي سعر';
+
+  @override
+  String catalogPriceOver(String amount) {
+    return 'أكثر من $amount';
+  }
+
+  @override
+  String catalogPriceRange(String min, String max) {
+    return '$min – $max';
+  }
+
+  @override
+  String catalogPriceUpTo(String amount) {
+    return 'حتى $amount';
+  }
+
+  @override
+  String catalogRatingAndUp(String rating) {
+    return '$rating فأعلى';
+  }
+
+  @override
+  String get catalogRatingAny => 'أي تقييم';
+
+  @override
+  String catalogResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج',
+      many: '$count منتجًا',
+      few: '$count منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+      zero: 'لا منتجات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogShowResults => 'عرض النتائج';
+
+  @override
+  String get catalogSort => 'ترتيب';
+
+  @override
+  String get catalogSortNewest => 'الأحدث';
+
+  @override
+  String get catalogSortPriceHigh => 'السعر: من الأعلى';
+
+  @override
+  String get catalogSortPriceLow => 'السعر: من الأقل';
+
+  @override
+  String get catalogSortTopRated => 'الأعلى تقييمًا';
+
+  @override
+  String get catalogTitle => 'الكتالوج';
 
   @override
   String get close => 'إغلاق';

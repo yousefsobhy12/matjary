@@ -67,11 +67,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartPlaceholderTitle => 'Cart';
 
   @override
-  String get catalogPlaceholderBody =>
-      'The shell is ready. Products, search and filters land in S7.';
+  String get catalogAllCategories => 'All';
 
   @override
-  String get catalogPlaceholderTitle => 'Catalog';
+  String get catalogClearFilters => 'Clear filters';
+
+  @override
+  String get catalogClearSearch => 'Clear search';
+
+  @override
+  String get catalogEmptyBody =>
+      'Try a different search or loosen the filters.';
+
+  @override
+  String get catalogEmptyTitle => 'No matching products';
+
+  @override
+  String get catalogFilterPrice => 'Price range';
+
+  @override
+  String get catalogFilters => 'Filters';
+
+  @override
+  String get catalogInStockOnly => 'In stock only';
+
+  @override
+  String get catalogLoadErrorTitle => 'We could not load the catalog';
+
+  @override
+  String get catalogLoading => 'Loading the catalog';
+
+  @override
+  String get catalogLoadingMore => 'Loading more products';
+
+  @override
+  String get catalogMinRating => 'Rating';
+
+  @override
+  String get catalogPriceAny => 'Any price';
+
+  @override
+  String catalogPriceOver(String amount) {
+    return 'Over $amount';
+  }
+
+  @override
+  String catalogPriceRange(String min, String max) {
+    return '$min – $max';
+  }
+
+  @override
+  String catalogPriceUpTo(String amount) {
+    return 'Up to $amount';
+  }
+
+  @override
+  String catalogRatingAndUp(String rating) {
+    return '$rating & up';
+  }
+
+  @override
+  String get catalogRatingAny => 'Any rating';
+
+  @override
+  String catalogResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogShowResults => 'Show results';
+
+  @override
+  String get catalogSort => 'Sort';
+
+  @override
+  String get catalogSortNewest => 'Newest first';
+
+  @override
+  String get catalogSortPriceHigh => 'Price: high to low';
+
+  @override
+  String get catalogSortPriceLow => 'Price: low to high';
+
+  @override
+  String get catalogSortTopRated => 'Top rated';
+
+  @override
+  String get catalogTitle => 'Catalog';
 
   @override
   String get close => 'Close';

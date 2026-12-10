@@ -1,5 +1,43 @@
 {
   "@@locale": "en",
+  "@catalogPriceOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@catalogPriceRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "@catalogPriceUpTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@catalogRatingAndUp": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "@catalogResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@discountBadge": {
     "placeholders": {
       "percent": {
@@ -34,8 +72,32 @@
   "cancel": "Cancel",
   "cartPlaceholderBody": "The shell is ready. Cart items and promo codes land in S10.",
   "cartPlaceholderTitle": "Cart",
-  "catalogPlaceholderBody": "The shell is ready. Products, search and filters land in S7.",
-  "catalogPlaceholderTitle": "Catalog",
+  "catalogAllCategories": "All",
+  "catalogClearFilters": "Clear filters",
+  "catalogClearSearch": "Clear search",
+  "catalogEmptyBody": "Try a different search or loosen the filters.",
+  "catalogEmptyTitle": "No matching products",
+  "catalogFilterPrice": "Price range",
+  "catalogFilters": "Filters",
+  "catalogInStockOnly": "In stock only",
+  "catalogLoadErrorTitle": "We could not load the catalog",
+  "catalogLoading": "Loading the catalog",
+  "catalogLoadingMore": "Loading more products",
+  "catalogMinRating": "Rating",
+  "catalogPriceAny": "Any price",
+  "catalogPriceOver": "Over {amount}",
+  "catalogPriceRange": "{min} – {max}",
+  "catalogPriceUpTo": "Up to {amount}",
+  "catalogRatingAndUp": "{rating} & up",
+  "catalogRatingAny": "Any rating",
+  "catalogResultsCount": "{count, plural, =1{1 product} other{{count} products}}",
+  "catalogShowResults": "Show results",
+  "catalogSort": "Sort",
+  "catalogSortNewest": "Newest first",
+  "catalogSortPriceHigh": "Price: high to low",
+  "catalogSortPriceLow": "Price: low to high",
+  "catalogSortTopRated": "Top rated",
+  "catalogTitle": "Catalog",
   "close": "Close",
   "confirmPassword": "Confirm password",
   "createAccount": "Create account",

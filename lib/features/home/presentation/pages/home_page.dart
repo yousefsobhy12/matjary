@@ -12,6 +12,7 @@ import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
+import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/widgets/product_card.dart';
 import 'package:matjary/features/home/domain/entities/home_content.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
@@ -23,8 +24,9 @@ import 'package:matjary/features/home/presentation/widgets/home_hero_carousel.da
 /// new arrivals, all real catalog data from Supabase (guest
 /// browsing included), with loading, empty and error states.
 ///
-/// Product and category taps arrive with the catalog (S7) and
-/// product details (S8); until then the cards are display only, so
+/// The search bar and category tiles open the catalog (focused,
+/// or filtered to the category). Product taps arrive with product
+/// details (S8); until then the cards are display only, so
 /// nothing on this screen is a dead button.
 class HomePage extends StatelessWidget {
   const new({super.key});
@@ -115,9 +117,8 @@ class HomePage extends StatelessWidget {
   }
 }
 
-/// The search entry point, like the big store apps. Tapping it goes
-/// to the catalog tab; the search itself lands in S7, so this is a
-/// real navigation, not a dead field pretending to type.
+/// The search entry point, like the big store apps. Tapping it
+/// opens the catalog tab with its search field focused.
 class _HomeSearchBar extends StatelessWidget {
   const new();
 
@@ -139,7 +140,10 @@ class _HomeSearchBar extends StatelessWidget {
           color: colors.surface,
           borderRadius: BorderRadius.circular(AppRadius.pill),
           child: InkWell(
-            onTap: () => context.go(AppRoutes.catalog),
+            onTap: () {
+              context.read<CatalogCubit>().requestSearchFocus();
+              context.go(AppRoutes.catalog);
+            },
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: Container(
               height: 52,
@@ -242,8 +246,20 @@ class _HomeContentView extends StatelessWidget {
                     itemCount: content.categories.length,
                     separatorBuilder: (context, index) =>
                         const SizedBox(width: AppSpacing.s12),
-                    itemBuilder: (context, index) =>
-                        CategoryTile(category: content.categories[index]),
+                    itemBuilder: (context, index) {
+                      final category = content.categories[index];
+                      return CategoryTile(
+                        category: category,
+                        onTap: () {
+                          unawaited(
+                            context.read<CatalogCubit>().selectCategory(
+                              category.id,
+                            ),
+                          );
+                          context.go(AppRoutes.catalog);
+                        },
+                      );
+                    },
                   ),
                 ),
               ),

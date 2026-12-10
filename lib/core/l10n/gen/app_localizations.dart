@@ -200,17 +200,161 @@ abstract class AppLocalizations {
   /// **'Cart'**
   String get cartPlaceholderTitle;
 
-  /// No description provided for @catalogPlaceholderBody.
+  /// No description provided for @catalogAllCategories.
   ///
   /// In en, this message translates to:
-  /// **'The shell is ready. Products, search and filters land in S7.'**
-  String get catalogPlaceholderBody;
+  /// **'All'**
+  String get catalogAllCategories;
 
-  /// No description provided for @catalogPlaceholderTitle.
+  /// No description provided for @catalogClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get catalogClearFilters;
+
+  /// No description provided for @catalogClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get catalogClearSearch;
+
+  /// No description provided for @catalogEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search or loosen the filters.'**
+  String get catalogEmptyBody;
+
+  /// No description provided for @catalogEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching products'**
+  String get catalogEmptyTitle;
+
+  /// No description provided for @catalogFilterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price range'**
+  String get catalogFilterPrice;
+
+  /// No description provided for @catalogFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get catalogFilters;
+
+  /// No description provided for @catalogInStockOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock only'**
+  String get catalogInStockOnly;
+
+  /// No description provided for @catalogLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load the catalog'**
+  String get catalogLoadErrorTitle;
+
+  /// No description provided for @catalogLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the catalog'**
+  String get catalogLoading;
+
+  /// No description provided for @catalogLoadingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more products'**
+  String get catalogLoadingMore;
+
+  /// No description provided for @catalogMinRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get catalogMinRating;
+
+  /// No description provided for @catalogPriceAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any price'**
+  String get catalogPriceAny;
+
+  /// No description provided for @catalogPriceOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {amount}'**
+  String catalogPriceOver(String amount);
+
+  /// No description provided for @catalogPriceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} – {max}'**
+  String catalogPriceRange(String min, String max);
+
+  /// No description provided for @catalogPriceUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {amount}'**
+  String catalogPriceUpTo(String amount);
+
+  /// No description provided for @catalogRatingAndUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} & up'**
+  String catalogRatingAndUp(String rating);
+
+  /// No description provided for @catalogRatingAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any rating'**
+  String get catalogRatingAny;
+
+  /// No description provided for @catalogResultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product} other{{count} products}}'**
+  String catalogResultsCount(int count);
+
+  /// No description provided for @catalogShowResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get catalogShowResults;
+
+  /// No description provided for @catalogSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get catalogSort;
+
+  /// No description provided for @catalogSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get catalogSortNewest;
+
+  /// No description provided for @catalogSortPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get catalogSortPriceHigh;
+
+  /// No description provided for @catalogSortPriceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get catalogSortPriceLow;
+
+  /// No description provided for @catalogSortTopRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get catalogSortTopRated;
+
+  /// No description provided for @catalogTitle.
   ///
   /// In en, this message translates to:
   /// **'Catalog'**
-  String get catalogPlaceholderTitle;
+  String get catalogTitle;
 
   /// No description provided for @close.
   ///

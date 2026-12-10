@@ -45,7 +45,10 @@ void main() {
 
     await tester.tap(find.text('Catalog'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('S7'), findsOneWidget);
+    // The real catalog: search field, category chips and the grid.
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('3 products'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
 
     // The cart needs an account: a guest lands on sign-in instead.
     await tester.tap(find.text('Cart'));
@@ -76,10 +79,12 @@ void main() {
     await tester.pumpWidget(const MatjaryApp());
     await tester.pumpAndSettle();
 
-    // The search bar is a real entry point to the catalog tab.
+    // The search bar opens the catalog with its field focused.
     await tester.tap(find.text('Search products'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('S7'), findsOneWidget);
+    expect(find.text('3 products'), findsOneWidget);
+    final searchField = tester.widget<TextField>(find.byType(TextField));
+    expect(searchField.focusNode?.hasFocus, isTrue);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();

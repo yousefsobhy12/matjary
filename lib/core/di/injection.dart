@@ -12,6 +12,7 @@ import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/catalog/data/datasources/supabase_catalog_data_source.dart';
 import 'package:matjary/features/catalog/data/repositories/catalog_repository_impl.dart';
 import 'package:matjary/features/catalog/domain/repositories/catalog_repository.dart';
+import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/home/domain/usecases/get_home_content.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,6 +66,12 @@ Future<void> configureDependencies({
                 ? SupabaseCatalogDataSource(Supabase.instance.client)
                 : null,
           ),
+    )
+    // App-wide like the auth cubit: the home search bar and
+    // category tiles drive the same catalog the tab shows. It
+    // loads lazily on first use, not at startup.
+    ..registerLazySingleton<CatalogCubit>(
+      () => CatalogCubit(getIt<CatalogRepository>()),
     )
     ..registerLazySingleton<GetHomeContent>(
       () => GetHomeContent(getIt<CatalogRepository>()),

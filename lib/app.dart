@@ -7,6 +7,7 @@ import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.da
 import 'package:matjary/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:matjary/core/theme/app_theme.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 
 /// The root widget of Matjary.
 ///
@@ -14,7 +15,9 @@ import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 /// app, so switching either rebuilds every screen — including the
 /// text direction, which Flutter derives from the locale (Arabic is
 /// RTL, English is LTR). The [AuthCubit] sits beside it: the session
-/// is app-wide, and the router guards read the same instance.
+/// is app-wide, and the router guards read the same instance. The
+/// [CatalogCubit] is app-wide too, so the home search bar and
+/// category tiles drive the same catalog the tab shows.
 class MatjaryApp extends StatelessWidget {
   const new({super.key});
 
@@ -24,6 +27,7 @@ class MatjaryApp extends StatelessWidget {
       providers: [
         BlocProvider.value(value: getIt<PreferencesCubit>()),
         BlocProvider.value(value: getIt<AuthCubit>()),
+        BlocProvider.value(value: getIt<CatalogCubit>()),
       ],
       child: BlocBuilder<PreferencesCubit, PreferencesState>(
         // A save error must not rebuild the whole app.
