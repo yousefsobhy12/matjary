@@ -62,15 +62,22 @@ void main() {
     await pumpPage(tester, productRepository: FakeProductRepository());
     await tester.pumpAndSettle();
 
-    expect(find.text('Product details'), findsOneWidget);
+    // The floating bar carries the category; the stage counter
+    // and bento tiles show real data only.
+    expect(find.text('Electronics'), findsNWidgets(2));
     expect(find.byType(PageView), findsOneWidget);
+    expect(find.text('1 / 3'), findsOneWidget);
+    expect(find.text('Availability'), findsOneWidget);
+    expect(find.text('Category'), findsOneWidget);
+    expect(find.text('You save 250 EGP'), findsOneWidget);
     expect(find.text('Men Plaid Shirt'), findsOneWidget);
-    expect(find.text('4.4'), findsOneWidget);
-    expect(find.text('132 ratings'), findsOneWidget);
-    // Default variant M: base price, compare-at, discount badge.
+    expect(find.text('4.4'), findsWidgets);
+    expect(find.text('132 ratings'), findsWidgets);
+    // Default variant M: base price, compare-at, discount badge
+    // (in the floating bar and the price panel).
     expect(find.text('850 EGP'), findsOneWidget);
     expect(find.text('1,100 EGP'), findsOneWidget);
-    expect(find.text('-23%'), findsOneWidget);
+    expect(find.text('-23%'), findsNWidgets(2));
     expect(find.text('In stock: 10'), findsOneWidget);
     expect(
       find.text('A casual plaid shirt with a comfortable fit.'),
@@ -92,14 +99,16 @@ void main() {
     await pumpPage(tester, productRepository: FakeProductRepository());
     await tester.pumpAndSettle();
 
-    final soldOutChip = tester.widget<ChoiceChip>(
-      find.ancestor(
-        of: find.text('S · Multicolor'),
-        matching: find.byType(ChoiceChip),
-      ),
-    );
-    expect(soldOutChip.onSelected, isNull);
+    // The sold-out capsule is inert: tapping it changes nothing.
+    await tester.ensureVisible(find.text('S · Multicolor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('S · Multicolor'));
+    await tester.pumpAndSettle();
+    expect(find.text('850 EGP'), findsOneWidget);
+    expect(find.text('In stock: 10'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('XL · Multicolor'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('XL · Multicolor'));
     await tester.pumpAndSettle();
 
@@ -119,6 +128,18 @@ void main() {
     expect(pageView.controller?.page, 1);
   });
 
+  testWidgets('tapping a thumbnail jumps the gallery', (tester) async {
+    await pumpPage(tester, productRepository: FakeProductRepository());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Image 3 of 3'));
+    await tester.pumpAndSettle();
+
+    final pageView = tester.widget<PageView>(find.byType(PageView));
+    expect(pageView.controller?.page, 2);
+    expect(find.text('3 / 3'), findsOneWidget);
+  });
+
   testWidgets('Arabic RTL shows Arabic name, price and stock', (tester) async {
     await pumpPage(
       tester,
@@ -128,13 +149,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('تفاصيل المنتج'), findsOneWidget);
+    expect(find.text('إلكترونيات'), findsNWidgets(2));
+    expect(find.text('التوفر'), findsOneWidget);
+    expect(find.text('التصنيف'), findsOneWidget);
+    expect(find.text('هتوفر 250 ج.م.'), findsOneWidget);
     expect(find.text('قميص رجالي كاروهات'), findsOneWidget);
     expect(find.text('850 ج.م.'), findsOneWidget);
     expect(find.text('متوفر: 10'), findsOneWidget);
-    expect(find.text('الخيارات'), findsOneWidget);
+    expect(find.text('الخيارات'), findsNWidgets(2));
     expect(
-      Directionality.of(tester.element(find.text('تفاصيل المنتج'))),
+      Directionality.of(tester.element(find.text('قميص رجالي كاروهات'))),
       TextDirection.rtl,
     );
   });
@@ -214,7 +238,6 @@ void main() {
       await tester.tap(find.text('iPhone 13 Pro').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('Product details'), findsOneWidget);
       expect(find.text('Men Plaid Shirt'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Back'));

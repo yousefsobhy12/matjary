@@ -662,11 +662,23 @@ abstract class AppLocalizations {
   /// **'01xxxxxxxxx'**
   String get phoneHint;
 
+  /// No description provided for @productAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get productAvailability;
+
   /// No description provided for @productCardSemantics.
   ///
   /// In en, this message translates to:
   /// **'{name}, {price}'**
   String productCardSemantics(String name, String price);
+
+  /// No description provided for @productCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get productCategory;
 
   /// No description provided for @productDescription.
   ///
@@ -727,6 +739,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Similar products'**
   String get productSimilar;
+
+  /// No description provided for @productYouSave.
+  ///
+  /// In en, this message translates to:
+  /// **'You save {amount}'**
+  String productYouSave(Object amount);
 
   /// No description provided for @profileGuestBody.
   ///

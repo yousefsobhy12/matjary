@@ -324,9 +324,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneHint => '01xxxxxxxxx';
 
   @override
+  String get productAvailability => 'التوفر';
+
+  @override
   String productCardSemantics(String name, String price) {
     return '$name، $price';
   }
+
+  @override
+  String get productCategory => 'التصنيف';
 
   @override
   String get productDescription => 'الوصف';
@@ -375,6 +381,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productSimilar => 'منتجات مشابهة';
+
+  @override
+  String productYouSave(Object amount) {
+    return 'هتوفر $amount';
+  }
 
   @override
   String get profileGuestBody =>
