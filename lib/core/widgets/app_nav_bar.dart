@@ -152,7 +152,12 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color, size: 24),
+            AnimatedScale(
+              scale: selected ? 1.15 : 1,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutBack,
+              child: Icon(icon, color: color, size: 24),
+            ),
             const SizedBox(height: 2),
             Text(
               label,

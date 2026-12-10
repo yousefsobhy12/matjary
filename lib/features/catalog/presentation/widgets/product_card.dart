@@ -81,10 +81,17 @@ class ProductCard extends StatelessWidget {
                       PositionedDirectional(
                         top: AppSpacing.s8,
                         start: AppSpacing.s8,
-                        child: _Badge(
-                          label: l10n.discountBadge(discount),
-                          background: colors.accent,
-                          foreground: colors.onAccent,
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: 1),
+                          duration: const Duration(milliseconds: 450),
+                          curve: Curves.easeOutBack,
+                          builder: (context, value, child) =>
+                              Transform.scale(scale: value, child: child),
+                          child: _Badge(
+                            label: l10n.discountBadge(discount),
+                            background: colors.accent,
+                            foreground: colors.onAccent,
+                          ),
                         ),
                       ),
                     if (product.isOutOfStock)

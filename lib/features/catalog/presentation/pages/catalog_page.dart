@@ -7,6 +7,7 @@ import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_state.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_sheets.dart';
@@ -291,12 +292,26 @@ class _CatalogPageState extends State<CatalogPage> {
             if (showCount)
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  l10n.catalogResultsCount(state.totalCount),
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: colors.textSecondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween(
+                        begin: const Offset(0, 0.4),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: Text(
+                    l10n.catalogResultsCount(state.totalCount),
+                    key: ValueKey(state.totalCount),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: colors.textSecondary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             Align(
@@ -389,8 +404,13 @@ class _CatalogPageState extends State<CatalogPage> {
                 mainAxisSpacing: AppSpacing.cardGap,
               ),
               itemCount: state.products.length,
-              itemBuilder: (context, index) =>
-                  ProductCard(product: state.products[index]),
+              itemBuilder: (context, index) => EntranceAnimation(
+                // Keyed by product so appended pages cascade in
+                // without replaying the cards already on screen.
+                key: ValueKey(state.products[index].id),
+                index: index % 10,
+                child: ProductCard(product: state.products[index]),
+              ),
             ),
           ),
           SliverToBoxAdapter(

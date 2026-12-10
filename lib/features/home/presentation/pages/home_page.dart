@@ -11,6 +11,7 @@ import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/widgets/product_card.dart';
@@ -175,34 +176,6 @@ class _HomeSearchBar extends StatelessWidget {
   }
 }
 
-/// A gentle fade-and-rise when a home section first appears.
-/// Disabled when the system asks for reduced motion.
-class _FadeSlideIn extends StatelessWidget {
-  const new({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return child;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(0, 14 * (1 - value)),
-            child: child,
-          ),
-        );
-      },
-      child: child,
-    );
-  }
-}
-
 class _HomeContentView extends StatelessWidget {
   const new({required this.content});
 
@@ -227,7 +200,7 @@ class _HomeContentView extends StatelessWidget {
                 0,
               ),
               sliver: SliverToBoxAdapter(
-                child: _FadeSlideIn(
+                child: EntranceAnimation(
                   child: HomeHeroCarousel(products: content.featuredProducts),
                 ),
               ),
@@ -235,7 +208,7 @@ class _HomeContentView extends StatelessWidget {
           if (content.categories.isNotEmpty) ...[
             _SectionHeader(title: l10n.homeCategories),
             SliverToBoxAdapter(
-              child: _FadeSlideIn(
+              child: EntranceAnimation(
                 child: SizedBox(
                   height: 122,
                   child: ListView.separated(
@@ -248,7 +221,9 @@ class _HomeContentView extends StatelessWidget {
                         const SizedBox(width: AppSpacing.s12),
                     itemBuilder: (context, index) {
                       final category = content.categories[index];
-                      return CategoryTile(
+                      return EntranceAnimation(
+                        index: index,
+                        child: CategoryTile(
                         category: category,
                         onTap: () {
                           unawaited(
@@ -258,6 +233,7 @@ class _HomeContentView extends StatelessWidget {
                           );
                           context.go(AppRoutes.catalog);
                         },
+                        ),
                       );
                     },
                   ),
@@ -268,7 +244,7 @@ class _HomeContentView extends StatelessWidget {
           if (content.featuredProducts.isNotEmpty) ...[
             _SectionHeader(title: l10n.homeFeatured),
             SliverToBoxAdapter(
-              child: _FadeSlideIn(
+              child: EntranceAnimation(
                 child: SizedBox(
                   height: productCardHeight(
                     176,
@@ -284,8 +260,11 @@ class _HomeContentView extends StatelessWidget {
                         const SizedBox(width: AppSpacing.cardGap),
                     itemBuilder: (context, index) => SizedBox(
                       width: 176,
-                      child: ProductCard(
-                        product: content.featuredProducts[index],
+                      child: EntranceAnimation(
+                        index: index,
+                        child: ProductCard(
+                          product: content.featuredProducts[index],
+                        ),
                       ),
                     ),
                   ),
@@ -313,8 +292,10 @@ class _HomeContentView extends StatelessWidget {
                   mainAxisSpacing: AppSpacing.cardGap,
                 ),
                 itemCount: content.newArrivals.length,
-                itemBuilder: (context, index) =>
-                    ProductCard(product: content.newArrivals[index]),
+                itemBuilder: (context, index) => EntranceAnimation(
+                  index: index,
+                  child: ProductCard(product: content.newArrivals[index]),
+                ),
               ),
             ),
           ] else
