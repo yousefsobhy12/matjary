@@ -1,4 +1,5 @@
 import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
+import 'package:matjary/features/catalog/domain/entities/catalog_query.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 
 /// The backend calls behind the catalog repository.
@@ -12,4 +13,6 @@ abstract interface class CatalogRemoteDataSource {
   Future<List<ProductSummary>> fetchFeaturedProducts({required int limit});
 
   Future<List<ProductSummary>> fetchNewArrivals({required int limit});
+
+  Future<ProductPage> fetchProducts(CatalogQuery query);
 }

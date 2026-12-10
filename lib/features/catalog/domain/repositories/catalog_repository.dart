@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:matjary/core/errors/failure.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
+import 'package:matjary/features/catalog/domain/entities/catalog_query.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 
 /// Read access to the store catalog.
@@ -27,4 +28,9 @@ abstract interface class CatalogRepository {
   Future<Either<Failure, List<ProductSummary>>> fetchNewArrivals({
     int limit = 12,
   });
+
+  /// One page of the catalog for [query]: search, category, price,
+  /// availability and rating filters, the chosen sort, and the
+  /// total match count for pagination.
+  Future<Either<Failure, ProductPage>> fetchProducts(CatalogQuery query);
 }

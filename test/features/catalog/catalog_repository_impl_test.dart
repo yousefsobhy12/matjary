@@ -6,6 +6,7 @@ import 'package:matjary/features/catalog/data/datasources/catalog_remote_data_so
 import 'package:matjary/features/catalog/data/models/catalog_models.dart';
 import 'package:matjary/features/catalog/data/repositories/catalog_repository_impl.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
+import 'package:matjary/features/catalog/domain/entities/catalog_query.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
@@ -13,6 +14,7 @@ class _FakeDataSource implements CatalogRemoteDataSource {
   Object? error;
   int? lastFeaturedLimit;
   int? lastNewArrivalsLimit;
+  CatalogQuery? lastQuery;
 
   void _maybeThrow() {
     final error = this.error;
@@ -50,6 +52,18 @@ class _FakeDataSource implements CatalogRemoteDataSource {
     _maybeThrow();
     return const [];
   }
+
+  @override
+  Future<ProductPage> fetchProducts(CatalogQuery query) async {
+    lastQuery = query;
+    _maybeThrow();
+    return ProductPage(
+      products: const [],
+      totalCount: 55,
+      page: query.page,
+      pageSize: query.pageSize,
+    );
+  }
 }
 
 void main() {
@@ -74,6 +88,48 @@ void main() {
 
       expect(dataSource.lastFeaturedLimit, 6);
       expect(dataSource.lastNewArrivalsLimit, 8);
+    });
+
+    test('passes the catalog query through to the data source', () async {
+      final dataSource = _FakeDataSource();
+      final repository = CatalogRepositoryImpl(dataSource);
+      const query = CatalogQuery(
+        searchText: 'iphone',
+        categoryId: 'cat-1',
+        minPrice: 500,
+        maxPrice: 2000,
+        inStockOnly: true,
+        minRating: 4.5,
+        sort: CatalogSort.priceLowToHigh,
+        page: 2,
+      );
+
+      final result = await repository.fetchProducts(query);
+
+      expect(dataSource.lastQuery, query);
+      final page = result.fold((_) => null, (page) => page);
+      expect(page?.totalCount, 55);
+      expect(page?.hasMore, isFalse);
+    });
+
+    test('query copyWith clears nullable filters', () {
+      const query = CatalogQuery(
+        categoryId: 'cat-1',
+        minPrice: 500,
+        minRating: 4.5,
+      );
+
+      final cleared = query.copyWith(
+        categoryId: null,
+        minPrice: null,
+        minRating: null,
+      );
+
+      expect(cleared.categoryId, isNull);
+      expect(cleared.minPrice, isNull);
+      expect(cleared.minRating, isNull);
+      expect(query.activeFilterCount, 2);
+      expect(cleared.isDefault, isTrue);
     });
 
     test('maps backend errors to typed failures', () async {
