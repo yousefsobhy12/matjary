@@ -6,9 +6,17 @@ import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 
-/// The floating glass bottom bar, like Evolo's: the page scrolls behind
-/// it and the blur shows through. Glass belongs on floating surfaces
-/// only, and this is the main one.
+/// The floating glass bottom bar: a translucent pill the page
+/// scrolls behind, with the selected tab sitting in a soft
+/// capsule that slides between tabs.
+///
+/// The look follows the liquid-glass tab bars on pub.dev
+/// (liquid_glass_bottom_navigator's spring capsule,
+/// crystal_navigation_bar's frosted blur), hand-rolled on
+/// [GlassSurface]: the shader packages are pre-release or
+/// Impeller-only, and a strong [BackdropFilter] blur under a
+/// light tint reads as glass without a dependency. Glass
+/// belongs on floating surfaces only, and this is the main one.
 class AppNavBar extends StatelessWidget {
   const new({super.key, required this.currentTab, required this.onTabSelected});
 
@@ -18,6 +26,7 @@ class AppNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final tabs = <(AppNavTab, IconData, IconData, String)>[
       (AppNavTab.home, Icons.home_outlined, Icons.home, l10n.navHome),
       (
@@ -40,6 +49,7 @@ class AppNavBar extends StatelessWidget {
       ),
       (AppNavTab.profile, Icons.person_outline, Icons.person, l10n.navProfile),
     ];
+    final selectedIndex = tabs.indexWhere((tab) => tab.$1 == currentTab);
 
     return SafeArea(
       top: false,
@@ -52,18 +62,59 @@ class AppNavBar extends StatelessWidget {
         ),
         child: GlassSurface(
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: Row(
-            children: [
-              for (final (tab, icon, selectedIcon, label) in tabs)
-                Expanded(
-                  child: _NavItem(
-                    icon: tab == currentTab ? selectedIcon : icon,
-                    label: label,
-                    selected: tab == currentTab,
-                    onTap: () => onTabSelected(tab),
-                  ),
-                ),
-            ],
+          // Stronger glass than modal surfaces: a deeper blur
+          // under a lighter tint, so the page shows through.
+          blurSigma: 24,
+          tintAlpha: dark ? 0.55 : 0.45,
+          child: SizedBox(
+            height: 64,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final itemWidth = constraints.maxWidth / tabs.length;
+                return Stack(
+                  children: [
+                    // The selection capsule slides to the tapped
+                    // tab instead of jumping.
+                    AnimatedPositionedDirectional(
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.easeOutCubic,
+                      start: selectedIndex * itemWidth + 4,
+                      top: 4,
+                      bottom: 4,
+                      width: itemWidth - 8,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: dark
+                              ? Colors.white.withValues(alpha: 0.16)
+                              : Colors.white.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.pill,
+                          ),
+                          border: Border.all(
+                            color: dark
+                                ? Colors.white.withValues(alpha: 0.22)
+                                : Colors.white.withValues(alpha: 0.8),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        for (final (tab, icon, selectedIcon, label) in tabs)
+                          Expanded(
+                            child: _NavItem(
+                              icon: tab == currentTab ? selectedIcon : icon,
+                              label: label,
+                              selected: tab == currentTab,
+                              onTap: () => onTabSelected(tab),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -87,7 +138,9 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final color = selected ? colors.textAccent : colors.textSecondary;
+    // Like the reference: near-black on the capsule, muted
+    // outside it; the capsule carries the selection, not color.
+    final color = selected ? colors.textPrimary : colors.textSecondary;
 
     return Semantics(
       button: true,
@@ -96,26 +149,21 @@ class _NavItem extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            vertical: AppSpacing.s8,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 24),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
