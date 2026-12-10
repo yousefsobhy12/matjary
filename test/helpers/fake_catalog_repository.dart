@@ -4,6 +4,7 @@ import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_query.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/catalog/domain/repositories/catalog_repository.dart';
+import 'package:matjary/features/catalog/domain/search_normalizer.dart';
 
 /// In-memory catalog, so home cubit and widget tests drive the real
 /// screen without a live backend. Tests set the sections, a failure,
@@ -123,11 +124,11 @@ class FakeCatalogRepository implements CatalogRepository {
   @override
   Future<Either<Failure, ProductPage>> fetchProducts(CatalogQuery query) {
     lastQuery = query;
-    final term = query.searchText.trim().toLowerCase();
+    final term = normalizeSearchText(query.searchText.trim());
     final matches = products.where((product) {
       if (term.isNotEmpty &&
-          !product.nameAr.toLowerCase().contains(term) &&
-          !product.nameEn.toLowerCase().contains(term)) {
+          !normalizeSearchText(product.nameAr).contains(term) &&
+          !normalizeSearchText(product.nameEn).contains(term)) {
         return false;
       }
       if (query.categoryId != null && product.categoryId != query.categoryId) {

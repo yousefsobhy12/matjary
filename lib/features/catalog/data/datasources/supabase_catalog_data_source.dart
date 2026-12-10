@@ -3,6 +3,7 @@ import 'package:matjary/features/catalog/data/models/catalog_models.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_query.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
+import 'package:matjary/features/catalog/domain/search_normalizer.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 /// [CatalogRemoteDataSource] on the Supabase catalog tables.
@@ -84,11 +85,14 @@ class SupabaseCatalogDataSource implements CatalogRemoteDataSource {
       filter = filter.eq('category_id', categoryId);
     }
 
-    // Search matches either language's name, so "iphone" and
-    // "آيفون" both find the same product from either UI language.
+    // Search matches either language's normalized name, so
+    // "iphone", "ايفون" and "آيفون" all find the same product
+    // from either UI language, whatever spelling was typed.
     final term = _searchTerm(query.searchText);
     if (term.isNotEmpty) {
-      filter = filter.or('name_ar.ilike.*$term*,name_en.ilike.*$term*');
+      filter = filter.or(
+        'name_ar_search.ilike.*$term*,name_en_search.ilike.*$term*',
+      );
     }
 
     final minPrice = query.minPrice;
@@ -133,8 +137,13 @@ class SupabaseCatalogDataSource implements CatalogRemoteDataSource {
   /// characters that carry meaning in that syntax (and the LIKE
   /// wildcards) are stripped, so typed punctuation searches for
   /// nothing instead of breaking the filter or matching everything.
+  /// Normalizes the typed term exactly like the database
+  /// normalized the stored names, then strips the characters
+  /// that carry PostgREST/LIKE syntax meaning.
   static String _searchTerm(String searchText) {
-    return searchText.trim().replaceAll(RegExp(r'[%_,()*\\:]'), '');
+    return normalizeSearchText(
+      searchText.trim(),
+    ).replaceAll(RegExp(r'[%_,()*\\:]'), '');
   }
 
   List<ProductSummary> _products(List<Map<String, dynamic>> rows) {
