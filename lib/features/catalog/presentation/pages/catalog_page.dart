@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/errors/failure_message.dart';
 import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
@@ -18,9 +20,8 @@ import 'package:matjary/features/catalog/presentation/widgets/product_card.dart'
 /// open to guests.
 ///
 /// The state lives in the app-wide [CatalogCubit], so the home
-/// search bar and category tiles drive this same screen. Product
-/// taps arrive with product details (S8); the cards are display
-/// only until then, so nothing here is a dead button.
+/// search bar and category tiles drive this same screen. Tapping
+/// a product opens its details.
 class CatalogPage extends StatefulWidget {
   const new({super.key});
 
@@ -266,9 +267,7 @@ class _CatalogPageState extends State<CatalogPage> {
       backgroundColor: colors.surface,
       foregroundColor: colors.textPrimary,
       minimumSize: const Size(0, 36),
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.s8,
-      ),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s8),
       side: BorderSide(color: colors.surfaceMuted),
       shape: const StadiumBorder(),
       textStyle: Theme.of(context).textTheme.labelMedium,
@@ -409,7 +408,14 @@ class _CatalogPageState extends State<CatalogPage> {
                 // without replaying the cards already on screen.
                 key: ValueKey(state.products[index].id),
                 index: index % 10,
-                child: ProductCard(product: state.products[index]),
+                child: ProductCard(
+                  product: state.products[index],
+                  onTap: () => unawaited(
+                    context.push(
+                      AppRoutes.productLocation(state.products[index].id),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

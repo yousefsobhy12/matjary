@@ -18,6 +18,7 @@ import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
 import 'package:matjary/features/product/data/datasources/supabase_product_data_source.dart';
 import 'package:matjary/features/product/data/repositories/product_repository_impl.dart';
 import 'package:matjary/features/product/domain/repositories/product_repository.dart';
+import 'package:matjary/features/product/presentation/cubit/product_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -91,7 +92,21 @@ Future<void> configureDependencies({
     )
     // A factory: each home page owns its cubit and its load.
     ..registerFactory<HomeCubit>(() => HomeCubit(getIt<GetHomeContent>()))
+    // A factory per product visit, so variant selection never
+    // leaks between products.
+    ..registerFactoryParam<ProductCubit, String, void>(
+      (productId, _) => ProductCubit(
+        getIt<ProductRepository>(),
+        getIt<CatalogRepository>(),
+        productId,
+      ),
+    )
     ..registerLazySingleton<GoRouter>(
-      () => createAppRouter(getIt<AuthCubit>(), createHomeCubit: getIt.call),
+      () => createAppRouter(
+        getIt<AuthCubit>(),
+        createHomeCubit: getIt.call,
+        createProductCubit: (productId) =>
+            getIt<ProductCubit>(param1: productId),
+      ),
     );
 }

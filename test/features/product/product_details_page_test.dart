@@ -1,0 +1,225 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:matjary/app.dart';
+import 'package:matjary/core/di/injection.dart';
+import 'package:matjary/core/errors/failure.dart';
+import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
+import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
+import 'package:matjary/core/theme/app_theme.dart';
+import 'package:matjary/features/product/presentation/cubit/product_cubit.dart';
+import 'package:matjary/features/product/presentation/pages/product_details_page.dart';
+
+import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_catalog_repository.dart';
+import '../../helpers/fake_preferences_repository.dart';
+import '../../helpers/fake_product_repository.dart';
+
+void main() {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    required FakeProductRepository productRepository,
+    Locale locale = const Locale('en'),
+    ThemeMode themeMode = ThemeMode.light,
+  }) async {
+    // A phone-sized surface, so the square gallery does not push
+    // the whole product below the fold.
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final cubit = ProductCubit(
+      productRepository,
+      FakeCatalogRepository.withContent(),
+      'prod-1',
+    );
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        theme: AppTheme.light(locale),
+        darkTheme: AppTheme.dark(locale),
+        themeMode: themeMode,
+        home: BlocProvider.value(
+          value: cubit,
+          child: const ProductDetailsPage(),
+        ),
+      ),
+    );
+    unawaited(cubit.load());
+  }
+
+  testWidgets('shows gallery, name, rating, price, stock and similar', (
+    tester,
+  ) async {
+    await pumpPage(tester, productRepository: FakeProductRepository());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Product details'), findsOneWidget);
+    expect(find.byType(PageView), findsOneWidget);
+    expect(find.text('Men Plaid Shirt'), findsOneWidget);
+    expect(find.text('4.4'), findsOneWidget);
+    expect(find.text('132 ratings'), findsOneWidget);
+    // Default variant M: base price, compare-at, discount badge.
+    expect(find.text('850 EGP'), findsOneWidget);
+    expect(find.text('1,100 EGP'), findsOneWidget);
+    expect(find.text('-23%'), findsOneWidget);
+    expect(find.text('In stock: 10'), findsOneWidget);
+    expect(
+      find.text('A casual plaid shirt with a comfortable fit.'),
+      findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Similar products'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Similar products'), findsOneWidget);
+    expect(find.text('Galaxy Phone'), findsOneWidget);
+  });
+
+  testWidgets('picking XL moves price and stock; sold-out S is disabled', (
+    tester,
+  ) async {
+    await pumpPage(tester, productRepository: FakeProductRepository());
+    await tester.pumpAndSettle();
+
+    final soldOutChip = tester.widget<ChoiceChip>(
+      find.ancestor(
+        of: find.text('S · Multicolor'),
+        matching: find.byType(ChoiceChip),
+      ),
+    );
+    expect(soldOutChip.onSelected, isNull);
+
+    await tester.tap(find.text('XL · Multicolor'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('900 EGP'), findsOneWidget);
+    expect(find.text('1,150 EGP'), findsOneWidget);
+    expect(find.text('Only 4 left'), findsOneWidget);
+  });
+
+  testWidgets('gallery swipes to the next image', (tester) async {
+    await pumpPage(tester, productRepository: FakeProductRepository());
+    await tester.pumpAndSettle();
+
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 800);
+    await tester.pumpAndSettle();
+
+    final pageView = tester.widget<PageView>(find.byType(PageView));
+    expect(pageView.controller?.page, 1);
+  });
+
+  testWidgets('Arabic RTL shows Arabic name, price and stock', (tester) async {
+    await pumpPage(
+      tester,
+      productRepository: FakeProductRepository(),
+      locale: const Locale('ar'),
+      themeMode: ThemeMode.dark,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('تفاصيل المنتج'), findsOneWidget);
+    expect(find.text('قميص رجالي كاروهات'), findsOneWidget);
+    expect(find.text('850 ج.م.'), findsOneWidget);
+    expect(find.text('متوفر: 10'), findsOneWidget);
+    expect(find.text('الخيارات'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('تفاصيل المنتج'))),
+      TextDirection.rtl,
+    );
+  });
+
+  testWidgets('loading skeleton, then error with retry', (tester) async {
+    final gate = Completer<void>();
+    final repository = FakeProductRepository()
+      ..gate = gate.future
+      ..failure = const NetworkFailure();
+    await pumpPage(tester, productRepository: repository);
+    await tester.pump();
+
+    expect(find.bySemanticsLabel('Loading the product'), findsOneWidget);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('We could not load this product'), findsOneWidget);
+    expect(
+      find.text('No connection. Check your internet and try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('without configuration shows the localized message', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      productRepository: FakeProductRepository(configured: false),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('not connected to the store yet'),
+      findsOneWidget,
+    );
+  });
+
+  group('card taps open the details', () {
+    tearDown(getIt.reset);
+
+    Future<void> setUpApp(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await getIt.reset();
+      await configureDependencies(
+        preferencesRepository: FakePreferencesRepository(
+          const AppPreferences(
+            language: AppLanguage.english,
+            themeMode: AppThemeMode.light,
+          ),
+        ),
+        authRepository: FakeAuthRepository(),
+        catalogRepository: FakeCatalogRepository.withContent(),
+        productRepository: FakeProductRepository(),
+      );
+      await getIt<PreferencesCubit>().load();
+      await tester.pumpWidget(const MatjaryApp());
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('from a home featured card, and back returns home', (
+      tester,
+    ) async {
+      await setUpApp(tester);
+
+      await tester.scrollUntilVisible(
+        find.text('Featured products'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      // The hero also carries the name; tap the featured card copy.
+      await tester.tap(find.text('iPhone 13 Pro').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Product details'), findsOneWidget);
+      expect(find.text('Men Plaid Shirt'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Featured products'), findsOneWidget);
+    });
+  });
+}

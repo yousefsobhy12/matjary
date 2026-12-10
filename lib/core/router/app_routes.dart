@@ -8,6 +8,15 @@ abstract final class AppRoutes {
   static const cart = '/cart';
   static const profile = '/profile';
 
+  // Product details live outside the shell (no bottom nav), so a
+  // card tap from any tab pushes the same screen and back returns
+  // to that tab.
+  static const product = '/product/:id';
+
+  /// The details location for one product.
+  static String productLocation(String productId) =>
+      '/product/${Uri.encodeComponent(productId)}';
+
   // Auth screens live outside the shell (no bottom nav).
   static const login = '/login';
   static const register = '/register';

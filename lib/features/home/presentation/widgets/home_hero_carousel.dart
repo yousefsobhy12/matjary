@@ -13,9 +13,12 @@ import 'package:matjary/features/home/presentation/widgets/home_hero_banner.dart
 /// shows animated dots for position. Auto-play is off when the
 /// system asks for reduced motion.
 class HomeHeroCarousel extends StatefulWidget {
-  const new({required this.products, super.key});
+  const new({required this.products, super.key, this.onProductTap});
 
   final List<ProductSummary> products;
+
+  /// Opens the tapped offer's product details.
+  final void Function(ProductSummary product)? onProductTap;
 
   @override
   State<HomeHeroCarousel> createState() => _HomeHeroCarouselState();
@@ -92,9 +95,16 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
                   padding: const EdgeInsetsDirectional.only(
                     end: AppSpacing.s12,
                   ),
-                  child: HomeHeroBanner(
-                    product: products[index % products.length],
-                    colorIndex: index % products.length,
+                  child: GestureDetector(
+                    onTap: widget.onProductTap == null
+                        ? null
+                        : () => widget.onProductTap!(
+                            products[index % products.length],
+                          ),
+                    child: HomeHeroBanner(
+                      product: products[index % products.length],
+                      colorIndex: index % products.length,
+                    ),
                   ),
                 );
               },

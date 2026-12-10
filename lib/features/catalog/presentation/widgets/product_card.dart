@@ -20,10 +20,7 @@ double productCardHeight(double cardWidth, {double textScale = 1}) {
 
 /// [productCardHeight] for a grid of [availableWidth] using the
 /// shared card gap and a 210pt maximum card width.
-double productGridCardHeight(
-  double availableWidth, {
-  double textScale = 1,
-}) {
+double productGridCardHeight(double availableWidth, {double textScale = 1}) {
   const maxCardWidth = 210.0;
   const gap = AppSpacing.cardGap;
   final columns = ((availableWidth + gap) / (maxCardWidth + gap)).ceil();
@@ -32,15 +29,12 @@ double productGridCardHeight(
 }
 
 /// A product in a list: big photo first, then name, rating and
-/// price with its discount.
-///
-/// Not tappable yet by design: product details land in S8, and a
-/// card that looks pressable but goes nowhere would be a dead
-/// button. The card gains its tap target in that session.
+/// price with its discount. Tapping opens the product details.
 class ProductCard extends StatelessWidget {
-  const new({required this.product, super.key});
+  const new({required this.product, super.key, this.onTap});
 
   final ProductSummary product;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +47,8 @@ class ProductCard extends StatelessWidget {
 
     return Semantics(
       container: true,
+      button: onTap != null,
+      onTap: onTap,
       label: l10n.productCardSemantics(
         name,
         formatEgpPrice(product.price, l10n),
@@ -60,114 +56,117 @@ class ProductCard extends StatelessWidget {
       child: ExcludeSemantics(
         child: Card(
           clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Stack(
-                  children: [
-                    AspectRatio(
-                      aspectRatio: 1,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.tile),
-                        child: CatalogImage(
-                          imageUrl: product.imageUrl,
-                          memCacheWidth: 480,
-                        ),
-                      ),
-                    ),
-                    if (discount != null)
-                      PositionedDirectional(
-                        top: AppSpacing.s8,
-                        start: AppSpacing.s8,
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0, end: 1),
-                          duration: const Duration(milliseconds: 450),
-                          curve: Curves.easeOutBack,
-                          builder: (context, value, child) =>
-                              Transform.scale(scale: value, child: child),
-                          child: _Badge(
-                            label: l10n.discountBadge(discount),
-                            background: colors.accent,
-                            foreground: colors.onAccent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Stack(
+                    children: [
+                      AspectRatio(
+                        aspectRatio: 1,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.tile),
+                          child: CatalogImage(
+                            imageUrl: product.imageUrl,
+                            memCacheWidth: 480,
                           ),
                         ),
                       ),
-                    if (product.isOutOfStock)
-                      PositionedDirectional(
-                        bottom: AppSpacing.s8,
-                        start: AppSpacing.s8,
-                        child: _Badge(
-                          label: l10n.outOfStock,
-                          background: colors.surface,
-                          foreground: colors.error,
+                      if (discount != null)
+                        PositionedDirectional(
+                          top: AppSpacing.s8,
+                          start: AppSpacing.s8,
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: 1),
+                            duration: const Duration(milliseconds: 450),
+                            curve: Curves.easeOutBack,
+                            builder: (context, value, child) =>
+                                Transform.scale(scale: value, child: child),
+                            child: _Badge(
+                              label: l10n.discountBadge(discount),
+                              background: colors.accent,
+                              foreground: colors.onAccent,
+                            ),
+                          ),
                         ),
+                      if (product.isOutOfStock)
+                        PositionedDirectional(
+                          bottom: AppSpacing.s8,
+                          start: AppSpacing.s8,
+                          child: _Badge(
+                            label: l10n.outOfStock,
+                            background: colors.surface,
+                            foreground: colors.error,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  // Fixed two-line height, so prices line up across
+                  // cards whatever the name length.
+                  SizedBox(
+                    height: 44,
+                    child: Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
                       ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                // Fixed two-line height, so prices line up across
-                // cards whatever the name length.
-                SizedBox(
-                  height: 44,
-                  child: Text(
-                    name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      height: 1.35,
                     ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.s4),
-                Row(
-                  children: [
-                    Icon(Icons.star, size: 16, color: colors.accentText),
-                    const SizedBox(width: AppSpacing.s4),
-                    Text(
-                      formatRating(product.rating),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.s4),
-                    Text(
-                      '(${product.ratingCount})',
-                      style: textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.s4),
-                // One line always: a long price pair scales down
-                // instead of wrapping and stretching the card.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Row(
+                  const SizedBox(height: AppSpacing.s4),
+                  Row(
                     children: [
+                      Icon(Icons.star, size: 16, color: colors.accentText),
+                      const SizedBox(width: AppSpacing.s4),
                       Text(
-                        formatEgpPrice(product.price, l10n),
-                        style: textTheme.titleMedium?.copyWith(
-                          color: colors.textAccent,
+                        formatRating(product.rating),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      if (product.compareAtPrice != null) ...[
-                        const SizedBox(width: AppSpacing.s8),
-                        Text(
-                          formatEgpPrice(product.compareAtPrice!, l10n),
-                          style: textTheme.bodySmall?.copyWith(
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                      ],
+                      const SizedBox(width: AppSpacing.s4),
+                      Text(
+                        '(${product.ratingCount})',
+                        style: textTheme.bodySmall,
+                      ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.s4),
+                  // One line always: a long price pair scales down
+                  // instead of wrapping and stretching the card.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      children: [
+                        Text(
+                          formatEgpPrice(product.price, l10n),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: colors.textAccent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (product.compareAtPrice != null) ...[
+                          const SizedBox(width: AppSpacing.s8),
+                          Text(
+                            formatEgpPrice(product.compareAtPrice!, l10n),
+                            style: textTheme.bodySmall?.copyWith(
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

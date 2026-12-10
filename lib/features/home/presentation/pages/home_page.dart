@@ -26,9 +26,8 @@ import 'package:matjary/features/home/presentation/widgets/home_hero_carousel.da
 /// browsing included), with loading, empty and error states.
 ///
 /// The search bar and category tiles open the catalog (focused,
-/// or filtered to the category). Product taps arrive with product
-/// details (S8); until then the cards are display only, so
-/// nothing on this screen is a dead button.
+/// or filtered to the category). Product cards and offer banners
+/// open the product details.
 class HomePage extends StatelessWidget {
   const new({super.key});
 
@@ -201,7 +200,12 @@ class _HomeContentView extends StatelessWidget {
               ),
               sliver: SliverToBoxAdapter(
                 child: EntranceAnimation(
-                  child: HomeHeroCarousel(products: content.featuredProducts),
+                  child: HomeHeroCarousel(
+                    products: content.featuredProducts,
+                    onProductTap: (product) => unawaited(
+                      context.push(AppRoutes.productLocation(product.id)),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -224,15 +228,15 @@ class _HomeContentView extends StatelessWidget {
                       return EntranceAnimation(
                         index: index,
                         child: CategoryTile(
-                        category: category,
-                        onTap: () {
-                          unawaited(
-                            context.read<CatalogCubit>().selectCategory(
-                              category.id,
-                            ),
-                          );
-                          context.go(AppRoutes.catalog);
-                        },
+                          category: category,
+                          onTap: () {
+                            unawaited(
+                              context.read<CatalogCubit>().selectCategory(
+                                category.id,
+                              ),
+                            );
+                            context.go(AppRoutes.catalog);
+                          },
                         ),
                       );
                     },
@@ -264,6 +268,13 @@ class _HomeContentView extends StatelessWidget {
                         index: index,
                         child: ProductCard(
                           product: content.featuredProducts[index],
+                          onTap: () => unawaited(
+                            context.push(
+                              AppRoutes.productLocation(
+                                content.featuredProducts[index].id,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -294,7 +305,16 @@ class _HomeContentView extends StatelessWidget {
                 itemCount: content.newArrivals.length,
                 itemBuilder: (context, index) => EntranceAnimation(
                   index: index,
-                  child: ProductCard(product: content.newArrivals[index]),
+                  child: ProductCard(
+                    product: content.newArrivals[index],
+                    onTap: () => unawaited(
+                      context.push(
+                        AppRoutes.productLocation(
+                          content.newArrivals[index].id,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

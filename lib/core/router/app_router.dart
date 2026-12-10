@@ -16,6 +16,8 @@ import 'package:matjary/features/cart/presentation/pages/cart_page.dart';
 import 'package:matjary/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
 import 'package:matjary/features/home/presentation/pages/home_page.dart';
+import 'package:matjary/features/product/presentation/cubit/product_cubit.dart';
+import 'package:matjary/features/product/presentation/pages/product_details_page.dart';
 import 'package:matjary/features/profile/presentation/pages/profile_page.dart';
 import 'package:matjary/features/wishlist/presentation/pages/wishlist_page.dart';
 
@@ -26,6 +28,7 @@ import 'package:matjary/features/wishlist/presentation/pages/wishlist_page.dart'
 GoRouter createAppRouter(
   AuthCubit authCubit, {
   required HomeCubit Function() createHomeCubit,
+  required ProductCubit Function(String productId) createProductCubit,
 }) {
   return GoRouter(
     initialLocation: AppRoutes.home,
@@ -46,6 +49,17 @@ GoRouter createAppRouter(
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.product,
+        builder: (context, state) => BlocProvider(
+          create: (context) {
+            final cubit = createProductCubit(state.pathParameters['id'] ?? '');
+            unawaited(cubit.load());
+            return cubit;
+          },
+          child: const ProductDetailsPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.resetPassword,
