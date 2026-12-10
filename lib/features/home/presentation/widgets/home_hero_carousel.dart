@@ -31,14 +31,29 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
   static const _initialPage = 10000;
 
   late final _pageController = PageController(
-    viewportFraction: 0.94,
+    viewportFraction: 0.93,
     initialPage: _initialPage,
   );
   Timer? _autoPlayTimer;
   int _currentPage = _initialPage;
 
+  /// Fractional page for the slide scale/fade while swiping.
+  final ValueNotifier<double> _page = ValueNotifier(_initialPage.toDouble());
+
+  void _onPageScroll() {
+    if (_pageController.hasClients) {
+      _page.value = _pageController.page ?? _initialPage.toDouble();
+    }
+  }
+
   bool get _canAutoPlay =>
       widget.products.length > 1 && !MediaQuery.disableAnimationsOf(context);
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController.addListener(_onPageScroll);
+  }
 
   @override
   void didChangeDependencies() {
@@ -49,7 +64,10 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
   @override
   void dispose() {
     _autoPlayTimer?.cancel();
-    _pageController.dispose();
+    _pageController
+      ..removeListener(_onPageScroll)
+      ..dispose();
+    _page.dispose();
     super.dispose();
   }
 
@@ -74,7 +92,7 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 184,
+          height: 196,
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
               // Pause while the user swipes; resume afterwards so
@@ -91,19 +109,31 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
               controller: _pageController,
               onPageChanged: (page) => setState(() => _currentPage = page),
               itemBuilder: (context, index) {
-                return Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: AppSpacing.s12,
-                  ),
-                  child: GestureDetector(
-                    onTap: widget.onProductTap == null
-                        ? null
-                        : () => widget.onProductTap!(
-                            products[index % products.length],
-                          ),
-                    child: HomeHeroBanner(
-                      product: products[index % products.length],
-                      colorIndex: index % products.length,
+                final reduceMotion = MediaQuery.disableAnimationsOf(context);
+                return ValueListenableBuilder<double>(
+                  valueListenable: _page,
+                  builder: (context, page, child) {
+                    if (reduceMotion) return child!;
+                    final distance = (page - index).abs().clamp(0.0, 1.0);
+                    return Transform.scale(
+                      scale: 1 - distance * 0.04,
+                      child: Opacity(opacity: 1 - distance * 0.3, child: child),
+                    );
+                  },
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: AppSpacing.s12,
+                    ),
+                    child: GestureDetector(
+                      onTap: widget.onProductTap == null
+                          ? null
+                          : () => widget.onProductTap!(
+                              products[index % products.length],
+                            ),
+                      child: HomeHeroBanner(
+                        product: products[index % products.length],
+                        colorIndex: index % products.length,
+                      ),
                     ),
                   ),
                 );
@@ -124,11 +154,16 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
                     margin: const EdgeInsetsDirectional.symmetric(
                       horizontal: 3,
                     ),
-                    width: i == _currentPage % products.length ? 20 : 7,
+                    width: i == _currentPage % products.length ? 26 : 7,
                     height: 7,
                     decoration: BoxDecoration(
+                      gradient: i == _currentPage % products.length
+                          ? LinearGradient(
+                              colors: [colors.primary, colors.accent],
+                            )
+                          : null,
                       color: i == _currentPage % products.length
-                          ? colors.textAccent
+                          ? null
                           : colors.surfaceMuted,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),

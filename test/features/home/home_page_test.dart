@@ -39,9 +39,20 @@ void main() {
     await setUpApp(tester, catalog: FakeCatalogRepository.withContent());
     await tester.pumpAndSettle();
 
+    expect(find.text('Welcome to'), findsOneWidget);
+    expect(find.text('Matjary'), findsOneWidget);
+    expect(
+      find.text('Everything you love, in one place'),
+      findsOneWidget,
+    );
     expect(find.text('Featured offer'), findsWidgets);
     expect(find.text('Categories'), findsOneWidget);
     expect(find.text('Electronics'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Featured products'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Featured products'), findsOneWidget);
     // The hero product also appears as the first featured card.
     expect(find.text('iPhone 13 Pro'), findsNWidgets(2));
@@ -69,9 +80,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('أهلاً بيك في'), findsOneWidget);
     expect(find.text('متجري'), findsOneWidget);
+    expect(find.text('كل اللي تحبه، في مكان واحد'), findsOneWidget);
     expect(find.text('التصنيفات'), findsOneWidget);
     expect(find.text('إلكترونيات'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('منتجات مميزة'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('منتجات مميزة'), findsOneWidget);
     expect(find.text('55,000 ج.م.'), findsNWidgets(2));
   });
@@ -117,6 +135,11 @@ void main() {
 
     gate.complete();
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Featured products'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Featured products'), findsOneWidget);
   });
 
@@ -135,6 +158,11 @@ void main() {
     catalog.failure = null;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Featured products'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Featured products'), findsOneWidget);
   });
 

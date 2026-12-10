@@ -38,6 +38,11 @@ void main() {
 
     expect(find.text('Matjary'), findsOneWidget);
     expect(find.text('Categories'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Featured products'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Featured products'), findsOneWidget);
     for (final label in ['Home', 'Catalog', 'Wishlist', 'Cart', 'Profile']) {
       expect(find.text(label), findsOneWidget, reason: label);

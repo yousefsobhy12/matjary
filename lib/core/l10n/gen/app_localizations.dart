@@ -566,6 +566,18 @@ abstract class AppLocalizations {
   /// **'New arrivals'**
   String get homeNewArrivals;
 
+  /// No description provided for @homeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you love, in one place'**
+  String get homeTagline;
+
+  /// No description provided for @homeWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to'**
+  String get homeWelcome;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

@@ -276,6 +276,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeNewArrivals => 'وصل حديثاً';
 
   @override
+  String get homeTagline => 'كل اللي تحبه، في مكان واحد';
+
+  @override
+  String get homeWelcome => 'أهلاً بيك في';
+
+  @override
   String get language => 'اللغة';
 
   @override

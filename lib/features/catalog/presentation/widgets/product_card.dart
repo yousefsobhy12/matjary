@@ -15,7 +15,7 @@ import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart
 /// font size.
 double productCardHeight(double cardWidth, {double textScale = 1}) {
   final textRows = 45 * (textScale > 1 ? textScale : 1);
-  return cardWidth + 67 + textRows;
+  return cardWidth + 77 + textRows;
 }
 
 /// [productCardHeight] for a grid of [availableWidth] using the
@@ -28,8 +28,10 @@ double productGridCardHeight(double availableWidth, {double textScale = 1}) {
   return productCardHeight(cardWidth, textScale: textScale);
 }
 
-/// A product in a list: big photo first, then name, rating and
-/// price with its discount. Tapping opens the product details.
+/// A product in a list: a big arched photo first, then name, a
+/// rating pill and a bold price with its discount — the stage
+/// language of the product details page. Tapping opens the
+/// product details.
 class ProductCard extends StatelessWidget {
   const new({required this.product, super.key, this.onTap});
 
@@ -56,6 +58,12 @@ class ProductCard extends StatelessWidget {
       child: ExcludeSemantics(
         child: Card(
           clipBehavior: Clip.antiAlias,
+          elevation: 3,
+          shadowColor: colors.primary.withValues(alpha: 0.18),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: colors.outline.withValues(alpha: 0.14)),
+          ),
           child: InkWell(
             onTap: onTap,
             child: Padding(
@@ -68,7 +76,10 @@ class ProductCard extends StatelessWidget {
                       AspectRatio(
                         aspectRatio: 1,
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppRadius.tile),
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(44),
+                            bottom: Radius.circular(18),
+                          ),
                           child: CatalogImage(
                             imageUrl: product.imageUrl,
                             memCacheWidth: 480,
@@ -89,6 +100,7 @@ class ProductCard extends StatelessWidget {
                               label: l10n.discountBadge(discount),
                               background: colors.accent,
                               foreground: colors.onAccent,
+                              glow: true,
                             ),
                           ),
                         ),
@@ -114,29 +126,43 @@ class ProductCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         height: 1.35,
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.s4),
-                  Row(
-                    children: [
-                      Icon(Icons.star, size: 16, color: colors.accentText),
-                      const SizedBox(width: AppSpacing.s4),
-                      Text(
-                        formatRating(product.rating),
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Container(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpacing.s8,
+                        vertical: 2,
                       ),
-                      const SizedBox(width: AppSpacing.s4),
-                      Text(
-                        '(${product.ratingCount})',
-                        style: textTheme.bodySmall,
+                      decoration: BoxDecoration(
+                        color: colors.accent.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.star, size: 15, color: colors.accentText),
+                          const SizedBox(width: AppSpacing.s4),
+                          Text(
+                            formatRating(product.rating),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.s4),
+                          Text(
+                            '(${product.ratingCount})',
+                            style: textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.s4),
                   // One line always: a long price pair scales down
@@ -148,9 +174,10 @@ class ProductCard extends StatelessWidget {
                       children: [
                         Text(
                           formatEgpPrice(product.price, l10n),
-                          style: textTheme.titleMedium?.copyWith(
+                          style: textTheme.titleLarge?.copyWith(
+                            fontSize: 18,
                             color: colors.textAccent,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         if (product.compareAtPrice != null) ...[
@@ -180,11 +207,15 @@ class _Badge extends StatelessWidget {
     required this.label,
     required this.background,
     required this.foreground,
+    this.glow = false,
   });
 
   final String label;
   final Color background;
   final Color foreground;
+
+  /// A soft amber halo, for the discount badge.
+  final bool glow;
 
   @override
   Widget build(BuildContext context) {
@@ -196,11 +227,20 @@ class _Badge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(AppRadius.pill),
+        boxShadow: glow
+            ? [
+                BoxShadow(
+                  color: background.withValues(alpha: 0.55),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+              ]
+            : null,
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium
-            ?.copyWith(color: foreground),
+            ?.copyWith(color: foreground, fontWeight: FontWeight.w800),
       ),
     );
   }

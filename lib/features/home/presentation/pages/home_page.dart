@@ -11,6 +11,7 @@ import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/widgets/ambient_stage.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
@@ -21,61 +22,57 @@ import 'package:matjary/features/home/presentation/cubit/home_state.dart';
 import 'package:matjary/features/home/presentation/widgets/category_tile.dart';
 import 'package:matjary/features/home/presentation/widgets/home_hero_carousel.dart';
 
-/// The store home: search entry, offer carousel, categories,
-/// new arrivals, all real catalog data from Supabase (guest
-/// browsing included), with loading, empty and error states.
+/// The store home, in the immersive language of the product
+/// details page: an ambient indigo/amber stage header with a
+/// floating glass search bar, an offer carousel, category orbs,
+/// featured and new arrivals — all real catalog data from
+/// Supabase (guest browsing included), with loading, empty and
+/// error states.
 ///
 /// The search bar and category tiles open the catalog (focused,
 /// or filtered to the category). Product cards and offer banners
 /// open the product details.
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const new({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final ScrollController _scrollController = ScrollController();
+
+  /// Scroll offset for the header stage parallax, kept in a
+  /// notifier so scrolling rebuilds only the stage decoration.
+  final ValueNotifier<double> _scrollOffset = ValueNotifier(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    _scrollOffset.value = _scrollController.offset;
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    _scrollOffset.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final preferences = context.watch<PreferencesCubit>().state;
-    final preferencesCubit = context.read<PreferencesCubit>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        actions: [
-          // Glass pill toggles, like Evolo's onboarding top row: the
-          // language one flips the whole direction live.
-          GlassSurface(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            child: TextButton(
-              onPressed: () => unawaited(preferencesCubit.toggleLanguage()),
-              child: Text(
-                preferences.language == AppLanguage.arabic ? 'EN' : 'العربية',
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.s8),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.s12),
-            child: GlassSurface(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              child: IconButton(
-                tooltip: l10n.themeToggleTooltip,
-                icon: Icon(
-                  isDark ? Icons.light_mode : Icons.dark_mode_outlined,
-                ),
-                onPressed: () => unawaited(
-                  preferencesCubit.setThemeMode(
-                    isDark ? AppThemeMode.light : AppThemeMode.dark,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
       body: Column(
         children: [
-          const _HomeSearchBar(),
+          _HomeHeader(scrollOffset: _scrollOffset),
           Expanded(child: _homeBody(context, l10n)),
         ],
       ),
@@ -110,15 +107,156 @@ class HomePage extends StatelessWidget {
             body: l10n.homeEmptyBody,
             onRetry: () => unawaited(context.read<HomeCubit>().load()),
           ),
-          HomeStatus.loaded => _HomeContentView(content: state.content!),
+          HomeStatus.loaded => _HomeContentView(
+            content: state.content!,
+            scrollController: _scrollController,
+          ),
         };
       },
     );
   }
 }
 
-/// The search entry point, like the big store apps. Tapping it
-/// opens the catalog tab with its search field focused.
+/// The ambient stage header: brand orb, greeting and store name
+/// in bold type, language/theme glass toggles, the tagline, and
+/// the floating glass search bar over the gradient.
+class _HomeHeader extends StatelessWidget {
+  const new({required this.scrollOffset});
+
+  final ValueNotifier<double> scrollOffset;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final textTheme = Theme.of(context).textTheme;
+    final preferences = context.watch<PreferencesCubit>().state;
+    final preferencesCubit = context.read<PreferencesCubit>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return AmbientStage(
+      scrollOffset: scrollOffset,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.screen,
+            AppSpacing.s12,
+            AppSpacing.screen,
+            AppSpacing.s20,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              EntranceAnimation(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentDirectional.topStart,
+                          end: AlignmentDirectional.bottomEnd,
+                          colors: [colors.primary, colors.accent],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: colors.primary.withValues(alpha: 0.4),
+                            blurRadius: 18,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.storefront,
+                        color: colors.onPrimary,
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.homeWelcome,
+                            style: textTheme.labelLarge?.copyWith(
+                              color: colors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            l10n.appTitle,
+                            style: textTheme.headlineLarge?.copyWith(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w800,
+                              height: 1.15,
+                            ),
+                          ),
+                          Text(
+                            l10n.homeTagline,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Glass pill toggles, like Evolo's onboarding top
+                    // row: the language one flips the whole
+                    // direction live.
+                    GlassSurface(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      blurSigma: 20,
+                      tintAlpha: 0.72,
+                      child: TextButton(
+                        onPressed: () =>
+                            unawaited(preferencesCubit.toggleLanguage()),
+                        child: Text(
+                          preferences.language == AppLanguage.arabic
+                              ? 'EN'
+                              : 'العربية',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s8),
+                    GlassSurface(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      blurSigma: 20,
+                      tintAlpha: 0.72,
+                      child: IconButton(
+                        tooltip: l10n.themeToggleTooltip,
+                        icon: Icon(
+                          isDark ? Icons.light_mode : Icons.dark_mode_outlined,
+                        ),
+                        onPressed: () => unawaited(
+                          preferencesCubit.setThemeMode(
+                            isDark ? AppThemeMode.light : AppThemeMode.dark,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              const EntranceAnimation(index: 1, child: _HomeSearchBar()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The search entry point: a floating glass pill over the stage.
+/// Tapping it opens the catalog tab with its search field
+/// focused.
 class _HomeSearchBar extends StatelessWidget {
   const new();
 
@@ -126,18 +264,15 @@ class _HomeSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.screen,
-        AppSpacing.s4,
-        AppSpacing.screen,
-        AppSpacing.s12,
-      ),
-      child: Semantics(
-        button: true,
-        label: l10n.searchHint,
+    return Semantics(
+      button: true,
+      label: l10n.searchHint,
+      child: GlassSurface(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        blurSigma: 20,
+        tintAlpha: 0.82,
         child: Material(
-          color: colors.surface,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.pill),
           child: InkWell(
             onTap: () {
@@ -146,23 +281,37 @@ class _HomeSearchBar extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: Container(
-              height: 52,
+              height: 56,
               padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: AppSpacing.s16,
-              ),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                border: Border.all(color: colors.surfaceMuted),
+                horizontal: AppSpacing.s8,
               ),
               child: Row(
                 children: [
-                  Icon(Icons.search, color: colors.textSecondary),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: AlignmentDirectional.topStart,
+                        end: AlignmentDirectional.bottomEnd,
+                        colors: [colors.primary, colors.accent],
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.search,
+                      color: colors.onPrimary,
+                      size: 22,
+                    ),
+                  ),
                   const SizedBox(width: AppSpacing.s12),
                   Expanded(
                     child: Text(
                       l10n.searchHint,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: colors.textSecondary),
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -176,9 +325,10 @@ class _HomeSearchBar extends StatelessWidget {
 }
 
 class _HomeContentView extends StatelessWidget {
-  const new({required this.content});
+  const new({required this.content, required this.scrollController});
 
   final HomeContent content;
+  final ScrollController scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -188,13 +338,14 @@ class _HomeContentView extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: () => context.read<HomeCubit>().load(refresh: true),
       child: CustomScrollView(
+        controller: scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           if (content.featuredProducts.isNotEmpty)
             SliverPadding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.screen,
-                AppSpacing.s4,
+                AppSpacing.s20,
                 0,
                 0,
               ),
@@ -210,11 +361,14 @@ class _HomeContentView extends StatelessWidget {
               ),
             ),
           if (content.categories.isNotEmpty) ...[
-            _SectionHeader(title: l10n.homeCategories),
+            _SectionHeader(
+              title: l10n.homeCategories,
+              count: content.categories.length,
+            ),
             SliverToBoxAdapter(
               child: EntranceAnimation(
                 child: SizedBox(
-                  height: 122,
+                  height: 130,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsetsDirectional.symmetric(
@@ -246,12 +400,15 @@ class _HomeContentView extends StatelessWidget {
             ),
           ],
           if (content.featuredProducts.isNotEmpty) ...[
-            _SectionHeader(title: l10n.homeFeatured),
+            _SectionHeader(
+              title: l10n.homeFeatured,
+              count: content.featuredProducts.length,
+            ),
             SliverToBoxAdapter(
               child: EntranceAnimation(
                 child: SizedBox(
                   height: productCardHeight(
-                    176,
+                    184,
                     textScale: MediaQuery.textScalerOf(context).scale(1),
                   ),
                   child: ListView.separated(
@@ -263,7 +420,7 @@ class _HomeContentView extends StatelessWidget {
                     separatorBuilder: (context, index) =>
                         const SizedBox(width: AppSpacing.cardGap),
                     itemBuilder: (context, index) => SizedBox(
-                      width: 176,
+                      width: 184,
                       child: EntranceAnimation(
                         index: index,
                         child: ProductCard(
@@ -284,7 +441,10 @@ class _HomeContentView extends StatelessWidget {
             ),
           ],
           if (content.newArrivals.isNotEmpty) ...[
-            _SectionHeader(title: l10n.homeNewArrivals),
+            _SectionHeader(
+              title: l10n.homeNewArrivals,
+              count: content.newArrivals.length,
+            ),
             SliverPadding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.screen,
@@ -326,13 +486,17 @@ class _HomeContentView extends StatelessWidget {
   }
 }
 
+/// A section title with a short indigo-to-amber accent bar and a
+/// real count pill, as on the product details page.
 class _SectionHeader extends StatelessWidget {
-  const new({required this.title});
+  const new({required this.title, required this.count});
 
   final String title;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return SliverPadding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.screen,
@@ -341,7 +505,50 @@ class _SectionHeader extends StatelessWidget {
         AppSpacing.s12,
       ),
       sliver: SliverToBoxAdapter(
-        child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        child: EntranceAnimation(
+          child: Row(
+            children: [
+              Container(
+                width: 5,
+                height: 26,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [colors.primary, colors.accent],
+                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontSize: 22, fontWeight: FontWeight.w800),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.s12,
+                  vertical: AppSpacing.s4,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  '$count',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: colors.textAccent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -355,13 +562,13 @@ class _HomeLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    Widget block({required double height, double? width}) {
+    Widget block({required double height, double? width, double radius = 28}) {
       return Container(
         height: height,
         width: width,
         decoration: BoxDecoration(
           color: colors.surfaceMuted,
-          borderRadius: BorderRadius.circular(AppRadius.card),
+          borderRadius: BorderRadius.circular(radius),
         ),
       );
     }
@@ -374,32 +581,32 @@ class _HomeLoading extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpacing.screen,
-            AppSpacing.s8,
+            AppSpacing.s20,
             AppSpacing.screen,
             AppSpacing.s32,
           ),
           children: [
-            block(height: 168),
-            const SizedBox(height: AppSpacing.s24),
-            block(height: 24, width: 140),
-            const SizedBox(height: AppSpacing.s12),
+            block(height: 196),
+            const SizedBox(height: AppSpacing.s28),
+            block(height: 26, width: 160, radius: AppRadius.pill),
+            const SizedBox(height: AppSpacing.s16),
             Row(
               children: [
                 for (var i = 0; i < 4; i++) ...[
-                  block(height: 72, width: 72),
+                  block(height: 76, width: 76, radius: AppRadius.pill),
                   const SizedBox(width: AppSpacing.s12),
                 ],
               ],
             ),
-            const SizedBox(height: AppSpacing.s24),
-            block(height: 24, width: 160),
-            const SizedBox(height: AppSpacing.s12),
+            const SizedBox(height: AppSpacing.s28),
+            block(height: 26, width: 180, radius: AppRadius.pill),
+            const SizedBox(height: AppSpacing.s16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: block(height: 300)),
+                Expanded(child: block(height: 300, radius: 24)),
                 const SizedBox(width: AppSpacing.cardGap),
-                Expanded(child: block(height: 300)),
+                Expanded(child: block(height: 300, radius: 24)),
               ],
             ),
           ],
@@ -409,7 +616,8 @@ class _HomeLoading extends StatelessWidget {
   }
 }
 
-/// The empty and error states: one clear message and a retry.
+/// The empty and error states: a gradient icon orb over one clear
+/// message and a retry, in the stage language.
 class _HomeMessage extends StatelessWidget {
   const new({
     required this.icon,
@@ -433,11 +641,34 @@ class _HomeMessage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(icon, size: 56, color: colors.textSecondary),
-          const SizedBox(height: AppSpacing.s16),
+          Center(
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                  colors: [colors.primary, colors.accent],
+                ),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.primary.withValues(alpha: 0.35),
+                    blurRadius: 28,
+                    offset: const Offset(0, 14),
+                  ),
+                ],
+              ),
+              child: Icon(icon, size: 44, color: colors.onPrimary),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s24),
           Text(
             title,
-            style: textTheme.headlineMedium,
+            style: textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s8),
