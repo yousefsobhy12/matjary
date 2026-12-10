@@ -151,6 +151,7 @@ class _CatalogPageState extends State<CatalogPage> {
         },
         builder: (context, state) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _searchField(context),
               _categoryChips(context, state),
@@ -279,56 +280,63 @@ class _CatalogPageState extends State<CatalogPage> {
         AppSpacing.s16,
         AppSpacing.s12,
       ),
-      child: Row(
-        children: [
-          Flexible(
-            child: showCount
-                ? Text(
-                    l10n.catalogResultsCount(state.totalCount),
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: colors.textSecondary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  )
-                : const SizedBox.shrink(),
-          ),
-          // The buttons anchor to the end edge in both
-          // languages; a long sort label grows back toward the
-          // count instead of leaving a gap at the edge.
-          Expanded(
-            flex: 2,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: OutlinedButton.icon(
+      // A stack, not a row: the count pins to the start edge and
+      // the buttons pin to the end edge in both languages, and a
+      // long sort label grows back toward the count instead of
+      // leaving a gap at the edge.
+      child: SizedBox(
+        height: 36,
+        child: Stack(
+          children: [
+            if (showCount)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  l10n.catalogResultsCount(state.totalCount),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colors.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * 0.42,
+                    ),
+                    child: OutlinedButton.icon(
+                      style: toolbarStyle,
+                      onPressed: () => unawaited(_openSortSheet(state)),
+                      icon: const Icon(Icons.swap_vert, size: 16),
+                      label: Text(
+                        sortLabel(l10n, state.query.sort),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.s8),
+                  OutlinedButton.icon(
                     style: toolbarStyle,
-                    onPressed: () => unawaited(_openSortSheet(state)),
-                    icon: const Icon(Icons.swap_vert, size: 16),
+                    onPressed: () => unawaited(_openFilterSheet(state)),
+                    icon: const Icon(Icons.tune, size: 16),
                     label: Text(
-                      sortLabel(l10n, state.query.sort),
+                      filterCount == 0
+                          ? l10n.catalogFilters
+                          : '${l10n.catalogFilters} ($filterCount)',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.s8),
-                OutlinedButton.icon(
-                  style: toolbarStyle,
-                  onPressed: () => unawaited(_openFilterSheet(state)),
-                  icon: const Icon(Icons.tune, size: 16),
-                  label: Text(
-                    filterCount == 0
-                        ? l10n.catalogFilters
-                        : '${l10n.catalogFilters} ($filterCount)',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
