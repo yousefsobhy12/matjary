@@ -9,11 +9,13 @@ home goods, and personal care.
 Early development. Done so far: project setup, design tokens and
 glass surfaces, Arabic/English localization with the app shell, the
 Supabase backend (schema, RLS, order RPCs, seed), auth with a basic
-profile, and the home screen with live catalog data (hero offer,
+profile, the home screen with live catalog data (hero offer,
 categories, featured products and new arrivals from Supabase, with
-loading, empty and error states). Catalog search and filters, product
-details, the cart, checkout, payment, and order tracking are planned
-in later sessions and are not implemented yet.
+loading, empty and error states), and the catalog with Arabic/English
+search, category, price, availability and rating filters, sorting,
+and pagination. Product details, the cart, checkout, payment, and
+order tracking are planned in later sessions and are not implemented
+yet.
 
 ## Tech stack
 
@@ -38,7 +40,7 @@ Only the publishable key goes to the app, via `--dart-define`; never
 the service-role key. Guests can browse the catalog without an
 account. Without the defines the app still opens, and the home screen
 explains the missing store configuration with a retry instead of
-crashing.
+crashing. The same applies to the catalog.
 
 Demo account (one tap from the login screen, intentionally public):
 `demo@matjary.app` / `MatjaryDemo123!`.
