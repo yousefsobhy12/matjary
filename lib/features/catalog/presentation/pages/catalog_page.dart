@@ -32,6 +32,7 @@ class _CatalogPageState extends State<CatalogPage> {
   final FocusNode _searchFocusNode = FocusNode();
   final ScrollController _scrollController = ScrollController();
   Timer? _searchDebounce;
+  Timer? _focusTimer;
   bool _hasSearchText = false;
   int _handledFocusRequests = 0;
 
@@ -47,14 +48,26 @@ class _CatalogPageState extends State<CatalogPage> {
       // type. A plain tab visit later does not refocus.
       if (cubit.state.searchFocusRequests > _handledFocusRequests) {
         _handledFocusRequests = cubit.state.searchFocusRequests;
-        _searchFocusNode.requestFocus();
+        _focusSearchSoon();
       }
+    });
+  }
+
+  /// Focuses the search field once the catalog tab is actually
+  /// on screen. Focusing while the tab is still hidden (the home
+  /// search bar asks before navigating) leaves the field focused
+  /// but the keyboard closed, so the user had to tap again.
+  void _focusSearchSoon() {
+    _focusTimer?.cancel();
+    _focusTimer = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) _searchFocusNode.requestFocus();
     });
   }
 
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    _focusTimer?.cancel();
     _searchController.dispose();
     _searchFocusNode.dispose();
     _scrollController.dispose();
@@ -133,7 +146,7 @@ class _CatalogPageState extends State<CatalogPage> {
           }
           if (state.searchFocusRequests > _handledFocusRequests) {
             _handledFocusRequests = state.searchFocusRequests;
-            _searchFocusNode.requestFocus();
+            _focusSearchSoon();
           }
         },
         builder: (context, state) {
@@ -250,9 +263,9 @@ class _CatalogPageState extends State<CatalogPage> {
     final toolbarStyle = OutlinedButton.styleFrom(
       backgroundColor: colors.surface,
       foregroundColor: colors.textPrimary,
-      minimumSize: const Size(0, 40),
+      minimumSize: const Size(0, 36),
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.s12,
+        horizontal: AppSpacing.s8,
       ),
       side: BorderSide(color: colors.surfaceMuted),
       shape: const StadiumBorder(),
@@ -261,9 +274,9 @@ class _CatalogPageState extends State<CatalogPage> {
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.screen,
+        AppSpacing.s16,
         AppSpacing.s8,
-        AppSpacing.screen,
+        AppSpacing.s16,
         AppSpacing.s12,
       ),
       child: Row(
@@ -283,7 +296,7 @@ class _CatalogPageState extends State<CatalogPage> {
             child: OutlinedButton.icon(
               style: toolbarStyle,
               onPressed: () => unawaited(_openSortSheet(state)),
-              icon: const Icon(Icons.swap_vert, size: 18),
+              icon: const Icon(Icons.swap_vert, size: 16),
               label: Text(
                 sortLabel(l10n, state.query.sort),
                 maxLines: 1,
@@ -295,7 +308,7 @@ class _CatalogPageState extends State<CatalogPage> {
           OutlinedButton.icon(
             style: toolbarStyle,
             onPressed: () => unawaited(_openFilterSheet(state)),
-            icon: const Icon(Icons.tune, size: 18),
+            icon: const Icon(Icons.tune, size: 16),
             label: Text(
               filterCount == 0
                   ? l10n.catalogFilters
@@ -347,9 +360,12 @@ class _CatalogPageState extends State<CatalogPage> {
               horizontal: AppSpacing.screen,
             ),
             sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 210,
-                mainAxisExtent: 336,
+                mainAxisExtent: productGridCardHeight(
+                  MediaQuery.sizeOf(context).width - AppSpacing.screen * 2,
+                  textScale: MediaQuery.textScalerOf(context).scale(1),
+                ),
                 crossAxisSpacing: AppSpacing.cardGap,
                 mainAxisSpacing: AppSpacing.cardGap,
               ),
@@ -421,9 +437,12 @@ class _CatalogLoading extends StatelessWidget {
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: AppSpacing.screen,
           ),
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 210,
-            mainAxisExtent: 336,
+            mainAxisExtent: productGridCardHeight(
+              MediaQuery.sizeOf(context).width - AppSpacing.screen * 2,
+              textScale: MediaQuery.textScalerOf(context).scale(1),
+            ),
             crossAxisSpacing: AppSpacing.cardGap,
             mainAxisSpacing: AppSpacing.cardGap,
           ),

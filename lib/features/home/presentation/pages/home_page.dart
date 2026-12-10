@@ -270,7 +270,10 @@ class _HomeContentView extends StatelessWidget {
             SliverToBoxAdapter(
               child: _FadeSlideIn(
                 child: SizedBox(
-                  height: 336,
+                  height: productCardHeight(
+                    176,
+                    textScale: MediaQuery.textScalerOf(context).scale(1),
+                  ),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsetsDirectional.symmetric(
@@ -300,9 +303,12 @@ class _HomeContentView extends StatelessWidget {
                 bottomPadding,
               ),
               sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 210,
-                  mainAxisExtent: 336,
+                  mainAxisExtent: productGridCardHeight(
+                    MediaQuery.sizeOf(context).width - AppSpacing.screen * 2,
+                    textScale: MediaQuery.textScalerOf(context).scale(1),
+                  ),
                   crossAxisSpacing: AppSpacing.cardGap,
                   mainAxisSpacing: AppSpacing.cardGap,
                 ),

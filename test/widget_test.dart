@@ -79,9 +79,12 @@ void main() {
     await tester.pumpWidget(const MatjaryApp());
     await tester.pumpAndSettle();
 
-    // The search bar opens the catalog with its field focused.
+    // The search bar opens the catalog with its field focused;
+    // focus lands shortly after the tab is on screen so the
+    // keyboard actually opens on a device.
     await tester.tap(find.text('Search products'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('3 products'), findsOneWidget);
     final searchField = tester.widget<TextField>(find.byType(TextField));
     expect(searchField.focusNode?.hasFocus, isTrue);

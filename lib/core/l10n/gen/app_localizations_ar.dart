@@ -90,10 +90,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get catalogInStockOnly => 'المتوفر فقط';
 
   @override
-  String get catalogLoadErrorTitle => 'مقدرناش نحمّل الكتالوج';
+  String get catalogLoadErrorTitle => 'مقدرناش نحمّل المنتجات';
 
   @override
-  String get catalogLoading => 'جاري تحميل الكتالوج';
+  String get catalogLoading => 'جاري تحميل المنتجات';
 
   @override
   String get catalogLoadingMore => 'جاري تحميل منتجات أكتر';
@@ -161,7 +161,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get catalogSortTopRated => 'الأعلى تقييمًا';
 
   @override
-  String get catalogTitle => 'الكتالوج';
+  String get catalogTitle => 'المنتجات';
 
   @override
   String get close => 'إغلاق';
@@ -285,7 +285,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navCart => 'السلة';
 
   @override
-  String get navCatalog => 'الكتالوج';
+  String get navCatalog => 'المنتجات';
 
   @override
   String get navHome => 'الرئيسية';

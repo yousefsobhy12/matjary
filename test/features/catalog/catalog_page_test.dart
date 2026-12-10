@@ -185,7 +185,7 @@ void main() {
   testWidgets('Arabic catalog is RTL with Arabic names', (tester) async {
     await pumpCatalog(tester, locale: const Locale('ar'));
 
-    expect(find.text('الكتالوج'), findsOneWidget);
+    expect(find.text('المنتجات'), findsOneWidget);
     expect(find.text('الكل'), findsOneWidget);
     expect(find.text('أزياء'), findsOneWidget);
     expect(find.textContaining('حذاء رياضي'), findsOneWidget);

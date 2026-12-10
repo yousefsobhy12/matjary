@@ -29,7 +29,7 @@ class CategoryTile extends StatelessWidget {
               height: 68,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
+                color: colors.surface,
                 border: Border.all(color: colors.surfaceMuted),
               ),
               clipBehavior: Clip.antiAlias,

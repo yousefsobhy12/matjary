@@ -7,6 +7,30 @@ import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 
+/// The height a [ProductCard] of [cardWidth] needs: the square
+/// photo plus the fixed name, rating and price rows under it.
+/// Grids and rails size themselves with this instead of a fixed
+/// extent, so no empty space is left under the price on narrow
+/// screens. [textScale] grows the text rows with the system
+/// font size.
+double productCardHeight(double cardWidth, {double textScale = 1}) {
+  final textRows = 45 * (textScale > 1 ? textScale : 1);
+  return cardWidth + 67 + textRows;
+}
+
+/// [productCardHeight] for a grid of [availableWidth] using the
+/// shared card gap and a 210pt maximum card width.
+double productGridCardHeight(
+  double availableWidth, {
+  double textScale = 1,
+}) {
+  const maxCardWidth = 210.0;
+  const gap = AppSpacing.cardGap;
+  final columns = ((availableWidth + gap) / (maxCardWidth + gap)).ceil();
+  final cardWidth = (availableWidth - (columns - 1) * gap) / columns;
+  return productCardHeight(cardWidth, textScale: textScale);
+}
+
 /// A product in a list: big photo first, then name, rating and
 /// price with its discount.
 ///
@@ -110,25 +134,31 @@ class ProductCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.s4),
-                Wrap(
-                  spacing: AppSpacing.s8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      formatEgpPrice(product.price, l10n),
-                      style: textTheme.titleMedium?.copyWith(
-                        color: colors.textAccent,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (product.compareAtPrice != null)
+                // One line always: a long price pair scales down
+                // instead of wrapping and stretching the card.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Row(
+                    children: [
                       Text(
-                        formatEgpPrice(product.compareAtPrice!, l10n),
-                        style: textTheme.bodySmall?.copyWith(
-                          decoration: TextDecoration.lineThrough,
+                        formatEgpPrice(product.price, l10n),
+                        style: textTheme.titleMedium?.copyWith(
+                          color: colors.textAccent,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                  ],
+                      if (product.compareAtPrice != null) ...[
+                        const SizedBox(width: AppSpacing.s8),
+                        Text(
+                          formatEgpPrice(product.compareAtPrice!, l10n),
+                          style: textTheme.bodySmall?.copyWith(
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ],
             ),
