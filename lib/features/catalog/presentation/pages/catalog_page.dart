@@ -281,7 +281,7 @@ class _CatalogPageState extends State<CatalogPage> {
       ),
       child: Row(
         children: [
-          Expanded(
+          Flexible(
             child: showCount
                 ? Text(
                     l10n.catalogResultsCount(state.totalCount),
@@ -292,29 +292,40 @@ class _CatalogPageState extends State<CatalogPage> {
                   )
                 : const SizedBox.shrink(),
           ),
-          Flexible(
-            child: OutlinedButton.icon(
-              style: toolbarStyle,
-              onPressed: () => unawaited(_openSortSheet(state)),
-              icon: const Icon(Icons.swap_vert, size: 16),
-              label: Text(
-                sortLabel(l10n, state.query.sort),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.s8),
-          OutlinedButton.icon(
-            style: toolbarStyle,
-            onPressed: () => unawaited(_openFilterSheet(state)),
-            icon: const Icon(Icons.tune, size: 16),
-            label: Text(
-              filterCount == 0
-                  ? l10n.catalogFilters
-                  : '${l10n.catalogFilters} ($filterCount)',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          // The buttons anchor to the end edge in both
+          // languages; a long sort label grows back toward the
+          // count instead of leaving a gap at the edge.
+          Expanded(
+            flex: 2,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: OutlinedButton.icon(
+                    style: toolbarStyle,
+                    onPressed: () => unawaited(_openSortSheet(state)),
+                    icon: const Icon(Icons.swap_vert, size: 16),
+                    label: Text(
+                      sortLabel(l10n, state.query.sort),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                OutlinedButton.icon(
+                  style: toolbarStyle,
+                  onPressed: () => unawaited(_openFilterSheet(state)),
+                  icon: const Icon(Icons.tune, size: 16),
+                  label: Text(
+                    filterCount == 0
+                        ? l10n.catalogFilters
+                        : '${l10n.catalogFilters} ($filterCount)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

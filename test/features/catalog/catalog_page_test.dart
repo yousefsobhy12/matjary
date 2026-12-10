@@ -107,6 +107,17 @@ void main() {
 
     expect(find.text('Catalog'), findsOneWidget);
     expect(find.text('3 products'), findsOneWidget);
+    // The sort/filter buttons sit at the end edge of the screen.
+    final filtersButton = find.ancestor(
+      of: find.text('Filters'),
+      matching: find.byType(OutlinedButton),
+    );
+    final screenWidth =
+        tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    expect(
+      tester.getRect(filtersButton).right,
+      closeTo(screenWidth - 16, 1),
+    );
     expect(find.text('All'), findsOneWidget);
     expect(find.text('Fashion'), findsOneWidget);
     expect(find.text('Red Shoes'), findsOneWidget);
