@@ -51,6 +51,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authResetTitle => 'Set a new password';
 
   @override
+  String get back => 'Back';
+
+  @override
   String get backToHome => 'Back to home';
 
   @override
@@ -213,6 +216,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'No connection. Check your internet and try again.';
 
   @override
+  String get failureNotFound => 'This product is no longer available.';
+
+  @override
   String get failureRateLimit =>
       'Too many attempts. Wait a little and try again.';
 
@@ -321,6 +327,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String productCardSemantics(String name, String price) {
     return '$name, $price';
   }
+
+  @override
+  String get productDescription => 'Description';
+
+  @override
+  String get productDetailsTitle => 'Product details';
+
+  @override
+  String productGallerySemantics(int current, int total) {
+    return 'Image $current of $total';
+  }
+
+  @override
+  String productInStock(int count) {
+    return 'In stock: $count';
+  }
+
+  @override
+  String get productLoadErrorTitle => 'We could not load this product';
+
+  @override
+  String get productLoading => 'Loading the product';
+
+  @override
+  String productLowStock(int count) {
+    return 'Only $count left';
+  }
+
+  @override
+  String get productOptions => 'Options';
+
+  @override
+  String productRatingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ratings',
+      one: '1 rating',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productSimilar => 'Similar products';
 
   @override
   String get profileGuestBody =>

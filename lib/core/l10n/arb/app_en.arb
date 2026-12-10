@@ -55,6 +55,37 @@
       }
     }
   },
+  "@productGallerySemantics": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@productInStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@productLowStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@productRatingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appTitle": "Matjary",
   "authConfirmationRequired": "Account created. Check your email and open the confirmation link, then sign in.",
   "authForgotSubtitle": "Enter your account email and we will send you a link to set a new password.",
@@ -67,6 +98,7 @@
   "authResetEmailSent": "If this email has an account, a password reset link is on its way. Check your inbox.",
   "authResetSubtitle": "Choose a new password for your account.",
   "authResetTitle": "Set a new password",
+  "back": "Back",
   "backToHome": "Back to home",
   "backToSignIn": "Back to sign in",
   "cancel": "Cancel",
@@ -113,6 +145,7 @@
   "failureEmailNotConfirmed": "Confirm your email first: open the link we sent you, then sign in.",
   "failureInvalidCredentials": "Email or password is incorrect.",
   "failureNetwork": "No connection. Check your internet and try again.",
+  "failureNotFound": "This product is no longer available.",
   "failureRateLimit": "Too many attempts. Wait a little and try again.",
   "failureServer": "The store server could not complete this. Try again shortly.",
   "failureSessionExpired": "Your session expired. Sign in again.",
@@ -148,6 +181,16 @@
   "phone": "Phone (optional)",
   "phoneHint": "01xxxxxxxxx",
   "productCardSemantics": "{name}, {price}",
+  "productDescription": "Description",
+  "productDetailsTitle": "Product details",
+  "productGallerySemantics": "Image {current} of {total}",
+  "productInStock": "In stock: {count}",
+  "productLoadErrorTitle": "We could not load this product",
+  "productLoading": "Loading the product",
+  "productLowStock": "Only {count} left",
+  "productOptions": "Options",
+  "productRatingCount": "{count, plural, =1{1 rating} other{{count} ratings}}",
+  "productSimilar": "Similar products",
   "profileGuestBody": "Sign in to save your wishlist and cart, place orders and track them. Browsing stays open without an account.",
   "profileGuestTitle": "You are browsing as a guest",
   "profileLoadError": "We could not load your profile.",

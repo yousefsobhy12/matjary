@@ -15,6 +15,9 @@ import 'package:matjary/features/catalog/domain/repositories/catalog_repository.
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/home/domain/usecases/get_home_content.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
+import 'package:matjary/features/product/data/datasources/supabase_product_data_source.dart';
+import 'package:matjary/features/product/data/repositories/product_repository_impl.dart';
+import 'package:matjary/features/product/domain/repositories/product_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -34,6 +37,7 @@ Future<void> configureDependencies({
   PreferencesRepository? preferencesRepository,
   AuthRepository? authRepository,
   CatalogRepository? catalogRepository,
+  ProductRepository? productRepository,
   bool supabaseInitialized = false,
 }) async {
   getIt
@@ -64,6 +68,15 @@ Future<void> configureDependencies({
           CatalogRepositoryImpl(
             supabaseInitialized
                 ? SupabaseCatalogDataSource(Supabase.instance.client)
+                : null,
+          ),
+    )
+    ..registerLazySingleton<ProductRepository>(
+      () =>
+          productRepository ??
+          ProductRepositoryImpl(
+            supabaseInitialized
+                ? SupabaseProductDataSource(Supabase.instance.client)
                 : null,
           ),
     )

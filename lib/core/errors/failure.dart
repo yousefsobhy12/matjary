@@ -58,6 +58,12 @@ final class RateLimitFailure extends Failure {
   const new();
 }
 
+/// The thing asked for does not exist, or is no longer active
+/// (a product removed from the store, for example).
+final class NotFoundFailure extends Failure {
+  const new();
+}
+
 /// The session is missing or expired; signing in again is required.
 final class SessionExpiredFailure extends Failure {
   const new();

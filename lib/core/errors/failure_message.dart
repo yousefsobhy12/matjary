@@ -15,6 +15,7 @@ extension FailureMessage on Failure {
       NetworkFailure() => l10n.failureNetwork,
       ServerFailure() => l10n.failureServer,
       ConfigurationFailure() => l10n.failureConfiguration,
+      NotFoundFailure() => l10n.failureNotFound,
       SessionExpiredFailure() => l10n.failureSessionExpired,
       UnexpectedFailure() => l10n.failureUnexpected,
     };

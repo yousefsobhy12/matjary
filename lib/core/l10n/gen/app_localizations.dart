@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Set a new password'**
   String get authResetTitle;
 
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
   /// No description provided for @backToHome.
   ///
   /// In en, this message translates to:
@@ -446,6 +452,12 @@ abstract class AppLocalizations {
   /// **'No connection. Check your internet and try again.'**
   String get failureNetwork;
 
+  /// No description provided for @failureNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is no longer available.'**
+  String get failureNotFound;
+
   /// No description provided for @failureRateLimit.
   ///
   /// In en, this message translates to:
@@ -655,6 +667,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, {price}'**
   String productCardSemantics(String name, String price);
+
+  /// No description provided for @productDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get productDescription;
+
+  /// No description provided for @productDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product details'**
+  String get productDetailsTitle;
+
+  /// No description provided for @productGallerySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Image {current} of {total}'**
+  String productGallerySemantics(int current, int total);
+
+  /// No description provided for @productInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock: {count}'**
+  String productInStock(int count);
+
+  /// No description provided for @productLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load this product'**
+  String get productLoadErrorTitle;
+
+  /// No description provided for @productLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the product'**
+  String get productLoading;
+
+  /// No description provided for @productLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} left'**
+  String productLowStock(int count);
+
+  /// No description provided for @productOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get productOptions;
+
+  /// No description provided for @productRatingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rating} other{{count} ratings}}'**
+  String productRatingCount(int count);
+
+  /// No description provided for @productSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar products'**
+  String get productSimilar;
 
   /// No description provided for @profileGuestBody.
   ///

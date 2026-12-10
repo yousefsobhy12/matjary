@@ -50,6 +50,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authResetTitle => 'تعيين كلمة سر جديدة';
 
   @override
+  String get back => 'رجوع';
+
+  @override
   String get backToHome => 'العودة للرئيسية';
 
   @override
@@ -214,6 +217,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get failureNetwork => 'مفيش اتصال. راجع الإنترنت وحاول تاني.';
 
   @override
+  String get failureNotFound => 'المنتج ده مش متاح دلوقتي.';
+
+  @override
   String get failureRateLimit => 'محاولات كتير. استنى شوية وحاول تاني.';
 
   @override
@@ -321,6 +327,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String productCardSemantics(String name, String price) {
     return '$name، $price';
   }
+
+  @override
+  String get productDescription => 'الوصف';
+
+  @override
+  String get productDetailsTitle => 'تفاصيل المنتج';
+
+  @override
+  String productGallerySemantics(int current, int total) {
+    return 'صورة $current من $total';
+  }
+
+  @override
+  String productInStock(int count) {
+    return 'متوفر: $count';
+  }
+
+  @override
+  String get productLoadErrorTitle => 'مقدرناش نحمّل المنتج';
+
+  @override
+  String get productLoading => 'جاري تحميل المنتج';
+
+  @override
+  String productLowStock(int count) {
+    return 'المتبقي: $count فقط';
+  }
+
+  @override
+  String get productOptions => 'الخيارات';
+
+  @override
+  String productRatingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تقييم',
+      many: '$count تقييمًا',
+      few: '$count تقييمات',
+      two: 'تقييمان',
+      one: 'تقييم واحد',
+      zero: 'لا تقييمات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productSimilar => 'منتجات مشابهة';
 
   @override
   String get profileGuestBody =>
