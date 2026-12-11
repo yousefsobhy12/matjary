@@ -42,7 +42,10 @@ void main() {
             body: Center(
               child: SizedBox(
                 width: 340,
-                height: homeHeroBannerHeight(textScale),
+                height: homeHeroBannerHeight(
+                  textScale,
+                  isArabic: locale.languageCode == 'ar',
+                ),
                 child: const HomeHeroBanner(product: product),
               ),
             ),
@@ -54,7 +57,7 @@ void main() {
   }
 
   for (final locale in [const Locale('ar'), const Locale('en')]) {
-    for (final textScale in [1.0, 1.3]) {
+    for (final textScale in [1.0, 1.3, 1.5]) {
       testWidgets('banner does not overflow in ${locale.languageCode} '
           'at text scale $textScale', (tester) async {
         await pumpBanner(tester, locale: locale, textScale: textScale);

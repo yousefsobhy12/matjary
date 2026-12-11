@@ -8,24 +8,55 @@ import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 
 /// The height a [ProductCard] of [cardWidth] needs: the square
-/// photo plus the fixed name, rating and price rows under it.
-/// Grids and rails size themselves with this instead of a fixed
+/// photo plus the name, rating and price rows under it. Grids
+/// and rails size themselves with this instead of a fixed
 /// extent, so no empty space is left under the price on narrow
-/// screens. [textScale] grows the text rows with the system
-/// font size.
-double productCardHeight(double cardWidth, {double textScale = 1}) {
-  final textRows = 45 * (textScale > 1 ? textScale : 1);
-  return cardWidth + 77 + textRows;
+/// screens.
+///
+/// Every text row is measured from the real styles, so the card
+/// grows with the system font size instead of clipping: the
+/// name is two bodyLarge lines at height 1.35, the rating pill
+/// is one bodySmall line plus its vertical padding, and the
+/// price is one titleLarge line. Arabic lines are taller
+/// (height 1.5) than Latin ones (1.3), so [isArabic] matters.
+/// A fixed 44pt name box used to clip the second line at large
+/// text scales and let the rating pill paint over it.
+double productCardHeight(
+  double cardWidth, {
+  double textScale = 1,
+  bool isArabic = false,
+}) {
+  final scale = textScale < 1 ? 1.0 : textScale;
+  final lineHeight = isArabic ? 1.5 : 1.3;
+  final nameHeight = 2 * 16 * scale * 1.35;
+  final ratingHeight = 13 * scale * lineHeight + 4;
+  final priceHeight = 18 * scale * lineHeight;
+  // Card padding (12 top + 12 bottom) and the gaps between the
+  // rows, plus a little slack so descenders never touch the
+  // row below.
+  return cardWidth + 28 + nameHeight + ratingHeight + priceHeight;
 }
 
 /// [productCardHeight] for a grid of [availableWidth] using the
 /// shared card gap and a 210pt maximum card width.
-double productGridCardHeight(double availableWidth, {double textScale = 1}) {
+double productGridCardHeight(
+  double availableWidth, {
+  double textScale = 1,
+  bool isArabic = false,
+}) {
   const maxCardWidth = 210.0;
   const gap = AppSpacing.cardGap;
-  final columns = ((availableWidth + gap) / (maxCardWidth + gap)).ceil();
+  // At least one column even for a degenerate (zero or
+  // negative) width, so the height never divides by zero.
+  final columns = ((availableWidth + gap) / (maxCardWidth + gap))
+      .ceil()
+      .clamp(1, 100);
   final cardWidth = (availableWidth - (columns - 1) * gap) / columns;
-  return productCardHeight(cardWidth, textScale: textScale);
+  return productCardHeight(
+    cardWidth,
+    textScale: textScale,
+    isArabic: isArabic,
+  );
 }
 
 /// A product in a list: a big arched photo first, then name, a
@@ -116,10 +147,17 @@ class ProductCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.s12),
-                  // Fixed two-line height, so prices line up across
-                  // cards whatever the name length.
+                  // Two-line height measured from the real style,
+                  // so prices line up across cards whatever the
+                  // name length, and a large system font still
+                  // gets both lines instead of clipping the
+                  // second one under the rating pill.
                   SizedBox(
-                    height: 44,
+                    height:
+                        2 *
+                        16 *
+                        MediaQuery.textScalerOf(context).scale(1) *
+                        1.35,
                     child: Text(
                       name,
                       maxLines: 2,
@@ -131,41 +169,56 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.s4),
-                  Align(
+                  // The pill shrinks instead of overflowing the
+                  // card when the rating text gets very large.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Container(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: AppSpacing.s8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.accent.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.star, size: 15, color: colors.accentText),
-                          const SizedBox(width: AppSpacing.s4),
-                          Text(
-                            formatRating(product.rating),
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colors.textPrimary,
-                              fontWeight: FontWeight.w700,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Container(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: AppSpacing.s8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.accent.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.star,
+                              size: 15,
+                              color: colors.accentText,
                             ),
-                          ),
-                          const SizedBox(width: AppSpacing.s4),
-                          Text(
-                            '(${product.ratingCount})',
-                            style: textTheme.bodySmall,
-                          ),
-                        ],
+                            const SizedBox(width: AppSpacing.s4),
+                            Text(
+                              formatRating(product.rating),
+                              softWrap: false,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.s4),
+                            Text(
+                              '(${product.ratingCount})',
+                              softWrap: false,
+                              style: textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.s4),
                   // One line always: a long price pair scales down
                   // instead of wrapping and stretching the card.
+                  // softWrap false keeps the currency label glued
+                  // to its amount instead of dropping to a second
+                  // line at large text scales.
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
@@ -173,6 +226,7 @@ class ProductCard extends StatelessWidget {
                       children: [
                         Text(
                           formatEgpPrice(product.price, l10n),
+                          softWrap: false,
                           style: textTheme.titleLarge?.copyWith(
                             fontSize: 18,
                             color: colors.textAccent,
@@ -183,6 +237,7 @@ class ProductCard extends StatelessWidget {
                           const SizedBox(width: AppSpacing.s8),
                           Text(
                             formatEgpPrice(product.compareAtPrice!, l10n),
+                            softWrap: false,
                             style: textTheme.bodySmall?.copyWith(
                               decoration: TextDecoration.lineThrough,
                             ),

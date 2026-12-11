@@ -88,12 +88,14 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final products = widget.products.take(5).toList();
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Column(
       children: [
         SizedBox(
           height: homeHeroBannerHeight(
             MediaQuery.textScalerOf(context).scale(1),
+            isArabic: isArabic,
           ),
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {

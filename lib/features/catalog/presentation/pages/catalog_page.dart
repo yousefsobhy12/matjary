@@ -9,6 +9,7 @@ import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/widgets/app_nav_bar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_state.dart';
@@ -222,9 +223,11 @@ class _CatalogPageState extends State<CatalogPage> {
     final l10n = context.l10n;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     // Fixed height even before the categories arrive, so the grid
-    // does not jump when they do.
+    // does not jump when they do — but it grows with the system
+    // font, or a large chip label overflows the strip.
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return SizedBox(
-      height: 44,
+      height: (44 * textScale).clamp(44, 80),
       child: state.categories.isEmpty
           ? const SizedBox.shrink()
           : ListView(
@@ -255,6 +258,45 @@ class _CatalogPageState extends State<CatalogPage> {
     );
   }
 
+  /// Whether the count and both buttons fit on one line at the
+  /// current width and text scale, measured with the real
+  /// styles. A stack used to pin the count to the start and the
+  /// buttons to the end, so at large text scales the buttons
+  /// painted over the count ("55 produ…"). When they do not fit,
+  /// the count takes its own line and the buttons sit end-aligned
+  /// below it instead of overlapping.
+  bool _toolbarFitsOneLine(
+    BuildContext context,
+    double maxWidth,
+    String count,
+    String sort,
+    String filters,
+  ) {
+    double measure(String text, TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      return painter.width;
+    }
+
+    final textTheme = Theme.of(context).textTheme;
+    // OutlinedButton.icon: icon + gap + label + horizontal
+    // padding + border.
+    final sortWidth =
+        measure(sort, textTheme.labelMedium) + 16 + 8 + 16 + 2;
+    final filtersWidth =
+        measure(filters, textTheme.labelMedium) + 16 + 8 + 16 + 2;
+    final countWidth = measure(count, textTheme.bodyMedium);
+    return countWidth +
+            AppSpacing.s8 +
+            sortWidth.clamp(0, maxWidth * 0.42) +
+            AppSpacing.s8 +
+            filtersWidth <=
+        maxWidth;
+  }
+
   Widget _toolbar(BuildContext context, CatalogState state) {
     final l10n = context.l10n;
     final colors = context.colors;
@@ -262,6 +304,11 @@ class _CatalogPageState extends State<CatalogPage> {
         state.status == CatalogStatus.loaded ||
         state.status == CatalogStatus.empty;
     final filterCount = state.query.activeFilterCount;
+    final countText = l10n.catalogResultsCount(state.totalCount);
+    final sortText = sortLabel(l10n, state.query.sort);
+    final filtersText = filterCount == 0
+        ? l10n.catalogFilters
+        : '${l10n.catalogFilters} ($filterCount)';
 
     final toolbarStyle = OutlinedButton.styleFrom(
       backgroundColor: colors.surface,
@@ -273,6 +320,64 @@ class _CatalogPageState extends State<CatalogPage> {
       textStyle: Theme.of(context).textTheme.labelMedium,
     );
 
+    final count = showCount
+        ? AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.4),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            ),
+            child: Text(
+              countText,
+              key: ValueKey(state.totalCount),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.textSecondary),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          )
+        : const SizedBox.shrink();
+    // The buttons wrap end-aligned, so even a huge filter label
+    // drops to its own line instead of overflowing the row.
+    final buttons = Wrap(
+      alignment: WrapAlignment.end,
+      spacing: AppSpacing.s8,
+      runSpacing: AppSpacing.s8,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.42,
+          ),
+          child: OutlinedButton.icon(
+            style: toolbarStyle,
+            onPressed: () => unawaited(_openSortSheet(state)),
+            icon: const Icon(Icons.swap_vert, size: 16),
+            label: Text(
+              sortText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+        OutlinedButton.icon(
+          style: toolbarStyle,
+          onPressed: () => unawaited(_openFilterSheet(state)),
+          icon: const Icon(Icons.tune, size: 16),
+          label: Text(
+            filtersText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s16,
@@ -280,77 +385,35 @@ class _CatalogPageState extends State<CatalogPage> {
         AppSpacing.s16,
         AppSpacing.s12,
       ),
-      // A stack, not a row: the count pins to the start edge and
-      // the buttons pin to the end edge in both languages, and a
-      // long sort label grows back toward the count instead of
-      // leaving a gap at the edge.
-      child: SizedBox(
-        height: 36,
-        child: Stack(
-          children: [
-            if (showCount)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween(
-                        begin: const Offset(0, 0.4),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  child: Text(
-                    l10n.catalogResultsCount(state.totalCount),
-                    key: ValueKey(state.totalCount),
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: colors.textSecondary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.sizeOf(context).width * 0.42,
-                    ),
-                    child: OutlinedButton.icon(
-                      style: toolbarStyle,
-                      onPressed: () => unawaited(_openSortSheet(state)),
-                      icon: const Icon(Icons.swap_vert, size: 16),
-                      label: Text(
-                        sortLabel(l10n, state.query.sort),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.s8),
-                  OutlinedButton.icon(
-                    style: toolbarStyle,
-                    onPressed: () => unawaited(_openFilterSheet(state)),
-                    icon: const Icon(Icons.tune, size: 16),
-                    label: Text(
-                      filterCount == 0
-                          ? l10n.catalogFilters
-                          : '${l10n.catalogFilters} ($filterCount)',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (_toolbarFitsOneLine(
+            context,
+            constraints.maxWidth,
+            countText,
+            sortText,
+            filtersText,
+          )) {
+            // One line: the count pins to the start edge and the
+            // buttons pin to the end edge in both languages, and
+            // a long sort label grows back toward the count
+            // instead of leaving a gap at the edge.
+            return Row(
+              children: [
+                Expanded(child: count),
+                buttons,
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              count,
+              const SizedBox(height: AppSpacing.s8),
+              buttons,
+            ],
+          );
+        },
       ),
     );
   }
@@ -381,7 +444,10 @@ class _CatalogPageState extends State<CatalogPage> {
 
   Widget _grid(BuildContext context, CatalogState state) {
     final l10n = context.l10n;
-    final bottomPadding = AppSpacing.s32 + MediaQuery.paddingOf(context).bottom;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    // Clear the floating nav bar, like the home grid.
+    final bottomPadding = AppNavBar.clearance(context);
     return RefreshIndicator(
       onRefresh: () => context.read<CatalogCubit>().refresh(),
       child: CustomScrollView(
@@ -397,7 +463,8 @@ class _CatalogPageState extends State<CatalogPage> {
                 maxCrossAxisExtent: 210,
                 mainAxisExtent: productGridCardHeight(
                   MediaQuery.sizeOf(context).width - AppSpacing.screen * 2,
-                  textScale: MediaQuery.textScalerOf(context).scale(1),
+                  textScale: textScale,
+                  isArabic: isArabic,
                 ),
                 crossAxisSpacing: AppSpacing.cardGap,
                 mainAxisSpacing: AppSpacing.cardGap,
@@ -487,6 +554,8 @@ class _CatalogLoading extends StatelessWidget {
             mainAxisExtent: productGridCardHeight(
               MediaQuery.sizeOf(context).width - AppSpacing.screen * 2,
               textScale: MediaQuery.textScalerOf(context).scale(1),
+              isArabic:
+                  Localizations.localeOf(context).languageCode == 'ar',
             ),
             crossAxisSpacing: AppSpacing.cardGap,
             mainAxisSpacing: AppSpacing.cardGap,

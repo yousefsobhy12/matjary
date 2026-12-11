@@ -7,11 +7,20 @@ import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 
 /// The height a carousel slide needs at [textScale]: the eyebrow
-/// row, a two-line name and one price row, growing with the
-/// system font size so large text never overflows the card.
-double homeHeroBannerHeight(double textScale) {
+/// row, a two-line name and one price row, measured from the
+/// real styles so large text never overflows the card. The
+/// previous formula capped the growth at text scale 2, so the
+/// slide still overflowed when the user enlarged the font and
+/// the display size together.
+double homeHeroBannerHeight(double textScale, {bool isArabic = false}) {
   final scale = textScale < 1 ? 1.0 : textScale;
-  return 188 + 48 * (scale - 1).clamp(0.0, 1.0);
+  final lineHeight = isArabic ? 1.5 : 1.3;
+  final eyebrowHeight = 13 * scale * lineHeight + 8;
+  final nameHeight = 2 * 20 * scale * 1.3;
+  final priceHeight = 20 * scale * lineHeight;
+  final textHeight =
+      32 + eyebrowHeight + 8 + nameHeight + 8 + priceHeight;
+  return textHeight + 12 > 188 ? textHeight + 12 : 188;
 }
 
 /// One slide of the home carousel: a featured offer on a colorful
@@ -168,6 +177,7 @@ class HomeHeroBanner extends StatelessWidget {
                           children: [
                             Text(
                               formatEgpPrice(product.price, l10n),
+                              softWrap: false,
                               style: textTheme.titleLarge?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
@@ -177,6 +187,7 @@ class HomeHeroBanner extends StatelessWidget {
                               const SizedBox(width: AppSpacing.s8),
                               Text(
                                 formatEgpPrice(product.compareAtPrice!, l10n),
+                                softWrap: false,
                                 style: textTheme.bodySmall?.copyWith(
                                   color: Colors.white.withValues(alpha: 0.8),
                                   decoration: TextDecoration.lineThrough,

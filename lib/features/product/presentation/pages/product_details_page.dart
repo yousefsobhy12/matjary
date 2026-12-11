@@ -419,6 +419,7 @@ class _ProductContentState extends State<_ProductContent> {
                     height: productCardHeight(
                       176,
                       textScale: MediaQuery.textScalerOf(context).scale(1),
+                      isArabic: isArabic,
                     ),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
@@ -928,6 +929,7 @@ class _PricePanel extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
                       formatEgpPrice(price, l10n),
+                      softWrap: false,
                       style: textTheme.headlineLarge?.copyWith(
                         fontSize: 34,
                         color: colors.textAccent,
@@ -1349,6 +1351,8 @@ class _VariantPill extends StatelessWidget {
                     Flexible(
                       child: Text(
                         label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: textTheme.labelLarge?.copyWith(
                           color: available ? foreground : colors.textSecondary,
                           fontWeight: FontWeight.w600,
@@ -1363,6 +1367,7 @@ class _VariantPill extends StatelessWidget {
                       Text(
                         '${delta > 0 ? '+' : '-'}'
                         '${formatEgpPrice(delta.abs(), l10n)}',
+                        softWrap: false,
                         style: textTheme.bodySmall?.copyWith(
                           color: selected
                               ? foreground.withValues(alpha: 0.85)

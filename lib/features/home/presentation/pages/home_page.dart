@@ -12,6 +12,7 @@ import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/ambient_stage.dart';
+import 'package:matjary/core/widgets/app_nav_bar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
@@ -265,9 +266,10 @@ class _HomeSearchBar extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: Container(
-              height: 52,
+              constraints: const BoxConstraints(minHeight: 52),
               padding: const EdgeInsetsDirectional.symmetric(
                 horizontal: AppSpacing.s8,
+                vertical: 6,
               ),
               child: Row(
                 children: [
@@ -313,7 +315,13 @@ class _HomeContentView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final bottomPadding = AppSpacing.s32 + MediaQuery.paddingOf(context).bottom;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    // The floating nav bar overlays the page, so the last row
+    // needs its full height plus a gap below it — a small
+    // padding used to leave the last cards half-hidden behind
+    // the bar at large text scales.
+    final bottomPadding = AppNavBar.clearance(context);
 
     return RefreshIndicator(
       onRefresh: () => context.read<HomeCubit>().load(refresh: true),
@@ -348,7 +356,7 @@ class _HomeContentView extends StatelessWidget {
             SliverToBoxAdapter(
               child: EntranceAnimation(
                 child: SizedBox(
-                  height: 130,
+                  height: categoryTileHeight(textScale: textScale),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsetsDirectional.symmetric(
@@ -389,7 +397,8 @@ class _HomeContentView extends StatelessWidget {
                 child: SizedBox(
                   height: productCardHeight(
                     184,
-                    textScale: MediaQuery.textScalerOf(context).scale(1),
+                    textScale: textScale,
+                    isArabic: isArabic,
                   ),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
@@ -437,7 +446,8 @@ class _HomeContentView extends StatelessWidget {
                   maxCrossAxisExtent: 210,
                   mainAxisExtent: productGridCardHeight(
                     MediaQuery.sizeOf(context).width - AppSpacing.screen * 2,
-                    textScale: MediaQuery.textScalerOf(context).scale(1),
+                    textScale: textScale,
+                    isArabic: isArabic,
                   ),
                   crossAxisSpacing: AppSpacing.cardGap,
                   mainAxisSpacing: AppSpacing.cardGap,

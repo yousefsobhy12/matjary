@@ -23,6 +23,23 @@ class AppNavBar extends StatelessWidget {
   final AppNavTab currentTab;
   final ValueChanged<AppNavTab> onTabSelected;
 
+  /// The bar height at a text scale: the icon, one label line
+  /// and the vertical padding, growing with the system font so
+  /// the labels never overflow the pill.
+  static double heightFor(double textScale) {
+    final scale = textScale < 1 ? 1.0 : textScale;
+    return 48 + 16 * scale;
+  }
+
+  /// Bottom clearance pages must leave under their last row so
+  /// it clears the floating bar (bar + its outer padding + a
+  /// gap + the system bottom inset).
+  static double clearance(BuildContext context) {
+    return heightFor(MediaQuery.textScalerOf(context).scale(1)) +
+        36 +
+        MediaQuery.paddingOf(context).bottom;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -67,7 +84,7 @@ class AppNavBar extends StatelessWidget {
           blurSigma: 24,
           tintAlpha: dark ? 0.55 : 0.45,
           child: SizedBox(
-            height: 64,
+            height: heightFor(MediaQuery.textScalerOf(context).scale(1)),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final itemWidth = constraints.maxWidth / tabs.length;
@@ -159,13 +176,22 @@ class _NavItem extends StatelessWidget {
               child: Icon(icon, color: color, size: 24),
             ),
             const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: color,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            // The label shrinks to its tab instead of ellipsizing
+            // mid-word or bleeding into the next tab at large
+            // text scales: "المفضلة" stays whole, just smaller.
+            SizedBox(
+              width: double.infinity,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: color,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
               ),
             ),
           ],

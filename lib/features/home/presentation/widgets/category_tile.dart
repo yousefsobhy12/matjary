@@ -4,6 +4,16 @@ import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 
+/// The height a category tile needs at [textScale]: the 76pt
+/// photo circle, the gap, and a two-line labelLarge name at
+/// height 1.3. A fixed 130pt strip used to overflow by 14pt at
+/// large text scales because the name alone needs more room
+/// than the strip allowed.
+double categoryTileHeight({double textScale = 1}) {
+  final scale = textScale < 1 ? 1.0 : textScale;
+  return 76 + AppSpacing.s8 + 2 * 16 * scale * 1.3 + 4;
+}
+
 /// A category in the home strip: a quiet photo circle on the
 /// theme surface with a hairline border, name under it. Tapping
 /// it opens the catalog already filtered to this category.
