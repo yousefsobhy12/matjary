@@ -194,17 +194,137 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// No description provided for @cartPlaceholderBody.
+  /// No description provided for @cartAddToCart.
   ///
   /// In en, this message translates to:
-  /// **'The shell is ready. Cart items and promo codes land in S10.'**
-  String get cartPlaceholderBody;
+  /// **'Add to cart'**
+  String get cartAddToCart;
 
-  /// No description provided for @cartPlaceholderTitle.
+  /// No description provided for @cartAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to cart'**
+  String get cartAdded;
+
+  /// No description provided for @cartBrowseProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse products'**
+  String get cartBrowseProducts;
+
+  /// No description provided for @cartDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get cartDiscount;
+
+  /// No description provided for @cartEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add products from the store and they will wait for you here.'**
+  String get cartEmptyBody;
+
+  /// No description provided for @cartEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty'**
+  String get cartEmptyTitle;
+
+  /// No description provided for @cartItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String cartItemsCount(num count);
+
+  /// No description provided for @cartLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your cart'**
+  String get cartLoadErrorTitle;
+
+  /// No description provided for @cartLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your cart'**
+  String get cartLoading;
+
+  /// No description provided for @cartPromoApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get cartPromoApply;
+
+  /// No description provided for @cartPromoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. WELCOME10'**
+  String get cartPromoHint;
+
+  /// No description provided for @cartPromoInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is not valid for this cart.'**
+  String get cartPromoInvalid;
+
+  /// No description provided for @cartPromoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code'**
+  String get cartPromoLabel;
+
+  /// No description provided for @cartPromoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove code'**
+  String get cartPromoRemove;
+
+  /// No description provided for @cartQuantityDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease quantity'**
+  String get cartQuantityDecrease;
+
+  /// No description provided for @cartQuantityIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
+  String get cartQuantityIncrease;
+
+  /// No description provided for @cartRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get cartRemove;
+
+  /// No description provided for @cartRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from cart'**
+  String get cartRemoved;
+
+  /// No description provided for @cartSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get cartSubtotal;
+
+  /// No description provided for @cartTitle.
   ///
   /// In en, this message translates to:
   /// **'Cart'**
-  String get cartPlaceholderTitle;
+  String get cartTitle;
+
+  /// No description provided for @cartTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get cartTotal;
+
+  /// No description provided for @cartViewCart.
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get cartViewCart;
 
   /// No description provided for @catalogAllCategories.
   ///

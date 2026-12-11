@@ -14,8 +14,12 @@ import 'fake_catalog_repository.dart';
 /// 500+ subtotal (capped at 200), SAVE100 is 100 off a 1,000+
 /// subtotal; anything else is invalid.
 class FakeCartRepository implements CartRepository {
-  new({this.configured = true, List<CartLine>? lines})
-    : lines = lines ?? const [];
+  new({
+    this.configured = true,
+    List<CartLine>? lines,
+    this.failure,
+    this.gate,
+  }) : lines = lines ?? const [];
 
   final bool configured;
 

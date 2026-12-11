@@ -62,11 +62,82 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get cartPlaceholderBody =>
-      'الهيكل جاهز. عناصر السلة وأكواد الخصم في S10.';
+  String get cartAddToCart => 'ضيف للسلة';
 
   @override
-  String get cartPlaceholderTitle => 'السلة';
+  String get cartAdded => 'اتضاف للسلة';
+
+  @override
+  String get cartBrowseProducts => 'تصفح المنتجات';
+
+  @override
+  String get cartDiscount => 'الخصم';
+
+  @override
+  String get cartEmptyBody => 'ضيف منتجات من المتجر وهتستناك هنا.';
+
+  @override
+  String get cartEmptyTitle => 'سلتك فاضية';
+
+  @override
+  String cartItemsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج',
+      many: '$count منتجًا',
+      few: '$count منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+      zero: 'لا منتجات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartLoadErrorTitle => 'مقدرناش نحمل السلة';
+
+  @override
+  String get cartLoading => 'جاري تحميل السلة';
+
+  @override
+  String get cartPromoApply => 'تطبيق';
+
+  @override
+  String get cartPromoHint => 'مثال: WELCOME10';
+
+  @override
+  String get cartPromoInvalid => 'الكود ده مش صالح للسلة دي.';
+
+  @override
+  String get cartPromoLabel => 'كود الخصم';
+
+  @override
+  String get cartPromoRemove => 'إزالة الكود';
+
+  @override
+  String get cartQuantityDecrease => 'قلل الكمية';
+
+  @override
+  String get cartQuantityIncrease => 'زود الكمية';
+
+  @override
+  String get cartRemove => 'إزالة';
+
+  @override
+  String get cartRemoved => 'اتشال من السلة';
+
+  @override
+  String get cartSubtotal => 'المجموع الفرعي';
+
+  @override
+  String get cartTitle => 'السلة';
+
+  @override
+  String get cartTotal => 'الإجمالي';
+
+  @override
+  String get cartViewCart => 'عرض السلة';
 
   @override
   String get catalogAllCategories => 'الكل';

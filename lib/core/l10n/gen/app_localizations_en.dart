@@ -63,11 +63,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get cartPlaceholderBody =>
-      'The shell is ready. Cart items and promo codes land in S10.';
+  String get cartAddToCart => 'Add to cart';
 
   @override
-  String get cartPlaceholderTitle => 'Cart';
+  String get cartAdded => 'Added to cart';
+
+  @override
+  String get cartBrowseProducts => 'Browse products';
+
+  @override
+  String get cartDiscount => 'Discount';
+
+  @override
+  String get cartEmptyBody =>
+      'Add products from the store and they will wait for you here.';
+
+  @override
+  String get cartEmptyTitle => 'Your cart is empty';
+
+  @override
+  String cartItemsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartLoadErrorTitle => 'We could not load your cart';
+
+  @override
+  String get cartLoading => 'Loading your cart';
+
+  @override
+  String get cartPromoApply => 'Apply';
+
+  @override
+  String get cartPromoHint => 'e.g. WELCOME10';
+
+  @override
+  String get cartPromoInvalid => 'This code is not valid for this cart.';
+
+  @override
+  String get cartPromoLabel => 'Promo code';
+
+  @override
+  String get cartPromoRemove => 'Remove code';
+
+  @override
+  String get cartQuantityDecrease => 'Decrease quantity';
+
+  @override
+  String get cartQuantityIncrease => 'Increase quantity';
+
+  @override
+  String get cartRemove => 'Remove';
+
+  @override
+  String get cartRemoved => 'Removed from cart';
+
+  @override
+  String get cartSubtotal => 'Subtotal';
+
+  @override
+  String get cartTitle => 'Cart';
+
+  @override
+  String get cartTotal => 'Total';
+
+  @override
+  String get cartViewCart => 'View cart';
 
   @override
   String get catalogAllCategories => 'All';

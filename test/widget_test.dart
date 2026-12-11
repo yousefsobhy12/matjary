@@ -6,6 +6,7 @@ import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
 import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
 
 import 'helpers/fake_auth_repository.dart';
+import 'helpers/fake_cart_repository.dart';
 import 'helpers/fake_catalog_repository.dart';
 import 'helpers/fake_preferences_repository.dart';
 
@@ -24,6 +25,7 @@ void main() {
       preferencesRepository: repository,
       authRepository: FakeAuthRepository(),
       catalogRepository: FakeCatalogRepository.withContent(),
+      cartRepository: FakeCartRepository(),
     );
     await getIt<PreferencesCubit>().load();
   });
@@ -63,7 +65,7 @@ void main() {
     // The demo account signs in with one tap and returns to the cart.
     await tester.tap(find.text('Try the demo account'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('S10'), findsOneWidget);
+    expect(find.text('Your cart is empty'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
