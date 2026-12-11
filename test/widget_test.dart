@@ -36,7 +36,7 @@ void main() {
     await tester.pumpWidget(const MatjaryApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Matjary'), findsOneWidget);
+    expect(find.text('Hello'), findsOneWidget);
     expect(find.text('Categories'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Featured products'),
@@ -109,7 +109,7 @@ void main() {
     expect(find.text('Welcome back'), findsNothing);
   });
 
-  testWidgets('language toggle flips the whole app to Arabic RTL', (
+  testWidgets('language setting in profile flips the whole app to Arabic RTL', (
     tester,
   ) async {
     await tester.pumpWidget(const MatjaryApp());
@@ -119,33 +119,62 @@ void main() {
         tester.widget(find.byType(Directionality).first);
     expect(directionality().textDirection, TextDirection.ltr);
 
+    // The home header is greeting-only now; the language
+    // control lives in Profile settings.
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('العربية'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('العربية'));
     await tester.pumpAndSettle();
 
     expect(directionality().textDirection, TextDirection.rtl);
-    expect(find.text('متجري'), findsOneWidget);
-    expect(find.text('الرئيسية'), findsOneWidget);
     expect(repository.stored.language, AppLanguage.arabic);
 
-    await tester.tap(find.text('EN'));
+    // The greeting lives on the home tab, not in Profile.
+    await tester.tap(find.text('الرئيسية'));
+    await tester.pumpAndSettle();
+    expect(find.text('أهلاً بيك'), findsOneWidget);
+
+    await tester.tap(find.text('حسابي'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('English'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(directionality().textDirection, TextDirection.ltr);
     expect(repository.stored.language, AppLanguage.english);
   });
 
-  testWidgets('theme toggle switches and persists', (tester) async {
+  testWidgets('theme setting in profile switches and persists', (tester) async {
     await tester.pumpWidget(const MatjaryApp());
     await tester.pumpAndSettle();
 
     MaterialApp app() => tester.widget(find.byType(MaterialApp));
     expect(app().themeMode, ThemeMode.light);
 
-    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    // The home header is greeting-only now; the theme control
+    // lives in Profile settings.
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Dark'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Dark'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(app().themeMode, ThemeMode.dark);
     expect(repository.stored.themeMode, AppThemeMode.dark);
 
-    await tester.tap(find.byIcon(Icons.light_mode));
+    await tester.ensureVisible(find.text('Light'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();
     expect(app().themeMode, ThemeMode.light);
     expect(repository.stored.themeMode, AppThemeMode.light);

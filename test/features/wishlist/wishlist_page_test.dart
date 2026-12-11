@@ -74,8 +74,9 @@ void main() {
     expect(find.text('2 saved products'), findsOneWidget);
     expect(find.text('iPhone 13 Pro'), findsOneWidget);
     expect(find.text('Galaxy Phone'), findsOneWidget);
-    // Both hearts are filled: the products are saved.
-    expect(find.byIcon(Icons.favorite), findsNWidgets(3));
+    // Both card hearts are filled: the products are saved.
+    // The header has no heart of its own anymore.
+    expect(find.byIcon(Icons.favorite), findsNWidgets(2));
   });
 
   testWidgets('shows the Arabic title and count', (tester) async {

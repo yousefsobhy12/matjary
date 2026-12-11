@@ -11,16 +11,17 @@ import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart
 /// real styles so large text never overflows the card. The
 /// previous formula capped the growth at text scale 2, so the
 /// slide still overflowed when the user enlarged the font and
-/// the display size together.
+/// the display size together. The slide is deliberately compact
+/// now — a small offer card, not a hero — so the floor is 148.
 double homeHeroBannerHeight(double textScale, {bool isArabic = false}) {
   final scale = textScale < 1 ? 1.0 : textScale;
   final lineHeight = isArabic ? 1.5 : 1.3;
   final eyebrowHeight = 13 * scale * lineHeight + 8;
-  final nameHeight = 2 * 20 * scale * 1.3;
-  final priceHeight = 20 * scale * lineHeight;
+  final nameHeight = 2 * 18 * scale * 1.3;
+  final priceHeight = 18 * scale * lineHeight;
   final textHeight =
-      32 + eyebrowHeight + 8 + nameHeight + 8 + priceHeight;
-  return textHeight + 12 > 188 ? textHeight + 12 : 188;
+      24 + eyebrowHeight + 8 + nameHeight + 8 + priceHeight;
+  return textHeight + 12 > 148 ? textHeight + 12 : 148;
 }
 
 /// One slide of the home carousel: a featured offer on a colorful
@@ -85,7 +86,7 @@ class HomeHeroBanner extends StatelessWidget {
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+                  padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -145,7 +146,7 @@ class HomeHeroBanner extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.titleLarge?.copyWith(
                             color: Colors.white,
-                            fontSize: 20,
+                            fontSize: 18,
                             fontWeight: FontWeight.w800,
                             height: 1.3,
                           ),
@@ -162,6 +163,7 @@ class HomeHeroBanner extends StatelessWidget {
                               softWrap: false,
                               style: textTheme.titleLarge?.copyWith(
                                 color: Colors.white,
+                                fontSize: 18,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -189,19 +191,19 @@ class HomeHeroBanner extends StatelessWidget {
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
                   0,
-                  AppSpacing.s20,
-                  AppSpacing.s20,
-                  AppSpacing.s20,
+                  AppSpacing.s12,
+                  AppSpacing.s16,
+                  AppSpacing.s12,
                 ),
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
                     Container(
-                      width: 124,
+                      width: 100,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(66),
+                          top: Radius.circular(54),
                           bottom: Radius.circular(24),
                         ),
                         boxShadow: [
@@ -224,7 +226,7 @@ class HomeHeroBanner extends StatelessWidget {
                         end: -6,
                         child: Container(
                           padding: const EdgeInsetsDirectional.symmetric(
-                            horizontal: AppSpacing.s12,
+                            horizontal: AppSpacing.s8,
                             vertical: AppSpacing.s4,
                           ),
                           decoration: BoxDecoration(
@@ -242,7 +244,7 @@ class HomeHeroBanner extends StatelessWidget {
                           ),
                           child: Text(
                             l10n.discountBadge(discount),
-                            style: textTheme.labelMedium?.copyWith(
+                            style: textTheme.labelSmall?.copyWith(
                               color: const Color(0xFF3A2703),
                               fontWeight: FontWeight.w800,
                             ),

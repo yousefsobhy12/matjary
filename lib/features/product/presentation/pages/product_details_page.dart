@@ -315,7 +315,7 @@ class _ProductContentState extends State<_ProductContent> {
                       Text(
                         details.nameFor(isArabic: isArabic),
                         style: textTheme.headlineLarge?.copyWith(
-                          fontSize: 30,
+                          fontSize: 26,
                           fontWeight: FontWeight.w700,
                           height: 1.3,
                         ),
@@ -323,12 +323,12 @@ class _ProductContentState extends State<_ProductContent> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.s20),
+                const SizedBox(height: AppSpacing.s16),
                 EntranceAnimation(
                   index: 2,
                   child: _PricePanel(details: details, variant: variant),
                 ),
-                const SizedBox(height: AppSpacing.s16),
+                const SizedBox(height: AppSpacing.s12),
                 EntranceAnimation(
                   index: 3,
                   child: _BentoTiles(
@@ -338,7 +338,7 @@ class _ProductContentState extends State<_ProductContent> {
                   ),
                 ),
                 if (details.hasVariants) ...[
-                  const SizedBox(height: AppSpacing.s28),
+                  const SizedBox(height: AppSpacing.s20),
                   EntranceAnimation(
                     index: 4,
                     child: Column(
@@ -362,7 +362,7 @@ class _ProductContentState extends State<_ProductContent> {
                     ),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.s28),
+                const SizedBox(height: AppSpacing.s20),
                 EntranceAnimation(
                   index: 5,
                   child: Column(
@@ -373,7 +373,7 @@ class _ProductContentState extends State<_ProductContent> {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsetsDirectional.all(
-                          AppSpacing.s20,
+                          AppSpacing.s16,
                         ),
                         decoration: BoxDecoration(
                           color: colors.background,
@@ -394,7 +394,7 @@ class _ProductContentState extends State<_ProductContent> {
                   ),
                 ),
                 if (state.similarProducts.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.s32),
+                  const SizedBox(height: AppSpacing.s24),
                   EntranceAnimation(
                     index: 6,
                     child: Row(
@@ -892,7 +892,7 @@ class _PricePanel extends StatelessWidget {
     final discount = details.discountPercentFor(variant);
 
     return Container(
-      padding: const EdgeInsetsDirectional.all(AppSpacing.s20),
+      padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: AlignmentDirectional.centerStart,
@@ -942,7 +942,7 @@ class _PricePanel extends StatelessWidget {
                       formatEgpPrice(price, l10n),
                       softWrap: false,
                       style: textTheme.headlineLarge?.copyWith(
-                        fontSize: 34,
+                        fontSize: 26,
                         color: colors.textAccent,
                         fontWeight: FontWeight.w700,
                       ),
@@ -981,8 +981,8 @@ class _PricePanel extends StatelessWidget {
             const SizedBox(width: AppSpacing.s16),
             Container(
               padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: AppSpacing.s16,
-                vertical: AppSpacing.s12,
+                horizontal: AppSpacing.s12,
+                vertical: AppSpacing.s8,
               ),
               decoration: BoxDecoration(
                 color: colors.accent,
@@ -990,7 +990,7 @@ class _PricePanel extends StatelessWidget {
               ),
               child: Text(
                 l10n.discountBadge(discount),
-                style: textTheme.titleMedium?.copyWith(
+                style: textTheme.bodyMedium?.copyWith(
                   color: colors.onAccent,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1092,8 +1092,8 @@ class _InfoTile extends StatelessWidget {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
     return Container(
-      constraints: const BoxConstraints(minHeight: 96),
-      padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+      constraints: const BoxConstraints(minHeight: 84),
+      padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: colors.background,
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -1105,15 +1105,15 @@ class _InfoTile extends StatelessWidget {
         children: [
           leading ??
               Container(
-                width: 36,
-                height: 36,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   color: iconColor.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 19, color: iconColor),
+                child: Icon(icon, size: 17, color: iconColor),
               ),
-          const SizedBox(height: AppSpacing.s12),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             value,
             maxLines: 2,

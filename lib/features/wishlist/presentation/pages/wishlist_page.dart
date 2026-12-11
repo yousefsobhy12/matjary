@@ -86,9 +86,9 @@ class _WishlistPageState extends State<WishlistPage> {
   }
 }
 
-/// The plain header: a small solid heart, the title and a
-/// real count pill, on the page background. No stage, no
-/// gradient orb — this screen is a quiet list, not a hero.
+/// The plain header: the title and a count pill on the page
+/// background. No stage, no icon — this screen is a quiet list,
+/// not a hero.
 class _WishlistHeader extends StatelessWidget {
   const new();
 
@@ -108,8 +108,6 @@ class _WishlistHeader extends StatelessWidget {
         child: EntranceAnimation(
           child: Row(
             children: [
-              Icon(Icons.favorite, color: colors.error, size: 22),
-              const SizedBox(width: AppSpacing.s8),
               Expanded(
                 child: Text(
                   l10n.wishlistTitle,

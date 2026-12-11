@@ -276,10 +276,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNewArrivals => 'New arrivals';
 
   @override
-  String get homeTagline => 'Everything you love, in one place';
-
-  @override
-  String get homeWelcome => 'Welcome to';
+  String get homeGreeting => 'Hello';
 
   @override
   String get language => 'Language';

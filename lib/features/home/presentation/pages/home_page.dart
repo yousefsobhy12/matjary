@@ -5,16 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/errors/failure_message.dart';
 import 'package:matjary/core/l10n/l10n.dart';
-import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
-import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
-import 'package:matjary/core/widgets/ambient_stage.dart';
 import 'package:matjary/core/widgets/app_nav_bar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
-import 'package:matjary/core/widgets/glass_surface.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/widgets/product_card.dart';
 import 'package:matjary/features/home/domain/entities/home_content.dart';
@@ -24,12 +21,11 @@ import 'package:matjary/features/home/presentation/widgets/category_tile.dart';
 import 'package:matjary/features/home/presentation/widgets/home_hero_carousel.dart';
 import 'package:matjary/features/wishlist/presentation/widgets/wishlist_heart_button.dart';
 
-/// The store home, in the immersive language of the product
-/// details page: an ambient indigo/amber stage header with a
-/// floating glass search bar, an offer carousel, category orbs,
-/// featured and new arrivals — all real catalog data from
-/// Supabase (guest browsing included), with loading, empty and
-/// error states.
+/// The store home, in the same calm language as the rest of
+/// the app: a plain greeting header with a search field, an
+/// offer carousel, category orbs, featured and new arrivals —
+/// all real catalog data from Supabase (guest browsing
+/// included), with loading, empty and error states.
 ///
 /// The search bar and category tiles open the catalog (focused,
 /// or filtered to the category). Product cards and offer banners
@@ -44,26 +40,9 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
 
-  /// Scroll offset for the header stage parallax, kept in a
-  /// notifier so scrolling rebuilds only the stage decoration.
-  final ValueNotifier<double> _scrollOffset = ValueNotifier(0);
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-  }
-
-  void _onScroll() {
-    _scrollOffset.value = _scrollController.offset;
-  }
-
   @override
   void dispose() {
-    _scrollController
-      ..removeListener(_onScroll)
-      ..dispose();
-    _scrollOffset.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -74,7 +53,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       body: Column(
         children: [
-          _HomeHeader(scrollOffset: _scrollOffset),
+          const _HomeHeader(),
           Expanded(child: _homeBody(context, l10n)),
         ],
       ),
@@ -119,130 +98,64 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// The calm stage header: greeting and store name, the tagline
-/// at full width, language/theme glass toggles, and the glass
-/// search bar.
+/// The header, Evolo-style: just a greeting to the user —
+/// with their first name when signed in — and the search field
+/// below it. No stage, no brand name, no tagline, no toggles;
+/// the language and theme controls live in Profile settings.
 class _HomeHeader extends StatelessWidget {
-  const new({required this.scrollOffset});
-
-  final ValueNotifier<double> scrollOffset;
+  const new();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    final preferences = context.watch<PreferencesCubit>().state;
-    final preferencesCubit = context.read<PreferencesCubit>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final trimmed =
+        context.watch<AuthCubit>().state.profile?.fullName?.trim() ?? '';
+    final firstName = trimmed.isEmpty
+        ? null
+        : trimmed.split(RegExp(r'\s+')).first;
+    final greeting = firstName == null
+        ? l10n.homeGreeting
+        : isArabic
+        ? '${l10n.homeGreeting}، $firstName'
+        : '${l10n.homeGreeting}, $firstName';
 
-    return AmbientStage(
-      scrollOffset: scrollOffset,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.screen,
-            AppSpacing.s12,
-            AppSpacing.screen,
-            AppSpacing.s20,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              EntranceAnimation(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.homeWelcome,
-                                style: textTheme.labelLarge?.copyWith(
-                                  color: colors.textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                l10n.appTitle,
-                                style: textTheme.headlineLarge?.copyWith(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.15,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Glass pill toggles, like Evolo's onboarding
-                        // top row: the language one flips the whole
-                        // direction live.
-                        GlassSurface(
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                          blurSigma: 20,
-                          tintAlpha: 0.72,
-                          child: TextButton(
-                            onPressed: () =>
-                                unawaited(preferencesCubit.toggleLanguage()),
-                            child: Text(
-                              preferences.language == AppLanguage.arabic
-                                  ? 'EN'
-                                  : 'العربية',
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.s8),
-                        GlassSurface(
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                          blurSigma: 20,
-                          tintAlpha: 0.72,
-                          child: IconButton(
-                            tooltip: l10n.themeToggleTooltip,
-                            icon: Icon(
-                              isDark
-                                  ? Icons.light_mode
-                                  : Icons.dark_mode_outlined,
-                            ),
-                            onPressed: () => unawaited(
-                              preferencesCubit.setThemeMode(
-                                isDark ? AppThemeMode.light : AppThemeMode.dark,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.s4),
-                    // Full width under the title row, so the tagline
-                    // is never squeezed into an ellipsis by the
-                    // toggles.
-                    Text(
-                      l10n.homeTagline,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.screen,
+          AppSpacing.s12,
+          AppSpacing.screen,
+          AppSpacing.s16,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            EntranceAnimation(
+              child: Text(
+                greeting,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
                 ),
               ),
-              const SizedBox(height: AppSpacing.s16),
-              const EntranceAnimation(index: 1, child: _HomeSearchBar()),
-            ],
-          ),
+            ),
+            const SizedBox(height: AppSpacing.s12),
+            const EntranceAnimation(index: 1, child: _HomeSearchBar()),
+          ],
         ),
       ),
     );
   }
 }
 
-/// The search entry point: a floating glass pill over the stage.
-/// Tapping it opens the catalog tab with its search field
-/// focused.
+/// The search entry point: a plain pill field on the page
+/// background. Tapping it opens the catalog tab with its
+/// search field focused.
 class _HomeSearchBar extends StatelessWidget {
   const new();
 
@@ -253,10 +166,12 @@ class _HomeSearchBar extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10n.searchHint,
-      child: GlassSurface(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        blurSigma: 20,
-        tintAlpha: 0.82,
+      child: Container(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: colors.outline.withValues(alpha: 0.14)),
+        ),
         child: Material(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -267,7 +182,7 @@ class _HomeSearchBar extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 52),
+              constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsetsDirectional.symmetric(
                 horizontal: AppSpacing.s8,
                 vertical: 6,
@@ -275,8 +190,8 @@ class _HomeSearchBar extends StatelessWidget {
               child: Row(
                 children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
                       color: colors.primary,
                       shape: BoxShape.circle,
@@ -284,7 +199,7 @@ class _HomeSearchBar extends StatelessWidget {
                     child: Icon(
                       Icons.search,
                       color: colors.onPrimary,
-                      size: 22,
+                      size: 20,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.s12),

@@ -39,12 +39,7 @@ void main() {
     await setUpApp(tester, catalog: FakeCatalogRepository.withContent());
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome to'), findsOneWidget);
-    expect(find.text('Matjary'), findsOneWidget);
-    expect(
-      find.text('Everything you love, in one place'),
-      findsOneWidget,
-    );
+    expect(find.text('Hello'), findsOneWidget);
     expect(find.text('Featured offer'), findsWidgets);
     expect(find.text('Categories'), findsOneWidget);
     expect(find.text('Electronics'), findsOneWidget);
@@ -83,9 +78,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('أهلاً بيك في'), findsOneWidget);
-    expect(find.text('متجري'), findsOneWidget);
-    expect(find.text('كل اللي تحبه، في مكان واحد'), findsOneWidget);
+    expect(find.text('أهلاً بيك'), findsOneWidget);
     expect(find.text('التصنيفات'), findsOneWidget);
     expect(find.text('إلكترونيات'), findsOneWidget);
     await tester.scrollUntilVisible(
