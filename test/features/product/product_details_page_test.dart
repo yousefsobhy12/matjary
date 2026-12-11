@@ -96,9 +96,11 @@ void main() {
     expect(find.text('4.4'), findsWidgets);
     expect(find.text('132 ratings'), findsWidgets);
     // Default variant M: base price, compare-at, discount badge
-    // (in the floating bar and the price panel).
-    expect(find.text('850 EGP'), findsOneWidget);
-    expect(find.text('1,100 EGP'), findsOneWidget);
+    // (in the floating bar and the price panel). The price and
+    // the compare-at appear twice: once in the price panel and
+    // once in the floating buy bar.
+    expect(find.text('850 EGP'), findsNWidgets(2));
+    expect(find.text('1,100 EGP'), findsNWidgets(2));
     expect(find.text('-23%'), findsNWidgets(2));
     expect(find.text('In stock: 10'), findsOneWidget);
     expect(
@@ -126,7 +128,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('S · Multicolor'));
     await tester.pumpAndSettle();
-    expect(find.text('850 EGP'), findsOneWidget);
+    expect(find.text('850 EGP'), findsNWidgets(2));
     expect(find.text('In stock: 10'), findsOneWidget);
 
     await tester.ensureVisible(find.text('XL · Multicolor'));
@@ -134,8 +136,8 @@ void main() {
     await tester.tap(find.text('XL · Multicolor'));
     await tester.pumpAndSettle();
 
-    expect(find.text('900 EGP'), findsOneWidget);
-    expect(find.text('1,150 EGP'), findsOneWidget);
+    expect(find.text('900 EGP'), findsNWidgets(2));
+    expect(find.text('1,150 EGP'), findsNWidgets(2));
     expect(find.text('Only 4 left'), findsOneWidget);
   });
 
@@ -176,7 +178,7 @@ void main() {
     expect(find.text('التصنيف'), findsOneWidget);
     expect(find.text('هتوفر 250 ج.م.'), findsOneWidget);
     expect(find.text('قميص رجالي كاروهات'), findsOneWidget);
-    expect(find.text('850 ج.م.'), findsOneWidget);
+    expect(find.text('850 ج.م.'), findsNWidgets(2));
     expect(find.text('متوفر: 10'), findsOneWidget);
     expect(find.text('الخيارات'), findsNWidgets(2));
     expect(

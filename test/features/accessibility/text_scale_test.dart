@@ -6,6 +6,8 @@ import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_theme.dart';
 import 'package:matjary/core/widgets/app_nav_bar.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:matjary/features/cart/presentation/pages/cart_page.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
@@ -15,6 +17,7 @@ import 'package:matjary/features/home/presentation/widgets/category_tile.dart';
 import 'package:matjary/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 
 import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_cart_repository.dart';
 import '../../helpers/fake_catalog_repository.dart';
 import '../../helpers/fake_wishlist_repository.dart';
 
@@ -302,6 +305,79 @@ void main() {
         );
       },
     );
+  }
+
+  // The cart page and its nav badge at large text: the line rows
+  // carry long names, variant labels, prices and a stepper, and
+  // the summary carries the promo field and the totals — all of
+  // it must fit without overflow, and the badge must not crowd
+  // the cart label.
+  for (final locale in [const Locale('ar'), const Locale('en')]) {
+    for (final textScale in [1.3, 1.5]) {
+      testWidgets(
+        'cart page does not overflow in ${locale.languageCode} '
+        'at text scale $textScale',
+        (tester) async {
+          final authRepository = FakeAuthRepository();
+          final authCubit = AuthCubit(authRepository);
+          await authRepository.signIn(
+            email: FakeAuthRepository.demoUser.email,
+            password: 'demo',
+          );
+          final cartCubit = CartCubit(
+            FakeCartRepository(
+              lines: [
+                FakeCartRepository.sampleLine,
+                FakeCartRepository.sampleSecondLine,
+              ],
+            ),
+            authCubit,
+          );
+          await pumpScaled(
+            tester,
+            MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: authCubit),
+                BlocProvider.value(value: cartCubit),
+              ],
+              child: const CartPage(),
+            ),
+            locale: locale,
+            textScale: textScale,
+          );
+
+          expect(tester.takeException(), isNull);
+          expect(
+            find.text(
+              locale.languageCode == 'ar'
+                  ? '119,000 ج.م.'
+                  : '119,000 EGP',
+            ),
+            findsWidgets,
+          );
+        },
+      );
+
+      testWidgets(
+        'cart nav badge does not overflow in ${locale.languageCode} '
+        'at text scale $textScale',
+        (tester) async {
+          await pumpScaled(
+            tester,
+            const AppNavBar(
+              currentTab: AppNavTab.cart,
+              onTabSelected: _noopTab,
+              cartCount: 128,
+            ),
+            locale: locale,
+            textScale: textScale,
+          );
+
+          expect(tester.takeException(), isNull);
+          expect(find.text('99+'), findsOneWidget);
+        },
+      );
+    }
   }
 }
 

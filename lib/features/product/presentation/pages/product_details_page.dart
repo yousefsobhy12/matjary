@@ -13,6 +13,8 @@ import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 import 'package:matjary/features/catalog/presentation/widgets/product_card.dart';
 import 'package:matjary/features/product/domain/entities/product_details.dart';
@@ -29,9 +31,9 @@ import 'package:matjary/features/wishlist/presentation/widgets/wishlist_heart_bu
 ///
 /// It lives outside the shell (no bottom nav), like the auth
 /// screens. The heart in the floating bar saves the product to
-/// the account wishlist (S9); there is deliberately no
-/// add-to-cart button yet — the buy bar arrives with the cart
-/// in S10, and a button that does nothing would be a dead end.
+/// the account wishlist (S9); the floating glass buy bar at the
+/// bottom adds the selected variant to the account cart (S10),
+/// with a guest tap going to sign-in and returning here.
 class ProductDetailsPage extends StatelessWidget {
   const new({super.key});
 
@@ -56,6 +58,16 @@ class ProductDetailsPage extends StatelessWidget {
                 end: 0,
                 child: _FloatingTopBar(state: state),
               ),
+              // The buy bar only once the product is loaded: before
+              // that there is no price or variant to buy.
+              if (state.status == ProductStatus.loaded &&
+                  state.details != null)
+                PositionedDirectional(
+                  bottom: 0,
+                  start: 0,
+                  end: 0,
+                  child: _BuyBar(state: state),
+                ),
             ],
           );
         },
@@ -171,6 +183,153 @@ class _FloatingTopBar extends StatelessWidget {
   }
 }
 
+/// The floating glass buy bar over the bottom of the product
+/// page: the selected variant's price and one Add to cart
+/// button. Glass, like the top bar, because it floats over the
+/// scrolling content rather than belonging to a card.
+///
+/// A guest tap goes to sign-in and returns here afterwards
+/// (the same guard as the heart). A signed-in tap adds one
+/// unit and offers View cart; a failure says so where the tap
+/// happened. The button stays inert while the add is in flight.
+/// When the selected variant is out of stock the button is
+/// disabled and says so, instead of failing on tap.
+class _BuyBar extends StatefulWidget {
+  const new({required this.state});
+
+  final ProductState state;
+
+  @override
+  State<_BuyBar> createState() => _BuyBarState();
+}
+
+class _BuyBarState extends State<_BuyBar> {
+  bool _adding = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final textTheme = Theme.of(context).textTheme;
+    final details = widget.state.details!;
+    final variant = widget.state.selectedVariant;
+    final price = details.priceFor(variant);
+    final compareAt = details.compareAtPriceFor(variant);
+    // No variant selected only happens when every variant is out
+    // of stock; a plain product reads its own stock.
+    final available = variant != null
+        ? variant.isAvailable
+        : !details.hasVariants && details.stock > 0;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.screen,
+          0,
+          AppSpacing.screen,
+          AppSpacing.s16,
+        ),
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(AppRadius.card + 4),
+          blurSigma: 20,
+          tintAlpha: 0.72,
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.s16,
+            AppSpacing.s12,
+            AppSpacing.s16,
+            AppSpacing.s12,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        formatEgpPrice(price, l10n),
+                        softWrap: false,
+                        style: textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (compareAt != null)
+                      Text(
+                        formatEgpPrice(compareAt, l10n),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              FilledButton.icon(
+                onPressed: !available || _adding
+                    ? null
+                    : () => unawaited(_onAdd(context)),
+                icon: _adding
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.shopping_bag_outlined, size: 18),
+                label: Text(
+                  available ? l10n.cartAddToCart : l10n.outOfStock,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onAdd(BuildContext context) async {
+    final details = widget.state.details!;
+    final variant = widget.state.selectedVariant;
+    if (!context.read<AuthCubit>().state.isSignedIn) {
+      context.go(
+        AppRoutes.loginLocation(
+          returnTo: GoRouterState.of(context).uri.path,
+        ),
+      );
+      return;
+    }
+    setState(() => _adding = true);
+    final failure = await context.read<CartCubit>().add(
+      details.id,
+      variantId: variant?.id,
+    );
+    if (!mounted) return;
+    setState(() => _adding = false);
+    if (!context.mounted) return;
+    final l10n = context.l10n;
+    if (failure != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(failure.localized(l10n))),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.cartAdded),
+        action: SnackBarAction(
+          label: l10n.cartViewCart,
+          onPressed: () => context.go(AppRoutes.cart),
+        ),
+      ),
+    );
+  }
+}
+
 class _ProductContent extends StatefulWidget {
   const new({required this.state});
 
@@ -245,7 +404,10 @@ class _ProductContentState extends State<_ProductContent> {
               AppSpacing.screen,
               AppSpacing.s20,
               AppSpacing.screen,
-              AppSpacing.s32 + bottomPadding,
+              // Room for the floating buy bar above the sheet's
+              // own bottom padding, so the last section scrolls
+              // fully clear of it.
+              AppSpacing.s32 + bottomPadding + 104,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
