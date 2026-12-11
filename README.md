@@ -16,8 +16,10 @@ search, category, price, availability and rating filters, sorting,
 and pagination, and product details with an image gallery, variant
 picker (price and stock follow the chosen variant), rating, and
 similar products, plus an account-saved wishlist with hearts on
-every product card. The cart, checkout, payment, and order
-tracking are planned in later sessions and are not implemented yet.
+every product card, and an account-saved cart with quantities, a
+promo code validated by the backend, and a floating buy bar on the
+product page. The checkout, payment, and order tracking are
+planned in later sessions and are not implemented yet.
 
 ## Tech stack
 
