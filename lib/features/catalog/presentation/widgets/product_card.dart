@@ -58,8 +58,8 @@ class ProductCard extends StatelessWidget {
       child: ExcludeSemantics(
         child: Card(
           clipBehavior: Clip.antiAlias,
-          elevation: 3,
-          shadowColor: colors.primary.withValues(alpha: 0.18),
+          elevation: 1,
+          shadowColor: Colors.black.withValues(alpha: 0.10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
             side: BorderSide(color: colors.outline.withValues(alpha: 0.14)),
@@ -100,7 +100,6 @@ class ProductCard extends StatelessWidget {
                               label: l10n.discountBadge(discount),
                               background: colors.accent,
                               foreground: colors.onAccent,
-                              glow: true,
                             ),
                           ),
                         ),
@@ -207,15 +206,11 @@ class _Badge extends StatelessWidget {
     required this.label,
     required this.background,
     required this.foreground,
-    this.glow = false,
   });
 
   final String label;
   final Color background;
   final Color foreground;
-
-  /// A soft amber halo, for the discount badge.
-  final bool glow;
 
   @override
   Widget build(BuildContext context) {
@@ -227,15 +222,6 @@ class _Badge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        boxShadow: glow
-            ? [
-                BoxShadow(
-                  color: background.withValues(alpha: 0.55),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
-                ),
-              ]
-            : null,
       ),
       child: Text(
         label,

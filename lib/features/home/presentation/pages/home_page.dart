@@ -117,9 +117,9 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// The ambient stage header: brand orb, greeting and store name
-/// in bold type, language/theme glass toggles, the tagline, and
-/// the floating glass search bar over the gradient.
+/// The calm stage header: greeting and store name, the tagline
+/// at full width, language/theme glass toggles, and the glass
+/// search bar.
 class _HomeHeader extends StatelessWidget {
   const new({required this.scrollOffset});
 
@@ -149,96 +149,80 @@ class _HomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               EntranceAnimation(
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: AlignmentDirectional.topStart,
-                          end: AlignmentDirectional.bottomEnd,
-                          colors: [colors.primary, colors.accent],
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: colors.primary.withValues(alpha: 0.4),
-                            blurRadius: 18,
-                            offset: const Offset(0, 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.homeWelcome,
+                                style: textTheme.labelLarge?.copyWith(
+                                  color: colors.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                l10n.appTitle,
+                                style: textTheme.headlineLarge?.copyWith(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.storefront,
-                        color: colors.onPrimary,
-                        size: 26,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.s12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.homeWelcome,
-                            style: textTheme.labelLarge?.copyWith(
-                              color: colors.textSecondary,
-                              fontWeight: FontWeight.w600,
+                        ),
+                        // Glass pill toggles, like Evolo's onboarding
+                        // top row: the language one flips the whole
+                        // direction live.
+                        GlassSurface(
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          blurSigma: 20,
+                          tintAlpha: 0.72,
+                          child: TextButton(
+                            onPressed: () =>
+                                unawaited(preferencesCubit.toggleLanguage()),
+                            child: Text(
+                              preferences.language == AppLanguage.arabic
+                                  ? 'EN'
+                                  : 'العربية',
                             ),
                           ),
-                          Text(
-                            l10n.appTitle,
-                            style: textTheme.headlineLarge?.copyWith(
-                              fontSize: 30,
-                              fontWeight: FontWeight.w800,
-                              height: 1.15,
+                        ),
+                        const SizedBox(width: AppSpacing.s8),
+                        GlassSurface(
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          blurSigma: 20,
+                          tintAlpha: 0.72,
+                          child: IconButton(
+                            tooltip: l10n.themeToggleTooltip,
+                            icon: Icon(
+                              isDark
+                                  ? Icons.light_mode
+                                  : Icons.dark_mode_outlined,
+                            ),
+                            onPressed: () => unawaited(
+                              preferencesCubit.setThemeMode(
+                                isDark ? AppThemeMode.light : AppThemeMode.dark,
+                              ),
                             ),
                           ),
-                          Text(
-                            l10n.homeTagline,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: colors.textSecondary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    // Glass pill toggles, like Evolo's onboarding top
-                    // row: the language one flips the whole
-                    // direction live.
-                    GlassSurface(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      blurSigma: 20,
-                      tintAlpha: 0.72,
-                      child: TextButton(
-                        onPressed: () =>
-                            unawaited(preferencesCubit.toggleLanguage()),
-                        child: Text(
-                          preferences.language == AppLanguage.arabic
-                              ? 'EN'
-                              : 'العربية',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.s8),
-                    GlassSurface(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      blurSigma: 20,
-                      tintAlpha: 0.72,
-                      child: IconButton(
-                        tooltip: l10n.themeToggleTooltip,
-                        icon: Icon(
-                          isDark ? Icons.light_mode : Icons.dark_mode_outlined,
-                        ),
-                        onPressed: () => unawaited(
-                          preferencesCubit.setThemeMode(
-                            isDark ? AppThemeMode.light : AppThemeMode.dark,
-                          ),
-                        ),
+                    const SizedBox(height: AppSpacing.s4),
+                    // Full width under the title row, so the tagline
+                    // is never squeezed into an ellipsis by the
+                    // toggles.
+                    Text(
+                      l10n.homeTagline,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -281,7 +265,7 @@ class _HomeSearchBar extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: Container(
-              height: 56,
+              height: 52,
               padding: const EdgeInsetsDirectional.symmetric(
                 horizontal: AppSpacing.s8,
               ),
@@ -291,11 +275,7 @@ class _HomeSearchBar extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: AlignmentDirectional.topStart,
-                        end: AlignmentDirectional.bottomEnd,
-                        colors: [colors.primary, colors.accent],
-                      ),
+                      color: colors.primary,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -586,7 +566,7 @@ class _HomeLoading extends StatelessWidget {
             AppSpacing.s32,
           ),
           children: [
-            block(height: 196),
+            block(height: 188),
             const SizedBox(height: AppSpacing.s28),
             block(height: 26, width: 160, radius: AppRadius.pill),
             const SizedBox(height: AppSpacing.s16),
@@ -654,9 +634,9 @@ class _HomeMessage extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: colors.primary.withValues(alpha: 0.35),
-                    blurRadius: 28,
-                    offset: const Offset(0, 14),
+                    color: colors.primary.withValues(alpha: 0.18),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),

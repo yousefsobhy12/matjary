@@ -54,12 +54,15 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Featured products'), findsOneWidget);
-    // The hero product also appears as the first featured card.
-    expect(find.text('iPhone 13 Pro'), findsNWidgets(2));
-    expect(find.text('55,000 EGP'), findsNWidgets(2));
-    expect(find.text('60,000 EGP'), findsNWidgets(2));
-    // Badge, watermark figure, and the featured card.
-    expect(find.text('-8%'), findsNWidgets(3));
+    // Bring the featured rail itself into view under the header.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -240));
+    await tester.pumpAndSettle();
+    // The hero product also appears as the first featured card
+    // (the banner itself may have scrolled out of the tree).
+    expect(find.text('iPhone 13 Pro'), findsWidgets);
+    expect(find.text('55,000 EGP'), findsWidgets);
+    expect(find.text('60,000 EGP'), findsWidgets);
+    expect(find.text('-8%'), findsWidgets);
 
     await tester.scrollUntilVisible(
       find.text('New arrivals'),

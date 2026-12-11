@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/theme/app_radius.dart';
@@ -8,16 +6,25 @@ import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 
+/// The height a carousel slide needs at [textScale]: the eyebrow
+/// row, a two-line name and one price row, growing with the
+/// system font size so large text never overflows the card.
+double homeHeroBannerHeight(double textScale) {
+  final scale = textScale < 1 ? 1.0 : textScale;
+  return 188 + 48 * (scale - 1).clamp(0.0, 1.0);
+}
+
 /// One slide of the home carousel: a featured offer on a colorful
-/// gradient stage with glows and rings, a big discount figure,
-/// and the product photo as a floating arched card — the same
-/// language as the product details hero. Each slide gets its own
-/// gradient from [colorIndex] so the carousel never looks like
-/// one flat color.
+/// gradient with one soft decorative circle and the product
+/// photo as an arched card. Each slide gets its own gradient
+/// from [colorIndex] so the carousel never looks like one flat
+/// color.
 ///
-/// Tapping opens the product details. The layout is sized for
-/// the Arabic two-line name plus a wrapped price row, so it
-/// cannot overflow in either language.
+/// Tapping opens the product details. The text column is built
+/// from single rows that shrink instead of wrapping (eyebrow +
+/// badge, then price + compare-at), and the name flexes between
+/// them, so long Arabic/English names and large prices cannot
+/// overflow at any text scale.
 class HomeHeroBanner extends StatelessWidget {
   const new({required this.product, this.colorIndex = 0, super.key});
 
@@ -41,7 +48,6 @@ class HomeHeroBanner extends StatelessWidget {
     final gradient = _gradients[colorIndex % _gradients.length];
 
     return Container(
-      height: 196,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         gradient: LinearGradient(
@@ -58,42 +64,13 @@ class HomeHeroBanner extends StatelessWidget {
           const PositionedDirectional(
             top: -46,
             end: -30,
-            child: _DecorCircle(size: 140, alpha: 0.14),
+            child: _DecorCircle(size: 140, alpha: 0.08),
           ),
           const PositionedDirectional(
             bottom: -60,
             start: -24,
-            child: _DecorCircle(size: 150, alpha: 0.10),
+            child: _DecorCircle(size: 150, alpha: 0.06),
           ),
-          PositionedDirectional(
-            top: 18,
-            start: 120,
-            child: Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  width: 10,
-                ),
-              ),
-            ),
-          ),
-          if (discount != null)
-            PositionedDirectional(
-              bottom: 2,
-              end: 118,
-              child: ExcludeSemantics(
-                child: Text(
-                  '-$discount%',
-                  style: textTheme.displaySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.20),
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
           Row(
             children: [
               Expanded(
@@ -102,46 +79,51 @@ class HomeHeroBanner extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Wrap(
-                        spacing: AppSpacing.s8,
-                        runSpacing: AppSpacing.s4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                      Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsetsDirectional.symmetric(
-                              horizontal: AppSpacing.s12,
-                              vertical: AppSpacing.s4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.pill,
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsetsDirectional.symmetric(
+                                horizontal: AppSpacing.s12,
+                                vertical: AppSpacing.s4,
                               ),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.35),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.auto_awesome,
-                                  size: 14,
-                                  color: Colors.white,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.22),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.pill,
                                 ),
-                                const SizedBox(width: AppSpacing.s4),
-                                Text(
-                                  l10n.homeHeroEyebrow,
-                                  style: textTheme.labelMedium?.copyWith(
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.auto_awesome,
+                                    size: 14,
                                     color: Colors.white,
-                                    fontWeight: FontWeight.w700,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: AppSpacing.s4),
+                                  Flexible(
+                                    child: Text(
+                                      l10n.homeHeroEyebrow,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: textTheme.labelMedium?.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          if (discount != null)
+                          if (discount != null) ...[
+                            const SizedBox(width: AppSpacing.s8),
                             Container(
                               padding: const EdgeInsetsDirectional.symmetric(
                                 horizontal: AppSpacing.s12,
@@ -152,14 +134,6 @@ class HomeHeroBanner extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.pill,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFF2A93B)
-                                        .withValues(alpha: 0.55),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
                               ),
                               child: Text(
                                 l10n.discountBadge(discount),
@@ -169,44 +143,51 @@ class HomeHeroBanner extends StatelessWidget {
                                 ),
                               ),
                             ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: AppSpacing.s8),
-                      Text(
-                        product.nameFor(isArabic: isArabic),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          height: 1.3,
+                      Flexible(
+                        child: Text(
+                          product.nameFor(isArabic: isArabic),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleLarge?.copyWith(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            height: 1.3,
+                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.s8),
-                      Wrap(
-                        spacing: AppSpacing.s8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            formatEgpPrice(product.price, l10n),
-                            style: textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          if (product.compareAtPrice != null)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Row(
+                          children: [
                             Text(
-                              formatEgpPrice(product.compareAtPrice!, l10n),
-                              style: textTheme.bodySmall?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                decoration: TextDecoration.lineThrough,
-                                decorationColor: Colors.white.withValues(
-                                  alpha: 0.8,
-                                ),
+                              formatEgpPrice(product.price, l10n),
+                              style: textTheme.titleLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
-                        ],
+                            if (product.compareAtPrice != null) ...[
+                              const SizedBox(width: AppSpacing.s8),
+                              Text(
+                                formatEgpPrice(product.compareAtPrice!, l10n),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  decoration: TextDecoration.lineThrough,
+                                  decorationColor: Colors.white.withValues(
+                                    alpha: 0.8,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -219,29 +200,26 @@ class HomeHeroBanner extends StatelessWidget {
                   AppSpacing.s20,
                   AppSpacing.s20,
                 ),
-                child: Transform.rotate(
-                  angle: -3 * math.pi / 180,
-                  child: Container(
-                    width: 132,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(66),
-                        bottom: Radius.circular(24),
+                child: Container(
+                  width: 124,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(66),
+                      bottom: Radius.circular(24),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.16),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.28),
-                          blurRadius: 28,
-                          offset: const Offset(0, 14),
-                        ),
-                      ],
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: CatalogImage(
-                      imageUrl: product.imageUrl,
-                      memCacheWidth: 600,
-                    ),
+                    ],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: CatalogImage(
+                    imageUrl: product.imageUrl,
+                    memCacheWidth: 600,
                   ),
                 ),
               ),

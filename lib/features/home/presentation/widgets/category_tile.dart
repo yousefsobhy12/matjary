@@ -4,10 +4,9 @@ import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 
-/// A category in the home strip: a photo orb ringed by the brand
-/// gradient, with its name under it — the stage language of the
-/// product details page. Tapping it opens the catalog already
-/// filtered to this category.
+/// A category in the home strip: a quiet photo circle on the
+/// theme surface with a hairline border, name under it. Tapping
+/// it opens the catalog already filtered to this category.
 class CategoryTile extends StatelessWidget {
   const new({required this.category, required this.onTap, super.key});
 
@@ -19,7 +18,7 @@ class CategoryTile extends StatelessWidget {
     final colors = context.colors;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return SizedBox(
-      width: 84,
+      width: 88,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSpacing.s20),
@@ -28,35 +27,20 @@ class CategoryTile extends StatelessWidget {
             Container(
               width: 76,
               height: 76,
-              padding: const EdgeInsetsDirectional.all(3),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: AlignmentDirectional.topStart,
-                  end: AlignmentDirectional.bottomEnd,
-                  colors: [colors.primary, colors.accent],
+                color: colors.surface,
+                border: Border.all(
+                  color: colors.outline.withValues(alpha: 0.35),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.primary.withValues(alpha: 0.3),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
               ),
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.surface,
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
-                  child: CatalogImage(
-                    imageUrl: category.imageUrl,
-                    fit: BoxFit.contain,
-                    memCacheWidth: 240,
-                  ),
+              clipBehavior: Clip.antiAlias,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
+                child: CatalogImage(
+                  imageUrl: category.imageUrl,
+                  fit: BoxFit.contain,
+                  memCacheWidth: 240,
                 ),
               ),
             ),

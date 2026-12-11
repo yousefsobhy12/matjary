@@ -92,7 +92,9 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 196,
+          height: homeHeroBannerHeight(
+            MediaQuery.textScalerOf(context).scale(1),
+          ),
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
               // Pause while the user swipes; resume afterwards so
