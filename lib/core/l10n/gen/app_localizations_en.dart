@@ -230,6 +230,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failureSessionExpired => 'Your session expired. Sign in again.';
 
   @override
+  String get failureStockLimit => 'No more of this item in stock.';
+
+  @override
   String get failureUnexpected => 'Something went wrong. Try again.';
 
   @override

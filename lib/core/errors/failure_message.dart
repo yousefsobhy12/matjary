@@ -17,6 +17,7 @@ extension FailureMessage on Failure {
       ConfigurationFailure() => l10n.failureConfiguration,
       NotFoundFailure() => l10n.failureNotFound,
       SessionExpiredFailure() => l10n.failureSessionExpired,
+      StockLimitFailure() => l10n.failureStockLimit,
       UnexpectedFailure() => l10n.failureUnexpected,
     };
   }

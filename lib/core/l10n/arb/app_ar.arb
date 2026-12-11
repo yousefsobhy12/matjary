@@ -80,6 +80,7 @@
   "failureRateLimit": "محاولات كتير. استنى شوية وحاول تاني.",
   "failureServer": "سيرفر المتجر مقدرش يكمّل العملية. حاول تاني بعد شوية.",
   "failureSessionExpired": "جلستك انتهت. سجّل دخولك تاني.",
+  "failureStockLimit": "مفيش قطع تانية متوفرة من المنتج ده.",
   "failureUnexpected": "حصلت مشكلة. حاول تاني.",
   "failureWeakPassword": "كلمة السر دي ضعيفة. استخدم 6 حروف على الأقل.",
   "forgotPassword": "نسيت كلمة السر؟",

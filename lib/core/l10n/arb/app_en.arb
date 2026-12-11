@@ -149,6 +149,7 @@
   "failureRateLimit": "Too many attempts. Wait a little and try again.",
   "failureServer": "The store server could not complete this. Try again shortly.",
   "failureSessionExpired": "Your session expired. Sign in again.",
+  "failureStockLimit": "No more of this item in stock.",
   "failureUnexpected": "Something went wrong. Try again.",
   "failureWeakPassword": "This password is too weak. Use at least 6 characters.",
   "forgotPassword": "Forgot password?",

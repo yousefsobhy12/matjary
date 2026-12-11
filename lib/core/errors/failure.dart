@@ -68,3 +68,9 @@ final class NotFoundFailure extends Failure {
 final class SessionExpiredFailure extends Failure {
   const new();
 }
+
+/// The cart already holds every unit in stock, so no more can be
+/// added. The backend re-checks stock at order time.
+final class StockLimitFailure extends Failure {
+  const new();
+}

@@ -18,10 +18,19 @@ import 'package:matjary/core/widgets/glass_surface.dart';
 /// light tint reads as glass without a dependency. Glass
 /// belongs on floating surfaces only, and this is the main one.
 class AppNavBar extends StatelessWidget {
-  const new({super.key, required this.currentTab, required this.onTabSelected});
+  const new({
+    super.key,
+    required this.currentTab,
+    required this.onTabSelected,
+    this.cartCount = 0,
+  });
 
   final AppNavTab currentTab;
   final ValueChanged<AppNavTab> onTabSelected;
+
+  /// Units in the cart, from the app-wide cart cubit. Zero hides
+  /// the badge; 99+ caps the label so it never overflows the tab.
+  final int cartCount;
 
   /// The bar height at a text scale: the icon, one label line
   /// and the vertical padding, growing with the system font so
@@ -123,6 +132,9 @@ class AppNavBar extends StatelessWidget {
                               icon: tab == currentTab ? selectedIcon : icon,
                               label: label,
                               selected: tab == currentTab,
+                              badgeCount: tab == AppNavTab.cart
+                                  ? cartCount
+                                  : 0,
                               onTap: () => onTabSelected(tab),
                             ),
                           ),
@@ -145,12 +157,16 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.badgeCount = 0,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// A count badge over the icon (the cart units). Zero hides it.
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -162,18 +178,54 @@ class _NavItem extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: label,
+      label: badgeCount > 0 ? '$label، $badgeCount' : label,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.pill),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AnimatedScale(
-              scale: selected ? 1.15 : 1,
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOutBack,
-              child: Icon(icon, color: color, size: 24),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AnimatedScale(
+                  scale: selected ? 1.15 : 1,
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutBack,
+                  child: Icon(icon, color: color, size: 24),
+                ),
+                if (badgeCount > 0)
+                  PositionedDirectional(
+                    top: -6,
+                    end: -10,
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 18,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: colors.error,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(
+                          color: colors.surface,
+                          width: 1.5,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        badgeCount > 99 ? '99+' : '$badgeCount',
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(
+                              color: colors.surface,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 10,
+                              height: 1,
+                            ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 2),
             // The label shrinks to its tab instead of ellipsizing

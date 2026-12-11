@@ -476,6 +476,12 @@ abstract class AppLocalizations {
   /// **'Your session expired. Sign in again.'**
   String get failureSessionExpired;
 
+  /// No description provided for @failureStockLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No more of this item in stock.'**
+  String get failureStockLimit;
+
   /// No description provided for @failureUnexpected.
   ///
   /// In en, this message translates to:

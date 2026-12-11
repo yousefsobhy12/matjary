@@ -7,6 +7,7 @@ import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.da
 import 'package:matjary/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:matjary/core/theme/app_theme.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 
@@ -21,6 +22,8 @@ import 'package:matjary/features/wishlist/presentation/cubit/wishlist_cubit.dart
 /// category tiles drive the same catalog the tab shows. The
 /// [WishlistCubit] is app-wide as well, so the hearts on every
 /// product card read the same saved ids the wishlist tab shows.
+/// The [CartCubit] is app-wide too, so the buy bar, the cart tab
+/// and the nav badge read the same lines.
 class MatjaryApp extends StatelessWidget {
   const new({super.key});
 
@@ -32,6 +35,7 @@ class MatjaryApp extends StatelessWidget {
         BlocProvider.value(value: getIt<AuthCubit>()),
         BlocProvider.value(value: getIt<CatalogCubit>()),
         BlocProvider.value(value: getIt<WishlistCubit>()),
+        BlocProvider.value(value: getIt<CartCubit>()),
       ],
       child: BlocBuilder<PreferencesCubit, PreferencesState>(
         // A save error must not rebuild the whole app.

@@ -230,6 +230,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get failureSessionExpired => 'جلستك انتهت. سجّل دخولك تاني.';
 
   @override
+  String get failureStockLimit => 'مفيش قطع تانية متوفرة من المنتج ده.';
+
+  @override
   String get failureUnexpected => 'حصلت مشكلة. حاول تاني.';
 
   @override

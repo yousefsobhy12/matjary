@@ -9,6 +9,10 @@ import 'package:matjary/features/auth/data/datasources/supabase_auth_data_source
 import 'package:matjary/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:matjary/features/auth/domain/repositories/auth_repository.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/cart/data/datasources/supabase_cart_data_source.dart';
+import 'package:matjary/features/cart/data/repositories/cart_repository_impl.dart';
+import 'package:matjary/features/cart/domain/repositories/cart_repository.dart';
+import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/catalog/data/datasources/supabase_catalog_data_source.dart';
 import 'package:matjary/features/catalog/data/repositories/catalog_repository_impl.dart';
 import 'package:matjary/features/catalog/domain/repositories/catalog_repository.dart';
@@ -44,6 +48,7 @@ Future<void> configureDependencies({
   CatalogRepository? catalogRepository,
   ProductRepository? productRepository,
   WishlistRepository? wishlistRepository,
+  CartRepository? cartRepository,
   bool supabaseInitialized = false,
 }) async {
   getIt
@@ -94,6 +99,24 @@ Future<void> configureDependencies({
                 ? SupabaseWishlistDataSource(Supabase.instance.client)
                 : null,
           ),
+    )
+    // App-wide like the auth cubit: the buy bar, the cart tab
+    // and the nav badge read the same lines the tab shows.
+    // It loads lazily on first use, not at startup.
+    ..registerLazySingleton<CartRepository>(
+      () =>
+          cartRepository ??
+          CartRepositoryImpl(
+            supabaseInitialized
+                ? SupabaseCartDataSource(Supabase.instance.client)
+                : null,
+          ),
+    )
+    ..registerLazySingleton<CartCubit>(
+      () => CartCubit(
+        getIt<CartRepository>(),
+        getIt<AuthCubit>(),
+      ),
     )
     // App-wide like the auth cubit: the hearts on home, catalog
     // and product cards read the same saved ids the tab shows.
