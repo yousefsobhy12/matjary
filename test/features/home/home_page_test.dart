@@ -146,6 +146,41 @@ void main() {
     expect(find.text('Featured products'), findsOneWidget);
   });
 
+  testWidgets('loading skeleton does not overflow on a narrow screen '
+      'at text scale 1.5', (tester) async {
+    // Yousef's phone at the largest display size: ~348pt logical
+    // width, where the skeleton's four fixed 76pt category
+    // circles plus gaps and page padding (380pt) overflowed
+    // RIGHT BY 32 PIXELS while the data was loading.
+    tester.view.physicalSize = const Size(348, 900);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.reset);
+    addTearDown(
+      () => tester.platformDispatcher.clearTextScaleFactorTestValue(),
+    );
+
+    final gate = Completer<void>();
+    final catalog = FakeCatalogRepository.withContent()..gate = gate.future;
+    await setUpApp(tester, catalog: catalog);
+    await tester.pump();
+
+    expect(find.bySemanticsLabel('Loading the store'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    // The categories section is below the fold in a lazy sliver,
+    // so scroll it into view before asserting.
+    await tester.scrollUntilVisible(
+      find.text('Categories'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Categories'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('home error explains itself and retry recovers', (tester) async {
     final catalog = FakeCatalogRepository.withContent()
       ..failure = const NetworkFailure();

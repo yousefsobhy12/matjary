@@ -26,6 +26,7 @@ void main() {
     WidgetTester tester, {
     required Locale locale,
     required double textScale,
+    double width = 340,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -41,7 +42,7 @@ void main() {
           child: Scaffold(
             body: Center(
               child: SizedBox(
-                width: 340,
+                width: width,
                 height: homeHeroBannerHeight(
                   textScale,
                   isArabic: locale.languageCode == 'ar',
@@ -64,6 +65,33 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.byType(HomeHeroBanner), findsOneWidget);
+      });
+    }
+  }
+
+  // The exact shape that overflowed on Yousef's phone: the
+  // carousel page is only ~293pt wide at the largest display
+  // size, and at text scale 1.5 the discount badge text alone
+  // (~59pt) squeezed the eyebrow pill to ~27pt, overflowing
+  // its 14pt icon by 18pt. The badge now rides on the photo,
+  // so the eyebrow owns the whole text column.
+  for (final locale in [const Locale('ar'), const Locale('en')]) {
+    for (final width in [280.0, 293.0, 305.0]) {
+      testWidgets('narrow banner does not overflow in '
+          '${locale.languageCode} at width $width and text scale 1.5', (
+        tester,
+      ) async {
+        await pumpBanner(
+          tester,
+          locale: locale,
+          textScale: 1.5,
+          width: width,
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(HomeHeroBanner), findsOneWidget);
+        // The discount badge is still on screen, on the photo.
+        expect(find.text('-16%'), findsOneWidget);
       });
     }
   }

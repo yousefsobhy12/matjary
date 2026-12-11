@@ -30,10 +30,11 @@ double homeHeroBannerHeight(double textScale, {bool isArabic = false}) {
 /// color.
 ///
 /// Tapping opens the product details. The text column is built
-/// from single rows that shrink instead of wrapping (eyebrow +
-/// badge, then price + compare-at), and the name flexes between
-/// them, so long Arabic/English names and large prices cannot
-/// overflow at any text scale.
+/// from single rows that shrink instead of wrapping (eyebrow,
+/// then price + compare-at), and the name flexes between them,
+/// so long Arabic/English names and large prices cannot
+/// overflow at any text scale. The discount badge rides on the
+/// photo corner instead of sharing the text column.
 class HomeHeroBanner extends StatelessWidget {
   const new({required this.product, this.colorIndex = 0, super.key});
 
@@ -90,70 +91,51 @@ class HomeHeroBanner extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsetsDirectional.symmetric(
-                                horizontal: AppSpacing.s12,
-                                vertical: AppSpacing.s4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.22),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.pill,
-                                ),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.35),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.auto_awesome,
-                                    size: 14,
-                                    color: Colors.white,
-                                  ),
-                                  const SizedBox(width: AppSpacing.s4),
-                                  Flexible(
-                                    child: Text(
-                                      l10n.homeHeroEyebrow,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: textTheme.labelMedium?.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                      // The eyebrow pill owns the whole text column.
+                      // The discount badge used to sit next to it, but
+                      // at large text scales the badge text alone is
+                      // ~59pt wide, squeezing the pill to ~27pt and
+                      // overflowing its 14pt icon by 18pt — so the
+                      // badge now rides on the photo instead, like
+                      // the discount badges on the product cards.
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: AppSpacing.s12,
+                            vertical: AppSpacing.s4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.pill,
+                            ),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.35),
                             ),
                           ),
-                          if (discount != null) ...[
-                            const SizedBox(width: AppSpacing.s8),
-                            Container(
-                              padding: const EdgeInsetsDirectional.symmetric(
-                                horizontal: AppSpacing.s12,
-                                vertical: AppSpacing.s4,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.auto_awesome,
+                                size: 14,
+                                color: Colors.white,
                               ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF2A93B),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.pill,
+                              const SizedBox(width: AppSpacing.s4),
+                              Flexible(
+                                child: Text(
+                                  l10n.homeHeroEyebrow,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.labelMedium?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
-                              child: Text(
-                                l10n.discountBadge(discount),
-                                style: textTheme.labelMedium?.copyWith(
-                                  color: const Color(0xFF3A2703),
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.s8),
                       Flexible(
@@ -211,27 +193,63 @@ class HomeHeroBanner extends StatelessWidget {
                   AppSpacing.s20,
                   AppSpacing.s20,
                 ),
-                child: Container(
-                  width: 124,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(66),
-                      bottom: Radius.circular(24),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.16),
-                        blurRadius: 16,
-                        offset: const Offset(0, 8),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 124,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(66),
+                          bottom: Radius.circular(24),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.16),
+                            blurRadius: 16,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: CatalogImage(
-                    imageUrl: product.imageUrl,
-                    memCacheWidth: 600,
-                  ),
+                      clipBehavior: Clip.antiAlias,
+                      child: CatalogImage(
+                        imageUrl: product.imageUrl,
+                        memCacheWidth: 600,
+                      ),
+                    ),
+                    if (discount != null)
+                      PositionedDirectional(
+                        bottom: 10,
+                        end: -6,
+                        child: Container(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: AppSpacing.s12,
+                            vertical: AppSpacing.s4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF2A93B),
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.pill,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.2),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            l10n.discountBadge(discount),
+                            style: textTheme.labelMedium?.copyWith(
+                              color: const Color(0xFF3A2703),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

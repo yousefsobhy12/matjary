@@ -580,13 +580,23 @@ class _HomeLoading extends StatelessWidget {
             const SizedBox(height: AppSpacing.s28),
             block(height: 26, width: 160, radius: AppRadius.pill),
             const SizedBox(height: AppSpacing.s16),
-            Row(
-              children: [
-                for (var i = 0; i < 4; i++) ...[
-                  block(height: 76, width: 76, radius: AppRadius.pill),
-                  const SizedBox(width: AppSpacing.s12),
-                ],
-              ],
+            // A horizontally scrollable strip, like the loaded
+            // category row: four fixed 76pt circles plus gaps
+            // inside the page padding are 380pt wide, so a plain
+            // Row overflowed by 32pt on a ~348pt logical width
+            // (largest display size). Scrolling clips the last
+            // circle instead of reporting an overflow.
+            SizedBox(
+              height: 76,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: 4,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(width: AppSpacing.s12),
+                itemBuilder: (context, index) =>
+                    block(height: 76, width: 76, radius: AppRadius.pill),
+              ),
             ),
             const SizedBox(height: AppSpacing.s28),
             block(height: 26, width: 180, radius: AppRadius.pill),
