@@ -226,6 +226,15 @@
   "validationPasswordRequired": "Enter your password.",
   "validationPasswordTooShort": "Use at least 6 characters.",
   "validationPasswordsDoNotMatch": "Passwords do not match.",
-  "wishlistPlaceholderBody": "The shell is ready. Saved products land in S9.",
-  "wishlistPlaceholderTitle": "Wishlist"
+  "wishlistBrowseProducts": "Browse products",
+  "wishlistCount": "{count, plural, =1{1 saved product} other{{count} saved products}}",
+  "wishlistEmptyBody": "Tap the heart on any product to keep it here for later.",
+  "wishlistEmptyTitle": "Your wishlist is empty",
+  "wishlistLoadErrorTitle": "We could not load your wishlist",
+  "wishlistLoading": "Loading your wishlist",
+  "wishlistRemove": "Remove from wishlist",
+  "wishlistRemoved": "Removed from your wishlist",
+  "wishlistSave": "Save to wishlist",
+  "wishlistSaved": "Saved to your wishlist",
+  "wishlistTitle": "Wishlist"
 }

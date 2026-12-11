@@ -19,6 +19,10 @@ import 'package:matjary/features/product/data/datasources/supabase_product_data_
 import 'package:matjary/features/product/data/repositories/product_repository_impl.dart';
 import 'package:matjary/features/product/domain/repositories/product_repository.dart';
 import 'package:matjary/features/product/presentation/cubit/product_cubit.dart';
+import 'package:matjary/features/wishlist/data/datasources/supabase_wishlist_data_source.dart';
+import 'package:matjary/features/wishlist/data/repositories/wishlist_repository_impl.dart';
+import 'package:matjary/features/wishlist/domain/repositories/wishlist_repository.dart';
+import 'package:matjary/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -39,6 +43,7 @@ Future<void> configureDependencies({
   AuthRepository? authRepository,
   CatalogRepository? catalogRepository,
   ProductRepository? productRepository,
+  WishlistRepository? wishlistRepository,
   bool supabaseInitialized = false,
 }) async {
   getIt
@@ -80,6 +85,24 @@ Future<void> configureDependencies({
                 ? SupabaseProductDataSource(Supabase.instance.client)
                 : null,
           ),
+    )
+    ..registerLazySingleton<WishlistRepository>(
+      () =>
+          wishlistRepository ??
+          WishlistRepositoryImpl(
+            supabaseInitialized
+                ? SupabaseWishlistDataSource(Supabase.instance.client)
+                : null,
+          ),
+    )
+    // App-wide like the auth cubit: the hearts on home, catalog
+    // and product cards read the same saved ids the tab shows.
+    // It loads lazily on first use, not at startup.
+    ..registerLazySingleton<WishlistCubit>(
+      () => WishlistCubit(
+        getIt<WishlistRepository>(),
+        getIt<AuthCubit>(),
+      ),
     )
     // App-wide like the auth cubit: the home search bar and
     // category tiles drive the same catalog the tab shows. It

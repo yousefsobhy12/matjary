@@ -157,6 +157,15 @@
   "validationPasswordRequired": "اكتب كلمة السر.",
   "validationPasswordTooShort": "استخدم 6 حروف على الأقل.",
   "validationPasswordsDoNotMatch": "كلمتا السر مش متطابقتين.",
-  "wishlistPlaceholderBody": "الهيكل جاهز. المنتجات المحفوظة في S9.",
-  "wishlistPlaceholderTitle": "المفضلة"
+  "wishlistBrowseProducts": "تصفح المنتجات",
+  "wishlistCount": "{count, plural, zero{لا منتجات محفوظة} one{منتج محفوظ واحد} two{منتجان محفوظان} few{{count} منتجات محفوظة} many{{count} منتجًا محفوظًا} other{{count} منتج محفوظ}}",
+  "wishlistEmptyBody": "اضغط على القلب في أي منتج عشان تحفظه هنا لبعدين.",
+  "wishlistEmptyTitle": "مفضلتك فاضية",
+  "wishlistLoadErrorTitle": "مقدرناش نحمّل مفضلتك",
+  "wishlistLoading": "جاري تحميل مفضلتك",
+  "wishlistRemove": "شيل من المفضلة",
+  "wishlistRemoved": "اتشال من مفضلتك",
+  "wishlistSave": "احفظ في المفضلة",
+  "wishlistSaved": "اتحفظ في مفضلتك",
+  "wishlistTitle": "المفضلة"
 }

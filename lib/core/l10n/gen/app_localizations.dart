@@ -938,17 +938,71 @@ abstract class AppLocalizations {
   /// **'Passwords do not match.'**
   String get validationPasswordsDoNotMatch;
 
-  /// No description provided for @wishlistPlaceholderBody.
+  /// No description provided for @wishlistBrowseProducts.
   ///
   /// In en, this message translates to:
-  /// **'The shell is ready. Saved products land in S9.'**
-  String get wishlistPlaceholderBody;
+  /// **'Browse products'**
+  String get wishlistBrowseProducts;
 
-  /// No description provided for @wishlistPlaceholderTitle.
+  /// No description provided for @wishlistCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 saved product} other{{count} saved products}}'**
+  String wishlistCount(num count);
+
+  /// No description provided for @wishlistEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on any product to keep it here for later.'**
+  String get wishlistEmptyBody;
+
+  /// No description provided for @wishlistEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wishlist is empty'**
+  String get wishlistEmptyTitle;
+
+  /// No description provided for @wishlistLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your wishlist'**
+  String get wishlistLoadErrorTitle;
+
+  /// No description provided for @wishlistLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your wishlist'**
+  String get wishlistLoading;
+
+  /// No description provided for @wishlistRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from wishlist'**
+  String get wishlistRemove;
+
+  /// No description provided for @wishlistRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from your wishlist'**
+  String get wishlistRemoved;
+
+  /// No description provided for @wishlistSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to wishlist'**
+  String get wishlistSave;
+
+  /// No description provided for @wishlistSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your wishlist'**
+  String get wishlistSaved;
+
+  /// No description provided for @wishlistTitle.
   ///
   /// In en, this message translates to:
   /// **'Wishlist'**
-  String get wishlistPlaceholderTitle;
+  String get wishlistTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -63,11 +63,22 @@ double productGridCardHeight(
 /// rating pill and a bold price with its discount — the stage
 /// language of the product details page. Tapping opens the
 /// product details.
+///
+/// [saveButton] is the wishlist heart, shown over the photo's
+/// far corner when a screen wants it; cards that do not pass one
+/// simply have no heart, so the same card renders in rails that
+/// stay read-only.
 class ProductCard extends StatelessWidget {
-  const new({required this.product, super.key, this.onTap});
+  const new({
+    required this.product,
+    super.key,
+    this.onTap,
+    this.saveButton,
+  });
 
   final ProductSummary product;
   final VoidCallback? onTap;
+  final Widget? saveButton;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +154,12 @@ class ProductCard extends StatelessWidget {
                             background: colors.surface,
                             foreground: colors.error,
                           ),
+                        ),
+                      if (saveButton != null)
+                        PositionedDirectional(
+                          top: AppSpacing.s8,
+                          end: AppSpacing.s8,
+                          child: saveButton!,
                         ),
                     ],
                   ),

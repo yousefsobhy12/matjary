@@ -486,8 +486,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get validationPasswordsDoNotMatch => 'كلمتا السر مش متطابقتين.';
 
   @override
-  String get wishlistPlaceholderBody => 'الهيكل جاهز. المنتجات المحفوظة في S9.';
+  String get wishlistBrowseProducts => 'تصفح المنتجات';
 
   @override
-  String get wishlistPlaceholderTitle => 'المفضلة';
+  String wishlistCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج محفوظ',
+      many: '$count منتجًا محفوظًا',
+      few: '$count منتجات محفوظة',
+      two: 'منتجان محفوظان',
+      one: 'منتج محفوظ واحد',
+      zero: 'لا منتجات محفوظة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wishlistEmptyBody =>
+      'اضغط على القلب في أي منتج عشان تحفظه هنا لبعدين.';
+
+  @override
+  String get wishlistEmptyTitle => 'مفضلتك فاضية';
+
+  @override
+  String get wishlistLoadErrorTitle => 'مقدرناش نحمّل مفضلتك';
+
+  @override
+  String get wishlistLoading => 'جاري تحميل مفضلتك';
+
+  @override
+  String get wishlistRemove => 'شيل من المفضلة';
+
+  @override
+  String get wishlistRemoved => 'اتشال من مفضلتك';
+
+  @override
+  String get wishlistSave => 'احفظ في المفضلة';
+
+  @override
+  String get wishlistSaved => 'اتحفظ في مفضلتك';
+
+  @override
+  String get wishlistTitle => 'المفضلة';
 }

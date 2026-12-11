@@ -482,9 +482,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationPasswordsDoNotMatch => 'Passwords do not match.';
 
   @override
-  String get wishlistPlaceholderBody =>
-      'The shell is ready. Saved products land in S9.';
+  String get wishlistBrowseProducts => 'Browse products';
 
   @override
-  String get wishlistPlaceholderTitle => 'Wishlist';
+  String wishlistCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saved products',
+      one: '1 saved product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wishlistEmptyBody =>
+      'Tap the heart on any product to keep it here for later.';
+
+  @override
+  String get wishlistEmptyTitle => 'Your wishlist is empty';
+
+  @override
+  String get wishlistLoadErrorTitle => 'We could not load your wishlist';
+
+  @override
+  String get wishlistLoading => 'Loading your wishlist';
+
+  @override
+  String get wishlistRemove => 'Remove from wishlist';
+
+  @override
+  String get wishlistRemoved => 'Removed from your wishlist';
+
+  @override
+  String get wishlistSave => 'Save to wishlist';
+
+  @override
+  String get wishlistSaved => 'Saved to your wishlist';
+
+  @override
+  String get wishlistTitle => 'Wishlist';
 }

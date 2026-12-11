@@ -8,6 +8,7 @@ import 'package:matjary/core/preferences/presentation/cubit/preferences_state.da
 import 'package:matjary/core/theme/app_theme.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:matjary/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 
 /// The root widget of Matjary.
 ///
@@ -17,7 +18,9 @@ import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 /// RTL, English is LTR). The [AuthCubit] sits beside it: the session
 /// is app-wide, and the router guards read the same instance. The
 /// [CatalogCubit] is app-wide too, so the home search bar and
-/// category tiles drive the same catalog the tab shows.
+/// category tiles drive the same catalog the tab shows. The
+/// [WishlistCubit] is app-wide as well, so the hearts on every
+/// product card read the same saved ids the wishlist tab shows.
 class MatjaryApp extends StatelessWidget {
   const new({super.key});
 
@@ -28,6 +31,7 @@ class MatjaryApp extends StatelessWidget {
         BlocProvider.value(value: getIt<PreferencesCubit>()),
         BlocProvider.value(value: getIt<AuthCubit>()),
         BlocProvider.value(value: getIt<CatalogCubit>()),
+        BlocProvider.value(value: getIt<WishlistCubit>()),
       ],
       child: BlocBuilder<PreferencesCubit, PreferencesState>(
         // A save error must not rebuild the whole app.
