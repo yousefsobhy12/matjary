@@ -10,13 +10,16 @@ import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/preferences/domain/entities/app_preferences.dart';
 import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:matjary/core/theme/app_theme.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/product/presentation/cubit/product_cubit.dart';
 import 'package:matjary/features/product/presentation/pages/product_details_page.dart';
+import 'package:matjary/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_catalog_repository.dart';
 import '../../helpers/fake_preferences_repository.dart';
 import '../../helpers/fake_product_repository.dart';
+import '../../helpers/fake_wishlist_repository.dart';
 
 void main() {
   Future<void> pumpPage(
@@ -24,6 +27,7 @@ void main() {
     required FakeProductRepository productRepository,
     Locale locale = const Locale('en'),
     ThemeMode themeMode = ThemeMode.light,
+    bool signedIn = false,
   }) async {
     // A phone-sized surface, so the square gallery does not push
     // the whole product below the fold.
@@ -36,6 +40,20 @@ void main() {
       'prod-1',
     );
     addTearDown(cubit.close);
+    // The hearts in the floating bar and the similar rail need
+    // the auth and wishlist cubits, like the real app provides.
+    final authRepository = FakeAuthRepository();
+    final authCubit = AuthCubit(authRepository);
+    if (signedIn) {
+      await authRepository.signIn(
+        email: FakeAuthRepository.demoUser.email,
+        password: 'demo-password',
+      );
+    }
+    final wishlistCubit = WishlistCubit(
+      FakeWishlistRepository(),
+      authCubit,
+    );
     await tester.pumpWidget(
       MaterialApp(
         locale: locale,
@@ -47,8 +65,12 @@ void main() {
         theme: AppTheme.light(locale),
         darkTheme: AppTheme.dark(locale),
         themeMode: themeMode,
-        home: BlocProvider.value(
-          value: cubit,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: cubit),
+            BlocProvider.value(value: authCubit),
+            BlocProvider.value(value: wishlistCubit),
+          ],
           child: const ProductDetailsPage(),
         ),
       ),
@@ -244,5 +266,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Featured products'), findsOneWidget);
     });
+  });
+
+  testWidgets('the floating-bar heart fills on a signed-in tap', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      productRepository: FakeProductRepository(),
+      signedIn: true,
+    );
+    await tester.pumpAndSettle();
+
+    // One heart in the floating bar, one on each similar card.
+    expect(find.byTooltip('Save to wishlist'), findsWidgets);
+    expect(find.byIcon(Icons.favorite), findsNothing);
+
+    // `.last` is the floating-bar heart: the bar is painted
+    // after the scrollable content in the Stack, and the similar
+    // hearts below the fold would miss the tap.
+    await tester.tap(find.byTooltip('Save to wishlist').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
+    // The product itself is still on screen: the heart tap did
+    // not navigate away.
+    expect(find.text('Men Plaid Shirt'), findsOneWidget);
   });
 }

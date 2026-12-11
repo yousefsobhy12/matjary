@@ -15,6 +15,7 @@ import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_state.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_sheets.dart';
 import 'package:matjary/features/catalog/presentation/widgets/product_card.dart';
+import 'package:matjary/features/wishlist/presentation/widgets/wishlist_heart_button.dart';
 
 /// The catalog tab: search, category chips, filters, sorting and
 /// an endlessly scrolling product grid over the real catalog,
@@ -477,6 +478,9 @@ class _CatalogPageState extends State<CatalogPage> {
                 index: index % 10,
                 child: ProductCard(
                   product: state.products[index],
+                  saveButton: WishlistHeartButton(
+                    productId: state.products[index].id,
+                  ),
                   onTap: () => unawaited(
                     context.push(
                       AppRoutes.productLocation(state.products[index].id),

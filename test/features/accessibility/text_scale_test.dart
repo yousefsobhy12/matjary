@@ -5,14 +5,18 @@ import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_theme.dart';
 import 'package:matjary/core/widgets/app_nav_bar.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:matjary/features/catalog/presentation/widgets/product_card.dart';
 import 'package:matjary/features/home/presentation/widgets/category_tile.dart';
+import 'package:matjary/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 
+import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_catalog_repository.dart';
+import '../../helpers/fake_wishlist_repository.dart';
 
 /// Large-text regressions from Yousef's phone: with the font
 /// and display size enlarged, category tiles overflowed by
@@ -223,9 +227,22 @@ void main() {
           ),
         );
         addTearDown(cubit.close);
+        // The hearts on the cards need the auth and wishlist
+        // cubits, like the real app provides them.
+        final authCubit = AuthCubit(FakeAuthRepository());
+        final wishlistCubit = WishlistCubit(
+          FakeWishlistRepository(),
+          authCubit,
+        );
         await tester.pumpWidget(
-          BlocProvider.value(
-            value: cubit,
+          MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: cubit),
+              BlocProvider.value(value: authCubit),
+              BlocProvider.value(
+                value: wishlistCubit,
+              ),
+            ],
             child: MaterialApp(
               locale: locale,
               supportedLocales: AppLocalizations.supportedLocales,

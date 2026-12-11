@@ -15,7 +15,8 @@ loading, empty and error states), the catalog with Arabic/English
 search, category, price, availability and rating filters, sorting,
 and pagination, and product details with an image gallery, variant
 picker (price and stock follow the chosen variant), rating, and
-similar products. The wishlist, cart, checkout, payment, and order
+similar products, plus an account-saved wishlist with hearts on
+every product card. The cart, checkout, payment, and order
 tracking are planned in later sessions and are not implemented yet.
 
 ## Tech stack

@@ -18,6 +18,7 @@ import 'package:matjary/features/catalog/presentation/widgets/product_card.dart'
 import 'package:matjary/features/product/domain/entities/product_details.dart';
 import 'package:matjary/features/product/presentation/cubit/product_cubit.dart';
 import 'package:matjary/features/product/presentation/cubit/product_state.dart';
+import 'package:matjary/features/wishlist/presentation/widgets/wishlist_heart_button.dart';
 
 /// The product details screen, redesigned as an immersive stage:
 /// an ambient indigo/amber hero gallery under a floating glass
@@ -27,9 +28,10 @@ import 'package:matjary/features/product/presentation/cubit/product_state.dart';
 /// open to guests.
 ///
 /// It lives outside the shell (no bottom nav), like the auth
-/// screens. There is deliberately no add-to-cart or wishlist
-/// button yet: those land in S10/S9, and a button that does
-/// nothing would be a dead end. The buy bar arrives with the cart.
+/// screens. The heart in the floating bar saves the product to
+/// the account wishlist (S9); there is deliberately no
+/// add-to-cart button yet — the buy bar arrives with the cart
+/// in S10, and a button that does nothing would be a dead end.
 class ProductDetailsPage extends StatelessWidget {
   const new({super.key});
 
@@ -155,6 +157,12 @@ class _FloatingTopBar extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
+            // The heart only once the product is loaded: before
+            // that there is no product id to save.
+            if (details != null) ...[
+              const SizedBox(width: AppSpacing.s12),
+              WishlistHeartButton(productId: details.id),
             ],
           ],
         ),
@@ -434,6 +442,9 @@ class _ProductContentState extends State<_ProductContent> {
                             index: index,
                             child: ProductCard(
                               product: product,
+                              saveButton: WishlistHeartButton(
+                                productId: product.id,
+                              ),
                               onTap: () => unawaited(
                                 context.push(
                                   AppRoutes.productLocation(product.id),

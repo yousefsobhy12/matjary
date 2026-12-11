@@ -3,12 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/theme/app_theme.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/catalog/domain/entities/catalog_category.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/pages/catalog_page.dart';
+import 'package:matjary/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 
+import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_catalog_repository.dart';
+import '../../helpers/fake_wishlist_repository.dart';
 
 void main() {
   late CatalogCubit cubit;
@@ -78,15 +82,34 @@ void main() {
   Future<void> pumpCatalog(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
+    bool signedIn = false,
   }) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     cubit = CatalogCubit(repository());
     addTearDown(cubit.close);
+    // The hearts on the cards need the auth and wishlist cubits,
+    // like the real app provides them above the shell.
+    final authRepository = FakeAuthRepository();
+    final authCubit = AuthCubit(authRepository);
+    if (signedIn) {
+      await authRepository.signIn(
+        email: FakeAuthRepository.demoUser.email,
+        password: 'demo-password',
+      );
+    }
+    final wishlistCubit = WishlistCubit(
+      FakeWishlistRepository(),
+      authCubit,
+    );
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: cubit),
+          BlocProvider.value(value: authCubit),
+          BlocProvider.value(value: wishlistCubit),
+        ],
         child: MaterialApp(
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -206,5 +229,22 @@ void main() {
     expect(directionality.textDirection, TextDirection.rtl);
     // The long Arabic name must not overflow its card.
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('every card has a heart; a signed-in tap fills it', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, signedIn: true);
+
+    expect(find.byIcon(Icons.favorite_border), findsNWidgets(3));
+    expect(find.byIcon(Icons.favorite), findsNothing);
+
+    await tester.tap(find.byTooltip('Save to wishlist').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border), findsNWidgets(2));
+    // Tapping the heart must not open the product details.
+    expect(find.text('Red Shoes'), findsOneWidget);
   });
 }

@@ -22,6 +22,7 @@ import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
 import 'package:matjary/features/home/presentation/cubit/home_state.dart';
 import 'package:matjary/features/home/presentation/widgets/category_tile.dart';
 import 'package:matjary/features/home/presentation/widgets/home_hero_carousel.dart';
+import 'package:matjary/features/wishlist/presentation/widgets/wishlist_heart_button.dart';
 
 /// The store home, in the immersive language of the product
 /// details page: an ambient indigo/amber stage header with a
@@ -414,6 +415,9 @@ class _HomeContentView extends StatelessWidget {
                         index: index,
                         child: ProductCard(
                           product: content.featuredProducts[index],
+                          saveButton: WishlistHeartButton(
+                            productId: content.featuredProducts[index].id,
+                          ),
                           onTap: () => unawaited(
                             context.push(
                               AppRoutes.productLocation(
@@ -457,6 +461,9 @@ class _HomeContentView extends StatelessWidget {
                   index: index,
                   child: ProductCard(
                     product: content.newArrivals[index],
+                    saveButton: WishlistHeartButton(
+                      productId: content.newArrivals[index].id,
+                    ),
                     onTap: () => unawaited(
                       context.push(
                         AppRoutes.productLocation(
