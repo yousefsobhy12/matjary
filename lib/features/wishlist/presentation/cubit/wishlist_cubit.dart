@@ -138,11 +138,11 @@ class WishlistCubit extends Cubit<WishlistState> {
     } else {
       savedIds.add(productId);
     }
-    // Removing drops the card from the tab at once; saving only
-    // touches the ids — the tab's list is refreshed on its next
-    // load, and the heart is the feedback. Keep the dropped card
-    // around so a failed write can put it back exactly where it
-    // was, without another fetch.
+    // Removing drops the card from the tab at once; saving
+    // refreshes the tab's list after the write succeeds, so a
+    // product saved elsewhere shows up without a reload. Keep
+    // the dropped card around so a failed write can put it back
+    // exactly where it was, without another fetch.
     final removedIndex = state.products.indexWhere(
       (product) => product.id == productId,
     );
@@ -204,7 +204,19 @@ class WishlistCubit extends Cubit<WishlistState> {
         emit(state.copyWith(savedIds: rolledBackIds));
       }
       return failure;
-    }, (_) => null);
+    }, (_) {
+      // A save from home, catalog or details must show up in
+      // the tab without a hot reload: the tab only refreshes on
+      // its own load, and the optimistic toggle touches the ids
+      // but not the product list. A removal needs no reload —
+      // the card is already dropped above.
+      if (!wasSaved &&
+          (state.status == WishlistStatus.loaded ||
+              state.status == WishlistStatus.empty)) {
+        unawaited(load());
+      }
+      return null;
+    });
     return toggleFailure;
   }
 

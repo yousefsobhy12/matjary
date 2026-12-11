@@ -7,7 +7,7 @@ import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 
-/// The height a [ProductCard] of [cardWidth] needs: the square
+/// The height a [ProductCard] of [cardWidth] needs: the 4:3
 /// photo plus the name, rating and price rows under it. Grids
 /// and rails size themselves with this instead of a fixed
 /// extent, so no empty space is left under the price on narrow
@@ -34,7 +34,7 @@ double productCardHeight(
   // Card padding (12 top + 12 bottom) and the gaps between the
   // rows, plus a little slack so descenders never touch the
   // row below.
-  return cardWidth + 28 + nameHeight + ratingHeight + priceHeight;
+  return cardWidth * 0.75 + 28 + nameHeight + ratingHeight + priceHeight;
 }
 
 /// [productCardHeight] for a grid of [availableWidth] using the
@@ -116,10 +116,10 @@ class ProductCard extends StatelessWidget {
                   Stack(
                     children: [
                       AspectRatio(
-                        aspectRatio: 1,
+                        aspectRatio: 4 / 3,
                         child: ClipRRect(
                           borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(44),
+                            top: Radius.circular(36),
                             bottom: Radius.circular(18),
                           ),
                           child: CatalogImage(
@@ -288,8 +288,8 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.s8,
-        vertical: AppSpacing.s4,
+        horizontal: AppSpacing.s6,
+        vertical: 2,
       ),
       decoration: BoxDecoration(
         color: background,
@@ -297,7 +297,7 @@ class _Badge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelMedium
+        style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: foreground, fontWeight: FontWeight.w800),
       ),
     );

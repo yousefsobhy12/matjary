@@ -273,7 +273,8 @@ void main() {
           isArabic ? 'منتج واحد' : '1 product',
         );
         expect(countFinder, findsOneWidget);
-        // The filters button still touches the end edge — the
+        // At this text scale the toolbar falls to two lines,
+        // with the count and the buttons both end-aligned — the
         // right edge in English, the left edge in Arabic RTL —
         // and the count no longer hides under the sort button.
         final filtersButton = find.ancestor(
@@ -281,10 +282,13 @@ void main() {
           matching: find.byType(OutlinedButton),
         );
         final filtersRect = tester.getRect(filtersButton);
+        final countRect = tester.getRect(countFinder);
         if (isArabic) {
           expect(filtersRect.left, closeTo(16, 1));
+          expect(countRect.left, closeTo(16, 1));
         } else {
           expect(filtersRect.right, closeTo(384, 1));
+          expect(countRect.right, closeTo(384, 1));
         }
         final sortButton = find.ancestor(
           of: find.text(isArabic ? 'الأحدث' : 'Newest first'),

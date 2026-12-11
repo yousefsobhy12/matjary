@@ -161,13 +161,10 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
                     width: i == _currentPage % products.length ? 26 : 7,
                     height: 7,
                     decoration: BoxDecoration(
-                      gradient: i == _currentPage % products.length
-                          ? LinearGradient(
-                              colors: [colors.primary, colors.accent],
-                            )
-                          : null,
+                      // Solid primary for the active dot: the
+                      // gradient looked busy next to the banner.
                       color: i == _currentPage % products.length
-                          ? null
+                          ? colors.primary
                           : colors.surfaceMuted,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),

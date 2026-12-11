@@ -51,7 +51,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static const light = AppColors(
     background: Color(0xFFF2F5FA),
-    surface: Color(0xFFFFFFFF),
+    // Barely off-white, not stark white: pure white cards and
+    // sheets felt harsh in light mode.
+    surface: Color(0xFFF7F9FC),
     surfaceMuted: Color(0xFFE2EAF4),
     primary: Color(0xFF5B4BD6), // indigo, white on it: 6.14:1
     onPrimary: Color(0xFFFFFFFF),

@@ -88,6 +88,26 @@ void main() {
     expect(wishlistRepository.addCalls, 1);
   });
 
+  test('a save refreshes the tab list without another load call', () async {
+    wishlistRepository.savedProducts = const [];
+    await cubit.load();
+    expect(cubit.state.status, WishlistStatus.empty);
+
+    final failure = await cubit.toggle('prod-1');
+
+    expect(failure, isNull);
+    // The refresh runs after the write; wait for it to land.
+    await pumpEvents();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await pumpEvents();
+
+    expect(cubit.state.status, WishlistStatus.loaded);
+    expect(
+      cubit.state.products.map((product) => product.id),
+      contains('prod-1'),
+    );
+  });
+
   test('toggle removes a product and drops its card at once', () async {
     await cubit.load();
 

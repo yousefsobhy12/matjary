@@ -264,8 +264,9 @@ class _CatalogPageState extends State<CatalogPage> {
   /// styles. A stack used to pin the count to the start and the
   /// buttons to the end, so at large text scales the buttons
   /// painted over the count ("55 produ…"). When they do not fit,
-  /// the count takes its own line and the buttons sit end-aligned
-  /// below it instead of overlapping.
+  /// the count takes its own line and the buttons sit below it
+  /// instead of overlapping. The count now pins to the end edge
+  /// and the buttons to the start, but the fit math is the same.
   bool _toolbarFitsOneLine(
     BuildContext context,
     double maxWidth,
@@ -395,19 +396,25 @@ class _CatalogPageState extends State<CatalogPage> {
             sortText,
             filtersText,
           )) {
-            // One line: the count pins to the start edge and the
-            // buttons pin to the end edge in both languages, and
-            // a long sort label grows back toward the count
-            // instead of leaving a gap at the edge.
+            // One line: the buttons pin to the start edge and
+            // the count pins to the end edge in both languages.
+            // The count used to sit at the start with a wide
+            // empty gap before the buttons; at the end edge it
+            // reads as the result of the controls next to it.
             return Row(
               children: [
-                Expanded(child: count),
                 buttons,
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: count,
+                  ),
+                ),
               ],
             );
           }
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               count,
               const SizedBox(height: AppSpacing.s8),
