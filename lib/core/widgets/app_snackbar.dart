@@ -51,12 +51,32 @@ void showAppSnackBar(
 }) {
   showAppSnackBarOn(
     ScaffoldMessenger.of(context),
-    bottomMargin: AppNavBar.clearance(context),
+    bottomMargin: appSnackBarBottomMargin(context),
     message: message,
     kind: kind,
     actionLabel: actionLabel,
     onAction: onAction,
   );
+}
+
+/// The bottom margin that lands the snackbar the same small
+/// gap above the floating bars on every screen.
+///
+/// The card's bottom edge should sit at [AppNavBar.clearance]
+/// from the screen bottom — above the nav pill in the shell,
+/// above the buy bar on the product page. But a Scaffold with
+/// a bottom bar already lifts its snackbars by that bar's
+/// whole height, so inside the shell the margin is only the
+/// remaining gap; adding the full clearance there lifted the
+/// card twice and left a slab of empty space under it, while
+/// the product page (no bottom bar) looked right.
+double appSnackBarBottomMargin(BuildContext context) {
+  final hasBottomBar =
+      Scaffold.maybeOf(context)?.widget.bottomNavigationBar != null;
+  final scaffoldLift = hasBottomBar
+      ? MediaQuery.paddingOf(context).bottom
+      : 0.0;
+  return AppNavBar.clearance(context) - scaffoldLift;
 }
 
 /// [showAppSnackBar] for a messenger captured before an await.

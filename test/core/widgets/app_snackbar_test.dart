@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_theme.dart';
+import 'package:matjary/core/widgets/app_nav_bar.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
 
 void main() {
@@ -187,4 +189,67 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'sits the same small gap above the nav bar inside the shell',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 24);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 24);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          theme: AppTheme.light(const Locale('en')),
+          home: Scaffold(
+            // The shell's shape: the Scaffold already lifts
+            // snackbars above its bottom bar, so the margin
+            // must not add the bar's height a second time.
+            extendBody: true,
+            body: Builder(
+              builder: (context) => Center(
+                child: FilledButton(
+                  onPressed: () => showAppSnackBar(
+                    context,
+                    message: 'Added to cart',
+                    kind: AppSnackBarKind.success,
+                  ),
+                  child: const Text('Show'),
+                ),
+              ),
+            ),
+            bottomNavigationBar: AppNavBar(
+              currentTab: AppNavTab.cart,
+              onTabSelected: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Show'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // The progress bar sits on the card's bottom edge; the
+      // SnackBar widget's own box includes its margin.
+      final snackBarBottom = tester
+          .getBottomLeft(find.byType(LinearProgressIndicator))
+          .dy;
+      final navBarTop = tester.getTopLeft(find.byType(AppNavBar)).dy;
+      // A 16 gap to the bar widget — 24 to the pill itself,
+      // under its top padding — the same distance the product
+      // page shows above its buy bar, not a slab of empty
+      // space.
+      expect(navBarTop - snackBarBottom, closeTo(16, 2));
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+    },
+  );
 }
