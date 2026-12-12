@@ -12,6 +12,7 @@ import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/app_nav_bar.dart';
+import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/features/cart/domain/entities/cart.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
@@ -226,8 +227,10 @@ class _CartLineRow extends StatelessWidget {
 
     Future<void> showFailure(Failure? failure) async {
       if (failure == null || !context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.localized(context.l10n))),
+      showAppSnackBar(
+        context,
+        message: failure.localized(context.l10n),
+        kind: AppSnackBarKind.error,
       );
     }
 
@@ -338,10 +341,10 @@ class _CartLineRow extends StatelessWidget {
                                 .read<CartCubit>()
                                 .remove(line.id);
                             if (failure == null && context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.cartRemoved),
-                                ),
+                              showAppSnackBar(
+                                context,
+                                message: l10n.cartRemoved,
+                                kind: AppSnackBarKind.success,
                               );
                             } else {
                               await showFailure(failure);

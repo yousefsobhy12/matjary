@@ -10,6 +10,7 @@ import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_nav_bar.dart';
+import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
@@ -69,9 +70,11 @@ class _HomePageState extends State<HomePage> {
       listener: (context, state) {
         // A failed refresh keeps the loaded store on screen; the
         // failure is announced once instead of replacing it.
-        ScaffoldMessenger.of(
+        showAppSnackBar(
           context,
-        ).showSnackBar(SnackBar(content: Text(state.failure!.localized(l10n))));
+          message: state.failure!.localized(l10n),
+          kind: AppSnackBarKind.error,
+        );
       },
       builder: (context, state) {
         return switch (state.status) {

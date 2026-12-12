@@ -10,6 +10,7 @@ import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_nav_bar.dart';
+import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_state.dart';
@@ -144,8 +145,10 @@ class _CatalogPageState extends State<CatalogPage> {
           if (state.failure != null && state.status != CatalogStatus.error) {
             // A failed reload keeps the results on screen; the
             // failure is announced once instead of replacing them.
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.failure!.localized(l10n))),
+            showAppSnackBar(
+              context,
+              message: state.failure!.localized(l10n),
+              kind: AppSnackBarKind.error,
             );
           }
           if (state.searchFocusRequests > _handledFocusRequests) {

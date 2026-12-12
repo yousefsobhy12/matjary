@@ -7,6 +7,7 @@ import 'package:matjary/core/errors/failure_message.dart';
 import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
+import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 import 'package:matjary/features/wishlist/presentation/cubit/wishlist_state.dart';
@@ -92,8 +93,10 @@ class WishlistHeartButton extends StatelessWidget {
     }
     final failure = await context.read<WishlistCubit>().toggle(productId);
     if (failure != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.localized(context.l10n))),
+      showAppSnackBar(
+        context,
+        message: failure.localized(context.l10n),
+        kind: AppSnackBarKind.error,
       );
     }
   }

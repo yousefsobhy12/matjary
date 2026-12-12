@@ -104,7 +104,10 @@ void main() {
     // Default variant is M at the base price.
     expect(find.text('850 EGP'), findsWidgets);
     await tester.tap(find.text('Add to cart'));
-    await tester.pumpAndSettle();
+    // The snackbar counts down and leaves on its own, so pump
+    // a bounded span instead of settling past its lifetime.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
 
     expect(cartRepository.addCalls, 1);
     expect(cartRepository.lastAddedProductId, 'prod-1');
@@ -149,7 +152,8 @@ void main() {
     cartRepository.failure = const ServerFailure();
 
     await tester.tap(find.text('Add to cart'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
 
     expect(cartRepository.addCalls, 1);
     expect(find.text('Added to cart'), findsNothing);

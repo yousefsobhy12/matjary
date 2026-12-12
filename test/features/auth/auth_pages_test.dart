@@ -137,7 +137,10 @@ void main() {
     await tester.ensureVisible(find.text('Save changes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save changes'));
-    await tester.pumpAndSettle();
+    // The snackbar counts down and leaves on its own, so pump
+    // a bounded span instead of settling past its lifetime.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Profile saved.'), findsOneWidget);
     expect(find.text('Renamed Customer'), findsWidgets);
 

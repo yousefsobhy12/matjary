@@ -11,6 +11,7 @@ import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
+import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
@@ -313,19 +314,19 @@ class _BuyBarState extends State<_BuyBar> {
     if (!context.mounted) return;
     final l10n = context.l10n;
     if (failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.localized(l10n))),
+      showAppSnackBar(
+        context,
+        message: failure.localized(l10n),
+        kind: AppSnackBarKind.error,
       );
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.cartAdded),
-        action: SnackBarAction(
-          label: l10n.cartViewCart,
-          onPressed: () => context.go(AppRoutes.cart),
-        ),
-      ),
+    showAppSnackBar(
+      context,
+      message: l10n.cartAdded,
+      kind: AppSnackBarKind.success,
+      actionLabel: l10n.cartViewCart,
+      onAction: () => context.go(AppRoutes.cart),
     );
   }
 }

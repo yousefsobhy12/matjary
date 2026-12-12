@@ -10,6 +10,7 @@ import 'package:matjary/core/preferences/presentation/cubit/preferences_state.da
 import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 import 'package:matjary/features/auth/presentation/auth_validators.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
@@ -40,13 +41,18 @@ class ProfilePage extends StatelessWidget {
                 current.failure != null &&
                 current.isSignedIn),
         listener: (context, state) {
-          final message = state.notice == AuthNotice.profileSaved
+          final saved = state.notice == AuthNotice.profileSaved;
+          final message = saved
               ? l10n.profileSaved
               : state.failure?.localized(l10n);
           if (message == null) return;
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(message)));
+          showAppSnackBar(
+            context,
+            message: message,
+            kind: saved
+                ? AppSnackBarKind.success
+                : AppSnackBarKind.error,
+          );
         },
         builder: (context, authState) {
           return ListView(
