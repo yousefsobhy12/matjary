@@ -49,6 +49,30 @@ void showAppSnackBar(
   String? actionLabel,
   VoidCallback? onAction,
 }) {
+  showAppSnackBarOn(
+    ScaffoldMessenger.of(context),
+    bottomMargin: AppNavBar.clearance(context),
+    message: message,
+    kind: kind,
+    actionLabel: actionLabel,
+    onAction: onAction,
+  );
+}
+
+/// [showAppSnackBar] for a messenger captured before an await.
+///
+/// Removing a cart line unmounts its row, so by the time the
+/// removal lands there is no mounted context left to show the
+/// confirmation from — the caller captures the messenger (and
+/// the margin) first, then shows on it.
+void showAppSnackBarOn(
+  ScaffoldMessengerState messenger, {
+  required double bottomMargin,
+  required String message,
+  AppSnackBarKind kind = AppSnackBarKind.info,
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
   final duration = actionLabel != null
       ? const Duration(seconds: 4)
       : const Duration(seconds: 3);
@@ -56,7 +80,7 @@ void showAppSnackBar(
   // content is still mounted during its exit animation, and
   // its countdown finishing must not hide the new one.
   final id = ++_latestSnackBarId;
-  ScaffoldMessenger.of(context)
+  messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
@@ -75,7 +99,7 @@ void showAppSnackBar(
           AppSpacing.screen,
           // Above the floating nav bar, which also clears the
           // product page's floating buy bar.
-          AppNavBar.clearance(context),
+          bottomMargin,
         ),
         content: _AppSnackBarContent(
           id: id,

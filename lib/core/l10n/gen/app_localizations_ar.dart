@@ -137,6 +137,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartTotal => 'الإجمالي';
 
   @override
+  String get cartUndo => 'تراجع';
+
+  @override
   String get cartViewCart => 'عرض السلة';
 
   @override

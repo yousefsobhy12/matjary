@@ -185,4 +185,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('iPhone 13 Pro'), findsOneWidget);
   });
+
+  testWidgets('trash removal offers undo and undo restores the quantity', (
+    tester,
+  ) async {
+    await setUpSignedIn();
+    await pumpPage(tester);
+
+    // The Galaxy line holds 2 units; removing it must offer an
+    // undo that brings both back, not just one.
+    await tester.tap(find.byTooltip('Remove').last);
+    // The snackbar counts down and leaves on its own, so pump
+    // a bounded span instead of settling past its lifetime.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('Galaxy Phone'), findsNothing);
+    expect(find.text('Removed from cart'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Galaxy Phone'), findsOneWidget);
+    expect(find.text('3 items'), findsOneWidget);
+    expect(find.text('119,000 EGP'), findsWidgets);
+  });
+
+  testWidgets('minus at one removes the line and offers undo', (
+    tester,
+  ) async {
+    await setUpSignedIn();
+    await pumpPage(tester);
+
+    // The iPhone line holds 1 unit, so minus removes it — with
+    // the same removed snackbar as the trash button.
+    await tester.tap(find.byTooltip('Decrease quantity').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('iPhone 13 Pro'), findsNothing);
+    expect(find.text('Removed from cart'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('iPhone 13 Pro'), findsOneWidget);
+  });
 }

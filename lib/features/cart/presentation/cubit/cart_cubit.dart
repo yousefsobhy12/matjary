@@ -130,25 +130,33 @@ class CartCubit extends Cubit<CartState> {
   /// Pull-to-refresh: the same cart, fresh.
   Future<void> refresh() => load();
 
-  /// Adds one unit of a product (or one of its variants) to the
-  /// cart. Returns null on success, or the failure so the caller
-  /// can show it where the tap happened. A guest never reaches
-  /// here: the buy bar sends guests to sign-in first.
+  /// Adds units of a product (or one of its variants) to the
+  /// cart — one from the buy bar, or a removed line's whole
+  /// quantity when its removal is undone. Returns null on
+  /// success, or the failure so the caller can show it where
+  /// the tap happened. A guest never reaches here: the buy bar
+  /// sends guests to sign-in first.
   ///
   /// Adding stops at the stock on screen: the backend re-checks
   /// at order time, but the tap must not pretend a unit was
   /// added when the cart already holds every unit in stock.
-  Future<Failure?> add(String productId, {String? variantId}) async {
+  Future<Failure?> add(
+    String productId, {
+    String? variantId,
+    int quantity = 1,
+  }) async {
     if (!_authCubit.state.isSignedIn) {
       return const SessionExpiredFailure();
     }
     final existing = state.lineFor(productId, variantId);
-    if (existing != null && existing.quantity >= existing.maxStock) {
+    if (existing != null &&
+        existing.quantity + quantity > existing.maxStock) {
       return const StockLimitFailure();
     }
     final result = await _repository.addToCart(
       productId,
       variantId: variantId,
+      quantity: quantity,
     );
     if (isClosed) return null;
     return await result.fold((failure) => failure, (_) async {

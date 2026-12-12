@@ -225,12 +225,45 @@ class _CartLineRow extends StatelessWidget {
     final variantLabel = line.variantLabelFor(isArabic: isArabic);
     final discount = line.discountPercent;
 
-    Future<void> showFailure(Failure? failure) async {
-      if (failure == null || !context.mounted) return;
-      showAppSnackBar(
-        context,
-        message: failure.localized(context.l10n),
+    // Captured before any await: a successful removal unmounts
+    // this row, so afterwards there is no mounted context left
+    // to show the confirmation (or an undo) from.
+    final messenger = ScaffoldMessenger.of(context);
+    final bottomMargin = AppNavBar.clearance(context);
+    final cubit = context.read<CartCubit>();
+
+    void showFailure(Failure? failure) {
+      if (failure == null) return;
+      showAppSnackBarOn(
+        messenger,
+        bottomMargin: bottomMargin,
+        message: failure.localized(l10n),
         kind: AppSnackBarKind.error,
+      );
+    }
+
+    Future<void> removeLine() async {
+      final removed = line;
+      final failure = await cubit.remove(removed.id);
+      if (failure != null) {
+        showFailure(failure);
+        return;
+      }
+      showAppSnackBarOn(
+        messenger,
+        bottomMargin: bottomMargin,
+        message: l10n.cartRemoved,
+        kind: AppSnackBarKind.success,
+        actionLabel: l10n.cartUndo,
+        onAction: () => unawaited(
+          cubit
+              .add(
+                removed.productId,
+                variantId: removed.variantId,
+                quantity: removed.quantity,
+              )
+              .then(showFailure),
+        ),
       );
     }
 
@@ -334,22 +367,7 @@ class _CartLineRow extends StatelessWidget {
                   return IconButton(
                     tooltip: l10n.cartRemove,
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: busy
-                        ? null
-                        : () async {
-                            final failure = await context
-                                .read<CartCubit>()
-                                .remove(line.id);
-                            if (failure == null && context.mounted) {
-                              showAppSnackBar(
-                                context,
-                                message: l10n.cartRemoved,
-                                kind: AppSnackBarKind.success,
-                              );
-                            } else {
-                              await showFailure(failure);
-                            }
-                          },
+                    onPressed: busy ? null : removeLine,
                   );
                 },
               ),
@@ -358,7 +376,11 @@ class _CartLineRow extends StatelessWidget {
           const SizedBox(height: AppSpacing.s12),
           Row(
             children: [
-              _QuantityStepper(line: line, onFailure: showFailure),
+              _QuantityStepper(
+                line: line,
+                onFailure: showFailure,
+                onRemove: removeLine,
+              ),
               const Spacer(),
               Flexible(
                 child: FittedBox(
@@ -385,10 +407,19 @@ class _CartLineRow extends StatelessWidget {
 /// stops at the stock on screen. While a write is in flight the
 /// stepper stays inert.
 class _QuantityStepper extends StatelessWidget {
-  const new({required this.line, required this.onFailure});
+  const new({
+    required this.line,
+    required this.onFailure,
+    required this.onRemove,
+  });
 
   final CartLine line;
-  final Future<void> Function(Failure?) onFailure;
+  final void Function(Failure?) onFailure;
+
+  /// Minus at quantity 1: removes the line through the row's
+  /// handler, so the removed snackbar with its undo shows the
+  /// same way as the trash button.
+  final Future<void> Function() onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -404,11 +435,14 @@ class _QuantityStepper extends StatelessWidget {
               tooltip: context.l10n.cartQuantityDecrease,
               enabled: !busy,
               onPressed: () async {
-                final cubit = context.read<CartCubit>();
-                final failure = line.quantity <= 1
-                    ? await cubit.remove(line.id)
-                    : await cubit.updateQuantity(line.id, line.quantity - 1);
-                await onFailure(failure);
+                if (line.quantity <= 1) {
+                  await onRemove();
+                  return;
+                }
+                final failure = await context
+                    .read<CartCubit>()
+                    .updateQuantity(line.id, line.quantity - 1);
+                onFailure(failure);
               },
             ),
             Container(
@@ -429,7 +463,7 @@ class _QuantityStepper extends StatelessWidget {
                 final failure = await context
                     .read<CartCubit>()
                     .updateQuantity(line.id, line.quantity + 1);
-                await onFailure(failure);
+                onFailure(failure);
               },
             ),
           ],

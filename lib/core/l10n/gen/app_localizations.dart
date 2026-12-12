@@ -320,6 +320,12 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get cartTotal;
 
+  /// No description provided for @cartUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get cartUndo;
+
   /// No description provided for @cartViewCart.
   ///
   /// In en, this message translates to:
