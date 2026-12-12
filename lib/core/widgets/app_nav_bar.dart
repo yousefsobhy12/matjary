@@ -43,10 +43,18 @@ class AppNavBar extends StatelessWidget {
   /// Bottom clearance pages must leave under their last row so
   /// it clears the floating bar (bar + its outer padding + a
   /// gap + the system bottom inset).
+  ///
+  /// The inset is read from the view, not MediaQuery: inside
+  /// the shell the Scaffold's extendBody folds this bar's whole
+  /// height into the body's MediaQuery padding (and zeroes its
+  /// viewPadding), so either MediaQuery value counts the bar
+  /// wrong — padding counted it twice and left a slab of empty
+  /// space under pinned content like the cart summary.
   static double clearance(BuildContext context) {
+    final view = View.of(context);
     return heightFor(MediaQuery.textScalerOf(context).scale(1)) +
         36 +
-        MediaQuery.paddingOf(context).bottom;
+        view.viewPadding.bottom / view.devicePixelRatio;
   }
 
   @override
