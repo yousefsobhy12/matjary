@@ -247,22 +247,22 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.s12,
-                AppSpacing.s8,
                 AppSpacing.s4,
-                AppSpacing.s8,
+                AppSpacing.s4,
+                AppSpacing.s4,
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
                       color: iconBackground,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(icon, size: 20, color: iconColor),
+                    child: Icon(icon, size: 16, color: iconColor),
                   ),
-                  const SizedBox(width: AppSpacing.s12),
+                  const SizedBox(width: AppSpacing.s8),
                   Expanded(
                     child: Text(
                       widget.message,
@@ -276,6 +276,14 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
                   ),
                   if (actionLabel != null)
                     TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: AppSpacing.s8,
+                        ),
+                        minimumSize: const Size(0, 36),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                      ),
                       onPressed: () {
                         _dismiss();
                         widget.onAction?.call();
@@ -287,6 +295,11 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
                     icon: const Icon(Icons.close, size: 18),
                     color: colors.textSecondary,
                     visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
+                    ),
                     onPressed: _dismiss,
                   ),
                 ],

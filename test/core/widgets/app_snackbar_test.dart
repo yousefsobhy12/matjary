@@ -70,6 +70,15 @@ void main() {
     expect(find.text('Added to cart'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(find.byTooltip('Close'), findsOneWidget);
+    // A slim card, not a slab: icon top to progress bar bottom
+    // stays tight even though the buttons set the row height.
+    final iconTop = tester
+        .getTopLeft(find.byIcon(Icons.check_circle_outline))
+        .dy;
+    final barBottom = tester
+        .getBottomLeft(find.byType(LinearProgressIndicator))
+        .dy;
+    expect(barBottom - iconTop, lessThanOrEqualTo(44));
 
     // Still there just before the 3 seconds are up...
     await tester.pump(const Duration(seconds: 2));
