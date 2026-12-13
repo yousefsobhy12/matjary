@@ -38,6 +38,30 @@
       }
     }
   },
+  "@checkoutDeliveryDays": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutOrderNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkoutSuccessBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "@discountBadge": {
     "placeholders": {
       "percent": {
@@ -105,6 +129,7 @@
   "cartAddToCart": "Add to cart",
   "cartAdded": "Added to cart",
   "cartBrowseProducts": "Browse products",
+  "cartCheckout": "Checkout",
   "cartDiscount": "Discount",
   "cartEmptyBody": "Add products from the store and they will wait for you here.",
   "cartEmptyTitle": "Your cart is empty",
@@ -151,6 +176,44 @@
   "catalogSortPriceLow": "Price: low to high",
   "catalogSortTopRated": "Top rated",
   "catalogTitle": "Catalog",
+  "checkoutAddressTitle": "Delivery address",
+  "checkoutApartment": "Apartment",
+  "checkoutBuilding": "Building",
+  "checkoutCashOnDelivery": "Cash on delivery",
+  "checkoutCashOnDeliveryBody": "Pay in cash when your order arrives.",
+  "checkoutCity": "City / area",
+  "checkoutCityHint": "e.g. Nasr City",
+  "checkoutContinueShopping": "Continue shopping",
+  "checkoutDeliveryDays": "Delivery in {min}–{max} days",
+  "checkoutEmptyBody": "Add products to your cart first, then come back to check out.",
+  "checkoutEmptyTitle": "Nothing to check out",
+  "checkoutFloor": "Floor",
+  "checkoutGovernorate": "Governorate",
+  "checkoutItemsTitle": "Your items",
+  "checkoutLoadErrorTitle": "We could not load checkout",
+  "checkoutLoading": "Loading checkout",
+  "checkoutMapAttribution": "© OpenStreetMap contributors",
+  "checkoutMapHint": "Drag the map or tap it to drop the pin on your door.",
+  "checkoutMapPinRequired": "Drop the pin on your delivery location first.",
+  "checkoutMapTitle": "Pin your location",
+  "checkoutMapZoomIn": "Zoom in",
+  "checkoutMapZoomOut": "Zoom out",
+  "checkoutNotes": "Delivery notes (optional)",
+  "checkoutNotesHint": "Anything the courier should know",
+  "checkoutOrderNumber": "Order number: {number}",
+  "checkoutPaymentTitle": "Payment",
+  "checkoutPhone": "Phone number",
+  "checkoutPlaceOrder": "Place order",
+  "checkoutPlacingOrder": "Placing your order…",
+  "checkoutRecipientName": "Recipient name",
+  "checkoutShipping": "Shipping",
+  "checkoutStreet": "Street address",
+  "checkoutStreetHint": "Street name and number",
+  "checkoutSuccessBody": "Your order is confirmed. Pay {amount} in cash when it arrives.",
+  "checkoutSuccessTitle": "Order placed",
+  "checkoutSummaryTitle": "Order summary",
+  "checkoutTitle": "Checkout",
+  "checkoutTotalToPay": "Total to pay on delivery",
   "close": "Close",
   "confirmPassword": "Confirm password",
   "createAccount": "Create account",
@@ -161,15 +224,21 @@
   "editProfile": "Edit profile",
   "email": "Email",
   "emailHint": "you@example.com",
+  "failureAddressNotFound": "That delivery address is no longer saved. Enter it again and retry.",
   "failureConfiguration": "This build is not connected to the store yet. Run it with the store configuration to load products and account features.",
   "failureEmailAlreadyRegistered": "This email already has an account. Try signing in instead.",
   "failureEmailNotConfirmed": "Confirm your email first: open the link we sent you, then sign in.",
+  "failureEmptyCart": "Your cart is empty, so there is nothing to order.",
+  "failureInsufficientStock": "Some items no longer have enough stock. Review your cart and try again.",
   "failureInvalidCredentials": "Email or password is incorrect.",
+  "failureInvalidPromo": "That promo code is no longer valid. It was removed — place the order again to continue without it.",
   "failureNetwork": "No connection. Check your internet and try again.",
   "failureNotFound": "This product is no longer available.",
+  "failureProductUnavailable": "An item in your cart is no longer available. Review your cart and try again.",
   "failureRateLimit": "Too many attempts. Wait a little and try again.",
   "failureServer": "The store server could not complete this. Try again shortly.",
   "failureSessionExpired": "Your session expired. Sign in again.",
+  "failureShippingUnavailable": "Delivery to this governorate is not available right now.",
   "failureStockLimit": "No more of this item in stock.",
   "failureUnexpected": "Something went wrong. Try again.",
   "failureWeakPassword": "This password is too weak. Use at least 6 characters.",
@@ -182,11 +251,11 @@
   "homeEmptyBody": "No products are available yet. Check back soon.",
   "homeEmptyTitle": "The store is getting ready",
   "homeFeatured": "Featured products",
+  "homeGreeting": "Hello",
   "homeHeroEyebrow": "Featured offer",
   "homeLoadErrorTitle": "We could not load the store",
   "homeLoading": "Loading the store",
   "homeNewArrivals": "New arrivals",
-  "homeGreeting": "Hello",
   "language": "Language",
   "languageArabic": "العربية",
   "languageEnglish": "English",
@@ -240,13 +309,18 @@
   "themeLight": "Light",
   "themeSystem": "System",
   "themeToggleTooltip": "Switch theme",
+  "validationCityRequired": "Enter your city or area.",
   "validationConfirmRequired": "Repeat the password.",
   "validationEmailInvalid": "Enter a valid email address.",
   "validationEmailRequired": "Enter your email.",
+  "validationGovernorateRequired": "Choose your governorate.",
   "validationNameRequired": "Enter your name.",
   "validationPasswordRequired": "Enter your password.",
   "validationPasswordTooShort": "Use at least 6 characters.",
   "validationPasswordsDoNotMatch": "Passwords do not match.",
+  "validationPhoneInvalid": "Enter a valid Egyptian mobile number, e.g. 01012345678.",
+  "validationPhoneRequired": "Enter the phone number the courier can reach.",
+  "validationStreetRequired": "Enter your street address.",
   "wishlistBrowseProducts": "Browse products",
   "wishlistCount": "{count, plural, =1{1 saved product} other{{count} saved products}}",
   "wishlistEmptyBody": "Tap the heart on any product to keep it here for later.",

@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'Browse products'**
   String get cartBrowseProducts;
 
+  /// No description provided for @cartCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get cartCheckout;
+
   /// No description provided for @cartDiscount.
   ///
   /// In en, this message translates to:
@@ -488,6 +494,234 @@ abstract class AppLocalizations {
   /// **'Catalog'**
   String get catalogTitle;
 
+  /// No description provided for @checkoutAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get checkoutAddressTitle;
+
+  /// No description provided for @checkoutApartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Apartment'**
+  String get checkoutApartment;
+
+  /// No description provided for @checkoutBuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'Building'**
+  String get checkoutBuilding;
+
+  /// No description provided for @checkoutCashOnDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery'**
+  String get checkoutCashOnDelivery;
+
+  /// No description provided for @checkoutCashOnDeliveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay in cash when your order arrives.'**
+  String get checkoutCashOnDeliveryBody;
+
+  /// No description provided for @checkoutCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City / area'**
+  String get checkoutCity;
+
+  /// No description provided for @checkoutCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Nasr City'**
+  String get checkoutCityHint;
+
+  /// No description provided for @checkoutContinueShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue shopping'**
+  String get checkoutContinueShopping;
+
+  /// No description provided for @checkoutDeliveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery in {min}–{max} days'**
+  String checkoutDeliveryDays(int min, int max);
+
+  /// No description provided for @checkoutEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add products to your cart first, then come back to check out.'**
+  String get checkoutEmptyBody;
+
+  /// No description provided for @checkoutEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to check out'**
+  String get checkoutEmptyTitle;
+
+  /// No description provided for @checkoutFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get checkoutFloor;
+
+  /// No description provided for @checkoutGovernorate.
+  ///
+  /// In en, this message translates to:
+  /// **'Governorate'**
+  String get checkoutGovernorate;
+
+  /// No description provided for @checkoutItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your items'**
+  String get checkoutItemsTitle;
+
+  /// No description provided for @checkoutLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load checkout'**
+  String get checkoutLoadErrorTitle;
+
+  /// No description provided for @checkoutLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading checkout'**
+  String get checkoutLoading;
+
+  /// No description provided for @checkoutMapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap contributors'**
+  String get checkoutMapAttribution;
+
+  /// No description provided for @checkoutMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the map or tap it to drop the pin on your door.'**
+  String get checkoutMapHint;
+
+  /// No description provided for @checkoutMapPinRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop the pin on your delivery location first.'**
+  String get checkoutMapPinRequired;
+
+  /// No description provided for @checkoutMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin your location'**
+  String get checkoutMapTitle;
+
+  /// No description provided for @checkoutMapZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get checkoutMapZoomIn;
+
+  /// No description provided for @checkoutMapZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get checkoutMapZoomOut;
+
+  /// No description provided for @checkoutNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery notes (optional)'**
+  String get checkoutNotes;
+
+  /// No description provided for @checkoutNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything the courier should know'**
+  String get checkoutNotesHint;
+
+  /// No description provided for @checkoutOrderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order number: {number}'**
+  String checkoutOrderNumber(String number);
+
+  /// No description provided for @checkoutPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get checkoutPaymentTitle;
+
+  /// No description provided for @checkoutPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get checkoutPhone;
+
+  /// No description provided for @checkoutPlaceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Place order'**
+  String get checkoutPlaceOrder;
+
+  /// No description provided for @checkoutPlacingOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Placing your order…'**
+  String get checkoutPlacingOrder;
+
+  /// No description provided for @checkoutRecipientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient name'**
+  String get checkoutRecipientName;
+
+  /// No description provided for @checkoutShipping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping'**
+  String get checkoutShipping;
+
+  /// No description provided for @checkoutStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street address'**
+  String get checkoutStreet;
+
+  /// No description provided for @checkoutStreetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Street name and number'**
+  String get checkoutStreetHint;
+
+  /// No description provided for @checkoutSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is confirmed. Pay {amount} in cash when it arrives.'**
+  String checkoutSuccessBody(String amount);
+
+  /// No description provided for @checkoutSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed'**
+  String get checkoutSuccessTitle;
+
+  /// No description provided for @checkoutSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order summary'**
+  String get checkoutSummaryTitle;
+
+  /// No description provided for @checkoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkoutTitle;
+
+  /// No description provided for @checkoutTotalToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to pay on delivery'**
+  String get checkoutTotalToPay;
+
   /// No description provided for @close.
   ///
   /// In en, this message translates to:
@@ -548,6 +782,12 @@ abstract class AppLocalizations {
   /// **'you@example.com'**
   String get emailHint;
 
+  /// No description provided for @failureAddressNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That delivery address is no longer saved. Enter it again and retry.'**
+  String get failureAddressNotFound;
+
   /// No description provided for @failureConfiguration.
   ///
   /// In en, this message translates to:
@@ -566,11 +806,29 @@ abstract class AppLocalizations {
   /// **'Confirm your email first: open the link we sent you, then sign in.'**
   String get failureEmailNotConfirmed;
 
+  /// No description provided for @failureEmptyCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty, so there is nothing to order.'**
+  String get failureEmptyCart;
+
+  /// No description provided for @failureInsufficientStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items no longer have enough stock. Review your cart and try again.'**
+  String get failureInsufficientStock;
+
   /// No description provided for @failureInvalidCredentials.
   ///
   /// In en, this message translates to:
   /// **'Email or password is incorrect.'**
   String get failureInvalidCredentials;
+
+  /// No description provided for @failureInvalidPromo.
+  ///
+  /// In en, this message translates to:
+  /// **'That promo code is no longer valid. It was removed — place the order again to continue without it.'**
+  String get failureInvalidPromo;
 
   /// No description provided for @failureNetwork.
   ///
@@ -583,6 +841,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This product is no longer available.'**
   String get failureNotFound;
+
+  /// No description provided for @failureProductUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'An item in your cart is no longer available. Review your cart and try again.'**
+  String get failureProductUnavailable;
 
   /// No description provided for @failureRateLimit.
   ///
@@ -601,6 +865,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session expired. Sign in again.'**
   String get failureSessionExpired;
+
+  /// No description provided for @failureShippingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery to this governorate is not available right now.'**
+  String get failureShippingUnavailable;
 
   /// No description provided for @failureStockLimit.
   ///
@@ -674,6 +944,12 @@ abstract class AppLocalizations {
   /// **'Featured products'**
   String get homeFeatured;
 
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get homeGreeting;
+
   /// No description provided for @homeHeroEyebrow.
   ///
   /// In en, this message translates to:
@@ -697,12 +973,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New arrivals'**
   String get homeNewArrivals;
-
-  /// No description provided for @homeGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello'**
-  String get homeGreeting;
 
   /// No description provided for @language.
   ///
@@ -1022,6 +1292,12 @@ abstract class AppLocalizations {
   /// **'Switch theme'**
   String get themeToggleTooltip;
 
+  /// No description provided for @validationCityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your city or area.'**
+  String get validationCityRequired;
+
   /// No description provided for @validationConfirmRequired.
   ///
   /// In en, this message translates to:
@@ -1039,6 +1315,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your email.'**
   String get validationEmailRequired;
+
+  /// No description provided for @validationGovernorateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your governorate.'**
+  String get validationGovernorateRequired;
 
   /// No description provided for @validationNameRequired.
   ///
@@ -1063,6 +1345,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passwords do not match.'**
   String get validationPasswordsDoNotMatch;
+
+  /// No description provided for @validationPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid Egyptian mobile number, e.g. 01012345678.'**
+  String get validationPhoneInvalid;
+
+  /// No description provided for @validationPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the phone number the courier can reach.'**
+  String get validationPhoneRequired;
+
+  /// No description provided for @validationStreetRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your street address.'**
+  String get validationStreetRequired;
 
   /// No description provided for @wishlistBrowseProducts.
   ///

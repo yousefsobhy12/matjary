@@ -1,5 +1,29 @@
 {
   "@@locale": "ar",
+  "@checkoutDeliveryDays": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutOrderNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkoutSuccessBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "@discountBadge": {
     "placeholders": {
       "percent": {
@@ -36,6 +60,7 @@
   "cartAddToCart": "ضيف للسلة",
   "cartAdded": "اتضاف للسلة",
   "cartBrowseProducts": "تصفح المنتجات",
+  "cartCheckout": "إتمام الشراء",
   "cartDiscount": "الخصم",
   "cartEmptyBody": "ضيف منتجات من المتجر وهتستناك هنا.",
   "cartEmptyTitle": "سلتك فاضية",
@@ -82,6 +107,44 @@
   "catalogSortPriceLow": "السعر: من الأقل",
   "catalogSortTopRated": "الأعلى تقييمًا",
   "catalogTitle": "المنتجات",
+  "checkoutAddressTitle": "عنوان التوصيل",
+  "checkoutApartment": "شقة",
+  "checkoutBuilding": "عمارة",
+  "checkoutCashOnDelivery": "الدفع عند الاستلام",
+  "checkoutCashOnDeliveryBody": "ادفع كاش لما طلبك يوصلك.",
+  "checkoutCity": "المدينة / المنطقة",
+  "checkoutCityHint": "مثال: مدينة نصر",
+  "checkoutContinueShopping": "كمّل تسوق",
+  "checkoutDeliveryDays": "التوصيل خلال {min}–{max} أيام",
+  "checkoutEmptyBody": "ضيف منتجات لسلتك الأول، وبعدين ارجع كمّل الشراء.",
+  "checkoutEmptyTitle": "مفيش حاجة تطلبها",
+  "checkoutFloor": "الدور",
+  "checkoutGovernorate": "المحافظة",
+  "checkoutItemsTitle": "منتجاتك",
+  "checkoutLoadErrorTitle": "مقدرناش نحمل صفحة الشراء",
+  "checkoutLoading": "جاري تحميل صفحة الشراء",
+  "checkoutMapAttribution": "© مساهمو OpenStreetMap",
+  "checkoutMapHint": "حرّك الخريطة أو دوس عليها عشان تحط الدبوس على بابك.",
+  "checkoutMapPinRequired": "حط الدبوس على مكان التوصيل الأول.",
+  "checkoutMapTitle": "حدد مكانك على الخريطة",
+  "checkoutMapZoomIn": "تكبير",
+  "checkoutMapZoomOut": "تصغير",
+  "checkoutNotes": "ملاحظات التوصيل (اختياري)",
+  "checkoutNotesHint": "أي حاجة المندوب لازم يعرفها",
+  "checkoutOrderNumber": "رقم الطلب: {number}",
+  "checkoutPaymentTitle": "الدفع",
+  "checkoutPhone": "رقم التليفون",
+  "checkoutPlaceOrder": "تأكيد الطلب",
+  "checkoutPlacingOrder": "جاري تأكيد طلبك…",
+  "checkoutRecipientName": "اسم المستلم",
+  "checkoutShipping": "الشحن",
+  "checkoutStreet": "الشارع",
+  "checkoutStreetHint": "اسم الشارع ورقمه",
+  "checkoutSuccessBody": "طلبك اتأكد. ادفع {amount} كاش لما يوصلك.",
+  "checkoutSuccessTitle": "تم تأكيد الطلب",
+  "checkoutSummaryTitle": "ملخص الطلب",
+  "checkoutTitle": "إتمام الشراء",
+  "checkoutTotalToPay": "الإجمالي عند الاستلام",
   "close": "إغلاق",
   "confirmPassword": "تأكيد كلمة السر",
   "createAccount": "إنشاء الحساب",
@@ -92,15 +155,21 @@
   "editProfile": "تعديل البيانات",
   "email": "الإيميل",
   "emailHint": "you@example.com",
+  "failureAddressNotFound": "عنوان التوصيل ده مبقاش محفوظ. اكتبه تاني وحاول مرة كمان.",
   "failureConfiguration": "النسخة دي مش متوصلة بالمتجر لسه. شغّلها بإعدادات المتجر عشان المنتجات وميزات الحساب تتحمل.",
   "failureEmailAlreadyRegistered": "الإيميل ده ليه حساب بالفعل. جرّب تسجّل دخولك بدل كده.",
   "failureEmailNotConfirmed": "أكّد إيميلك الأول: افتح الرابط اللي بعتناهولك، وبعدين سجّل دخولك.",
+  "failureEmptyCart": "سلتك فاضية، فمفيش حاجة تتطلب.",
+  "failureInsufficientStock": "بعض المنتجات مبقاش متوفر منها كمية كفاية. راجع سلتك وحاول تاني.",
   "failureInvalidCredentials": "الإيميل أو كلمة السر غلط.",
+  "failureInvalidPromo": "كود الخصم مبقاش صالح وتمت إزالته — أكّد الطلب تاني عشان تكمل من غيره.",
   "failureNetwork": "مفيش اتصال. راجع الإنترنت وحاول تاني.",
   "failureNotFound": "المنتج ده مش متاح دلوقتي.",
+  "failureProductUnavailable": "منتج في سلتك مبقاش متاح. راجع سلتك وحاول تاني.",
   "failureRateLimit": "محاولات كتير. استنى شوية وحاول تاني.",
   "failureServer": "سيرفر المتجر مقدرش يكمّل العملية. حاول تاني بعد شوية.",
   "failureSessionExpired": "جلستك انتهت. سجّل دخولك تاني.",
+  "failureShippingUnavailable": "التوصيل للمحافظة دي مش متاح دلوقتي.",
   "failureStockLimit": "مفيش قطع تانية متوفرة من المنتج ده.",
   "failureUnexpected": "حصلت مشكلة. حاول تاني.",
   "failureWeakPassword": "كلمة السر دي ضعيفة. استخدم 6 حروف على الأقل.",
@@ -113,11 +182,11 @@
   "homeEmptyBody": "مفيش منتجات متاحة دلوقتي. ارجع قريب.",
   "homeEmptyTitle": "المتجر بيجهز",
   "homeFeatured": "منتجات مميزة",
+  "homeGreeting": "أهلاً بيك",
   "homeHeroEyebrow": "عرض مميز",
   "homeLoadErrorTitle": "مقدرناش نحمّل المتجر",
   "homeLoading": "جاري تحميل المتجر",
   "homeNewArrivals": "وصل حديثاً",
-  "homeGreeting": "أهلاً بيك",
   "language": "اللغة",
   "languageArabic": "العربية",
   "languageEnglish": "English",
@@ -171,13 +240,18 @@
   "themeLight": "فاتح",
   "themeSystem": "النظام",
   "themeToggleTooltip": "تبديل الثيم",
+  "validationCityRequired": "اكتب المدينة أو المنطقة.",
   "validationConfirmRequired": "كرّر كلمة السر.",
   "validationEmailInvalid": "اكتب إيميل صحيح.",
   "validationEmailRequired": "اكتب إيميلك.",
+  "validationGovernorateRequired": "اختار المحافظة.",
   "validationNameRequired": "اكتب اسمك.",
   "validationPasswordRequired": "اكتب كلمة السر.",
   "validationPasswordTooShort": "استخدم 6 حروف على الأقل.",
   "validationPasswordsDoNotMatch": "كلمتا السر مش متطابقتين.",
+  "validationPhoneInvalid": "اكتب رقم موبايل مصري صحيح، مثال: 01012345678.",
+  "validationPhoneRequired": "اكتب رقم التليفون اللي المندوب يقدر يوصلك عليه.",
+  "validationStreetRequired": "اكتب الشارع.",
   "wishlistBrowseProducts": "تصفح المنتجات",
   "wishlistCount": "{count, plural, zero{لا منتجات محفوظة} one{منتج محفوظ واحد} two{منتجان محفوظان} few{{count} منتجات محفوظة} many{{count} منتجًا محفوظًا} other{{count} منتج محفوظ}}",
   "wishlistEmptyBody": "اضغط على القلب في أي منتج عشان تحفظه هنا لبعدين.",

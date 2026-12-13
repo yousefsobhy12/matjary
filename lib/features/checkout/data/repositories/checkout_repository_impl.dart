@@ -1,0 +1,88 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:matjary/core/errors/failure.dart';
+import 'package:matjary/features/catalog/data/repositories/catalog_repository_impl.dart';
+import 'package:matjary/features/checkout/data/datasources/checkout_remote_data_source.dart';
+import 'package:matjary/features/checkout/domain/entities/checkout.dart';
+import 'package:matjary/features/checkout/domain/repositories/checkout_repository.dart';
+
+/// [CheckoutRepository] over a [CheckoutRemoteDataSource],
+/// mapping every backend error to a typed [Failure].
+///
+/// The `place_order` RPC codes map one-to-one to failures the
+/// checkout screen explains; anything unrecognized falls back
+/// to the shared catalog mapping, and the raw backend message
+/// never reaches the UI.
+///
+/// A `null` data source means the app was run without its
+/// Supabase defines: checkout reports [ConfigurationFailure]
+/// and the screen shows it with a retry instead of crashing.
+class CheckoutRepositoryImpl implements CheckoutRepository {
+  new(this._dataSource);
+
+  final CheckoutRemoteDataSource? _dataSource;
+
+  @override
+  bool get isConfigured => _dataSource != null;
+
+  @override
+  Future<Either<Failure, List<ShippingRate>>> fetchShippingRates() {
+    return _guard((dataSource) => dataSource.fetchShippingRates());
+  }
+
+  @override
+  Future<Either<Failure, DeliveryAddress?>> fetchSavedAddress() {
+    return _guard((dataSource) => dataSource.fetchSavedAddress());
+  }
+
+  @override
+  Future<Either<Failure, DeliveryAddress>> saveAddress(
+    DeliveryAddress address,
+  ) {
+    return _guard((dataSource) => dataSource.saveAddress(address));
+  }
+
+  @override
+  Future<Either<Failure, PlacedOrder>> placeOrder({
+    required String addressId,
+    String? promoCode,
+  }) {
+    return _guard(
+      (dataSource) =>
+          dataSource.placeOrder(addressId: addressId, promoCode: promoCode),
+    );
+  }
+
+  Future<Either<Failure, T>> _guard<T>(
+    Future<T> Function(CheckoutRemoteDataSource dataSource) action,
+  ) async {
+    final dataSource = _dataSource;
+    if (dataSource == null) return const Left(ConfigurationFailure());
+    try {
+      return Right(await action(dataSource));
+    } on CheckoutNotSignedInException {
+      return const Left(SessionExpiredFailure());
+    } on PlaceOrderException catch (error) {
+      return Left(mapPlaceOrderCode(error.code));
+    } on Object catch (error) {
+      return Left(mapCatalogError(error));
+    }
+  }
+}
+
+/// The failure for one stable `place_order` error code (see
+/// `supabase/migrations/20261209190003_rpcs.sql`). Codes with
+/// no checkout-specific explanation stay a server failure.
+Failure mapPlaceOrderCode(String code) {
+  return switch (code) {
+    'not_authenticated' => const SessionExpiredFailure(),
+    'address_not_found' => const AddressNotFoundFailure(),
+    'cart_empty' => const EmptyCartFailure(),
+    'insufficient_stock' => const InsufficientStockFailure(),
+    'product_unavailable' ||
+    'invalid_variant' ||
+    'invalid_price' => const ProductUnavailableFailure(),
+    'invalid_promo_code' => const InvalidPromoFailure(),
+    'shipping_unavailable' => const ShippingUnavailableFailure(),
+    _ => const ServerFailure(),
+  };
+}

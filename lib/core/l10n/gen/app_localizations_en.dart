@@ -72,6 +72,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartBrowseProducts => 'Browse products';
 
   @override
+  String get cartCheckout => 'Checkout';
+
+  @override
   String get cartDiscount => 'Discount';
 
   @override
@@ -236,6 +239,130 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogTitle => 'Catalog';
 
   @override
+  String get checkoutAddressTitle => 'Delivery address';
+
+  @override
+  String get checkoutApartment => 'Apartment';
+
+  @override
+  String get checkoutBuilding => 'Building';
+
+  @override
+  String get checkoutCashOnDelivery => 'Cash on delivery';
+
+  @override
+  String get checkoutCashOnDeliveryBody =>
+      'Pay in cash when your order arrives.';
+
+  @override
+  String get checkoutCity => 'City / area';
+
+  @override
+  String get checkoutCityHint => 'e.g. Nasr City';
+
+  @override
+  String get checkoutContinueShopping => 'Continue shopping';
+
+  @override
+  String checkoutDeliveryDays(int min, int max) {
+    return 'Delivery in $min–$max days';
+  }
+
+  @override
+  String get checkoutEmptyBody =>
+      'Add products to your cart first, then come back to check out.';
+
+  @override
+  String get checkoutEmptyTitle => 'Nothing to check out';
+
+  @override
+  String get checkoutFloor => 'Floor';
+
+  @override
+  String get checkoutGovernorate => 'Governorate';
+
+  @override
+  String get checkoutItemsTitle => 'Your items';
+
+  @override
+  String get checkoutLoadErrorTitle => 'We could not load checkout';
+
+  @override
+  String get checkoutLoading => 'Loading checkout';
+
+  @override
+  String get checkoutMapAttribution => '© OpenStreetMap contributors';
+
+  @override
+  String get checkoutMapHint =>
+      'Drag the map or tap it to drop the pin on your door.';
+
+  @override
+  String get checkoutMapPinRequired =>
+      'Drop the pin on your delivery location first.';
+
+  @override
+  String get checkoutMapTitle => 'Pin your location';
+
+  @override
+  String get checkoutMapZoomIn => 'Zoom in';
+
+  @override
+  String get checkoutMapZoomOut => 'Zoom out';
+
+  @override
+  String get checkoutNotes => 'Delivery notes (optional)';
+
+  @override
+  String get checkoutNotesHint => 'Anything the courier should know';
+
+  @override
+  String checkoutOrderNumber(String number) {
+    return 'Order number: $number';
+  }
+
+  @override
+  String get checkoutPaymentTitle => 'Payment';
+
+  @override
+  String get checkoutPhone => 'Phone number';
+
+  @override
+  String get checkoutPlaceOrder => 'Place order';
+
+  @override
+  String get checkoutPlacingOrder => 'Placing your order…';
+
+  @override
+  String get checkoutRecipientName => 'Recipient name';
+
+  @override
+  String get checkoutShipping => 'Shipping';
+
+  @override
+  String get checkoutStreet => 'Street address';
+
+  @override
+  String get checkoutStreetHint => 'Street name and number';
+
+  @override
+  String checkoutSuccessBody(String amount) {
+    return 'Your order is confirmed. Pay $amount in cash when it arrives.';
+  }
+
+  @override
+  String get checkoutSuccessTitle => 'Order placed';
+
+  @override
+  String get checkoutSummaryTitle => 'Order summary';
+
+  @override
+  String get checkoutTitle => 'Checkout';
+
+  @override
+  String get checkoutTotalToPay => 'Total to pay on delivery';
+
+  @override
   String get close => 'Close';
 
   @override
@@ -268,6 +395,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailHint => 'you@example.com';
 
   @override
+  String get failureAddressNotFound =>
+      'That delivery address is no longer saved. Enter it again and retry.';
+
+  @override
   String get failureConfiguration =>
       'This build is not connected to the store yet. Run it with the store configuration to load products and account features.';
 
@@ -280,7 +411,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Confirm your email first: open the link we sent you, then sign in.';
 
   @override
+  String get failureEmptyCart =>
+      'Your cart is empty, so there is nothing to order.';
+
+  @override
+  String get failureInsufficientStock =>
+      'Some items no longer have enough stock. Review your cart and try again.';
+
+  @override
   String get failureInvalidCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get failureInvalidPromo =>
+      'That promo code is no longer valid. It was removed — place the order again to continue without it.';
 
   @override
   String get failureNetwork =>
@@ -288,6 +431,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failureNotFound => 'This product is no longer available.';
+
+  @override
+  String get failureProductUnavailable =>
+      'An item in your cart is no longer available. Review your cart and try again.';
 
   @override
   String get failureRateLimit =>
@@ -299,6 +446,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failureSessionExpired => 'Your session expired. Sign in again.';
+
+  @override
+  String get failureShippingUnavailable =>
+      'Delivery to this governorate is not available right now.';
 
   @override
   String get failureStockLimit => 'No more of this item in stock.';
@@ -338,6 +489,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFeatured => 'Featured products';
 
   @override
+  String get homeGreeting => 'Hello';
+
+  @override
   String get homeHeroEyebrow => 'Featured offer';
 
   @override
@@ -348,9 +502,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNewArrivals => 'New arrivals';
-
-  @override
-  String get homeGreeting => 'Hello';
 
   @override
   String get language => 'Language';
@@ -532,6 +683,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeToggleTooltip => 'Switch theme';
 
   @override
+  String get validationCityRequired => 'Enter your city or area.';
+
+  @override
   String get validationConfirmRequired => 'Repeat the password.';
 
   @override
@@ -539,6 +693,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationEmailRequired => 'Enter your email.';
+
+  @override
+  String get validationGovernorateRequired => 'Choose your governorate.';
 
   @override
   String get validationNameRequired => 'Enter your name.';
@@ -551,6 +708,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationPasswordsDoNotMatch => 'Passwords do not match.';
+
+  @override
+  String get validationPhoneInvalid =>
+      'Enter a valid Egyptian mobile number, e.g. 01012345678.';
+
+  @override
+  String get validationPhoneRequired =>
+      'Enter the phone number the courier can reach.';
+
+  @override
+  String get validationStreetRequired => 'Enter your street address.';
 
   @override
   String get wishlistBrowseProducts => 'Browse products';

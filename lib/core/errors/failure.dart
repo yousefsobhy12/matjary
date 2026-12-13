@@ -74,3 +74,42 @@ final class SessionExpiredFailure extends Failure {
 final class StockLimitFailure extends Failure {
   const new();
 }
+
+/// Checkout was confirmed with an empty cart — the lines were
+/// removed (or ordered) somewhere else first. The `place_order`
+/// RPC reports this as `matjary:cart_empty`.
+final class EmptyCartFailure extends Failure {
+  const new();
+}
+
+/// A cart line no longer fits the stock left when the order was
+/// placed. Someone bought the last units first; the cart needs
+/// adjusting before ordering again.
+final class InsufficientStockFailure extends Failure {
+  const new();
+}
+
+/// A cart line's product (or its variant) is no longer sold, so
+/// the order cannot include it.
+final class ProductUnavailableFailure extends Failure {
+  const new();
+}
+
+/// The promo code stopped being valid between the cart check and
+/// placing the order (expired, exhausted, or the subtotal fell
+/// below its minimum). The order can go through without it.
+final class InvalidPromoFailure extends Failure {
+  const new();
+}
+
+/// Delivery to the address's governorate is not available right
+/// now (its shipping rate is inactive).
+final class ShippingUnavailableFailure extends Failure {
+  const new();
+}
+
+/// The saved delivery address the order pointed at no longer
+/// exists, so the address needs entering again.
+final class AddressNotFoundFailure extends Failure {
+  const new();
+}

@@ -71,6 +71,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartBrowseProducts => 'تصفح المنتجات';
 
   @override
+  String get cartCheckout => 'إتمام الشراء';
+
+  @override
   String get cartDiscount => 'الخصم';
 
   @override
@@ -241,6 +244,128 @@ class AppLocalizationsAr extends AppLocalizations {
   String get catalogTitle => 'المنتجات';
 
   @override
+  String get checkoutAddressTitle => 'عنوان التوصيل';
+
+  @override
+  String get checkoutApartment => 'شقة';
+
+  @override
+  String get checkoutBuilding => 'عمارة';
+
+  @override
+  String get checkoutCashOnDelivery => 'الدفع عند الاستلام';
+
+  @override
+  String get checkoutCashOnDeliveryBody => 'ادفع كاش لما طلبك يوصلك.';
+
+  @override
+  String get checkoutCity => 'المدينة / المنطقة';
+
+  @override
+  String get checkoutCityHint => 'مثال: مدينة نصر';
+
+  @override
+  String get checkoutContinueShopping => 'كمّل تسوق';
+
+  @override
+  String checkoutDeliveryDays(int min, int max) {
+    return 'التوصيل خلال $min–$max أيام';
+  }
+
+  @override
+  String get checkoutEmptyBody =>
+      'ضيف منتجات لسلتك الأول، وبعدين ارجع كمّل الشراء.';
+
+  @override
+  String get checkoutEmptyTitle => 'مفيش حاجة تطلبها';
+
+  @override
+  String get checkoutFloor => 'الدور';
+
+  @override
+  String get checkoutGovernorate => 'المحافظة';
+
+  @override
+  String get checkoutItemsTitle => 'منتجاتك';
+
+  @override
+  String get checkoutLoadErrorTitle => 'مقدرناش نحمل صفحة الشراء';
+
+  @override
+  String get checkoutLoading => 'جاري تحميل صفحة الشراء';
+
+  @override
+  String get checkoutMapAttribution => '© مساهمو OpenStreetMap';
+
+  @override
+  String get checkoutMapHint =>
+      'حرّك الخريطة أو دوس عليها عشان تحط الدبوس على بابك.';
+
+  @override
+  String get checkoutMapPinRequired => 'حط الدبوس على مكان التوصيل الأول.';
+
+  @override
+  String get checkoutMapTitle => 'حدد مكانك على الخريطة';
+
+  @override
+  String get checkoutMapZoomIn => 'تكبير';
+
+  @override
+  String get checkoutMapZoomOut => 'تصغير';
+
+  @override
+  String get checkoutNotes => 'ملاحظات التوصيل (اختياري)';
+
+  @override
+  String get checkoutNotesHint => 'أي حاجة المندوب لازم يعرفها';
+
+  @override
+  String checkoutOrderNumber(String number) {
+    return 'رقم الطلب: $number';
+  }
+
+  @override
+  String get checkoutPaymentTitle => 'الدفع';
+
+  @override
+  String get checkoutPhone => 'رقم التليفون';
+
+  @override
+  String get checkoutPlaceOrder => 'تأكيد الطلب';
+
+  @override
+  String get checkoutPlacingOrder => 'جاري تأكيد طلبك…';
+
+  @override
+  String get checkoutRecipientName => 'اسم المستلم';
+
+  @override
+  String get checkoutShipping => 'الشحن';
+
+  @override
+  String get checkoutStreet => 'الشارع';
+
+  @override
+  String get checkoutStreetHint => 'اسم الشارع ورقمه';
+
+  @override
+  String checkoutSuccessBody(String amount) {
+    return 'طلبك اتأكد. ادفع $amount كاش لما يوصلك.';
+  }
+
+  @override
+  String get checkoutSuccessTitle => 'تم تأكيد الطلب';
+
+  @override
+  String get checkoutSummaryTitle => 'ملخص الطلب';
+
+  @override
+  String get checkoutTitle => 'إتمام الشراء';
+
+  @override
+  String get checkoutTotalToPay => 'الإجمالي عند الاستلام';
+
+  @override
   String get close => 'إغلاق';
 
   @override
@@ -273,6 +398,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emailHint => 'you@example.com';
 
   @override
+  String get failureAddressNotFound =>
+      'عنوان التوصيل ده مبقاش محفوظ. اكتبه تاني وحاول مرة كمان.';
+
+  @override
   String get failureConfiguration =>
       'النسخة دي مش متوصلة بالمتجر لسه. شغّلها بإعدادات المتجر عشان المنتجات وميزات الحساب تتحمل.';
 
@@ -285,13 +414,28 @@ class AppLocalizationsAr extends AppLocalizations {
       'أكّد إيميلك الأول: افتح الرابط اللي بعتناهولك، وبعدين سجّل دخولك.';
 
   @override
+  String get failureEmptyCart => 'سلتك فاضية، فمفيش حاجة تتطلب.';
+
+  @override
+  String get failureInsufficientStock =>
+      'بعض المنتجات مبقاش متوفر منها كمية كفاية. راجع سلتك وحاول تاني.';
+
+  @override
   String get failureInvalidCredentials => 'الإيميل أو كلمة السر غلط.';
+
+  @override
+  String get failureInvalidPromo =>
+      'كود الخصم مبقاش صالح وتمت إزالته — أكّد الطلب تاني عشان تكمل من غيره.';
 
   @override
   String get failureNetwork => 'مفيش اتصال. راجع الإنترنت وحاول تاني.';
 
   @override
   String get failureNotFound => 'المنتج ده مش متاح دلوقتي.';
+
+  @override
+  String get failureProductUnavailable =>
+      'منتج في سلتك مبقاش متاح. راجع سلتك وحاول تاني.';
 
   @override
   String get failureRateLimit => 'محاولات كتير. استنى شوية وحاول تاني.';
@@ -302,6 +446,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get failureSessionExpired => 'جلستك انتهت. سجّل دخولك تاني.';
+
+  @override
+  String get failureShippingUnavailable =>
+      'التوصيل للمحافظة دي مش متاح دلوقتي.';
 
   @override
   String get failureStockLimit => 'مفيش قطع تانية متوفرة من المنتج ده.';
@@ -341,6 +489,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeFeatured => 'منتجات مميزة';
 
   @override
+  String get homeGreeting => 'أهلاً بيك';
+
+  @override
   String get homeHeroEyebrow => 'عرض مميز';
 
   @override
@@ -351,9 +502,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeNewArrivals => 'وصل حديثاً';
-
-  @override
-  String get homeGreeting => 'أهلاً بيك';
 
   @override
   String get language => 'اللغة';
@@ -539,6 +687,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeToggleTooltip => 'تبديل الثيم';
 
   @override
+  String get validationCityRequired => 'اكتب المدينة أو المنطقة.';
+
+  @override
   String get validationConfirmRequired => 'كرّر كلمة السر.';
 
   @override
@@ -546,6 +697,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get validationEmailRequired => 'اكتب إيميلك.';
+
+  @override
+  String get validationGovernorateRequired => 'اختار المحافظة.';
 
   @override
   String get validationNameRequired => 'اكتب اسمك.';
@@ -558,6 +712,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get validationPasswordsDoNotMatch => 'كلمتا السر مش متطابقتين.';
+
+  @override
+  String get validationPhoneInvalid =>
+      'اكتب رقم موبايل مصري صحيح، مثال: 01012345678.';
+
+  @override
+  String get validationPhoneRequired =>
+      'اكتب رقم التليفون اللي المندوب يقدر يوصلك عليه.';
+
+  @override
+  String get validationStreetRequired => 'اكتب الشارع.';
 
   @override
   String get wishlistBrowseProducts => 'تصفح المنتجات';
