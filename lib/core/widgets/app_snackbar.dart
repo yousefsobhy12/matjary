@@ -3,7 +3,6 @@ import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
-import 'package:matjary/core/widgets/app_nav_bar.dart';
 
 /// What a snackbar is telling the user, which picks its icon
 /// and accent color.
@@ -51,7 +50,6 @@ void showAppSnackBar(
 }) {
   showAppSnackBarOn(
     ScaffoldMessenger.of(context),
-    bottomMargin: appSnackBarBottomMargin(context),
     message: message,
     kind: kind,
     actionLabel: actionLabel,
@@ -59,35 +57,14 @@ void showAppSnackBar(
   );
 }
 
-/// The bottom margin that lands the snackbar the same small
-/// gap above the floating bars on every screen.
-///
-/// The card's bottom edge should sit at [AppNavBar.clearance]
-/// from the screen bottom — above the nav pill in the shell,
-/// above the buy bar on the product page. But a Scaffold with
-/// a bottom bar already lifts its snackbars by that bar's
-/// whole height, so inside the shell the margin is only the
-/// remaining gap; adding the full clearance there lifted the
-/// card twice and left a slab of empty space under it, while
-/// the product page (no bottom bar) looked right.
-double appSnackBarBottomMargin(BuildContext context) {
-  final hasBottomBar =
-      Scaffold.maybeOf(context)?.widget.bottomNavigationBar != null;
-  final scaffoldLift = hasBottomBar
-      ? MediaQuery.paddingOf(context).bottom
-      : 0.0;
-  return AppNavBar.clearance(context) - scaffoldLift;
-}
-
 /// [showAppSnackBar] for a messenger captured before an await.
 ///
 /// Removing a cart line unmounts its row, so by the time the
 /// removal lands there is no mounted context left to show the
-/// confirmation from — the caller captures the messenger (and
-/// the margin) first, then shows on it.
+/// confirmation from — the caller captures the messenger
+/// first, then shows on it.
 void showAppSnackBarOn(
   ScaffoldMessengerState messenger, {
-  required double bottomMargin,
   required String message,
   AppSnackBarKind kind = AppSnackBarKind.info,
   String? actionLabel,
@@ -113,13 +90,16 @@ void showAppSnackBarOn(
         backgroundColor: Colors.transparent,
         elevation: 0,
         padding: EdgeInsets.zero,
-        margin: EdgeInsetsDirectional.fromSTEB(
+        margin: const EdgeInsetsDirectional.fromSTEB(
           AppSpacing.screen,
           0,
           AppSpacing.screen,
-          // Above the floating nav bar, which also clears the
-          // product page's floating buy bar.
-          bottomMargin,
+          // Just the gap: the hosting Scaffold already lifts
+          // the card above its bottom bar — the shell's nav
+          // bar, the product page's buy bar — so the distance
+          // above the bar is this same small gap on every
+          // screen, even after navigating between them.
+          AppSpacing.s16,
         ),
         content: _AppSnackBarContent(
           id: id,

@@ -218,19 +218,23 @@ void main() {
           ],
           theme: AppTheme.light(const Locale('en')),
           home: Scaffold(
-            // The shell's shape: the Scaffold already lifts
-            // snackbars above its bottom bar, so the margin
-            // must not add the bar's height a second time.
+            // The app's real shape: the shell Scaffold carries
+            // the nav bar and lifts snackbars above it, while
+            // each tab page has its own inner Scaffold. The
+            // margin must be only the gap, or the card is
+            // lifted twice with a slab of empty space under it.
             extendBody: true,
-            body: Builder(
-              builder: (context) => Center(
-                child: FilledButton(
-                  onPressed: () => showAppSnackBar(
-                    context,
-                    message: 'Added to cart',
-                    kind: AppSnackBarKind.success,
+            body: Scaffold(
+              body: Builder(
+                builder: (context) => Center(
+                  child: FilledButton(
+                    onPressed: () => showAppSnackBar(
+                      context,
+                      message: 'Added to cart',
+                      kind: AppSnackBarKind.success,
+                    ),
+                    child: const Text('Show'),
                   ),
-                  child: const Text('Show'),
                 ),
               ),
             ),

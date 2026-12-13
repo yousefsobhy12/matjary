@@ -40,10 +40,18 @@ class ProductDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: BlocBuilder<ProductCubit, ProductState>(
-        builder: (context, state) {
-          return Stack(
+    return BlocBuilder<ProductCubit, ProductState>(
+      builder: (context, state) {
+        // The buy bar only once the product is loaded: before
+        // that there is no price or variant to buy. It is the
+        // Scaffold's bottom bar (with the body extending behind
+        // it) so snackbars lift above it the same way they lift
+        // above the shell's nav bar.
+        final loaded =
+            state.status == ProductStatus.loaded && state.details != null;
+        return Scaffold(
+          extendBody: true,
+          body: Stack(
             fit: StackFit.expand,
             children: [
               Positioned.fill(
@@ -59,20 +67,11 @@ class ProductDetailsPage extends StatelessWidget {
                 end: 0,
                 child: _FloatingTopBar(state: state),
               ),
-              // The buy bar only once the product is loaded: before
-              // that there is no price or variant to buy.
-              if (state.status == ProductStatus.loaded &&
-                  state.details != null)
-                PositionedDirectional(
-                  bottom: 0,
-                  start: 0,
-                  end: 0,
-                  child: _BuyBar(state: state),
-                ),
             ],
-          );
-        },
-      ),
+          ),
+          bottomNavigationBar: loaded ? _BuyBar(state: state) : null,
+        );
+      },
     );
   }
 }

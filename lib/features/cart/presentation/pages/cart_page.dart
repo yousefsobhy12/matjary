@@ -229,14 +229,12 @@ class _CartLineRow extends StatelessWidget {
     // this row, so afterwards there is no mounted context left
     // to show the confirmation (or an undo) from.
     final messenger = ScaffoldMessenger.of(context);
-    final bottomMargin = appSnackBarBottomMargin(context);
     final cubit = context.read<CartCubit>();
 
     void showFailure(Failure? failure) {
       if (failure == null) return;
       showAppSnackBarOn(
         messenger,
-        bottomMargin: bottomMargin,
         message: failure.localized(l10n),
         kind: AppSnackBarKind.error,
       );
@@ -251,7 +249,6 @@ class _CartLineRow extends StatelessWidget {
       }
       showAppSnackBarOn(
         messenger,
-        bottomMargin: bottomMargin,
         message: l10n.cartRemoved,
         kind: AppSnackBarKind.success,
         actionLabel: l10n.cartUndo,
