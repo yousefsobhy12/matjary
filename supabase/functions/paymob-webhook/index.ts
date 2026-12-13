@@ -118,7 +118,9 @@ Deno.serve(async (request: Request) => {
   // Settle the latest pending attempt. If none is pending
   // (a late callback after cancellation, or a refund of an
   // already-paid attempt), record a fresh row so the outcome
-  // is never lost.
+  // is never lost. Attempts are separate transactions
+  // seconds apart, so created_at ordering is unambiguous
+  // (id is a random uuid).
   const { data: pendingRows } = await supabase
     .from("payments")
     .select("id, metadata")

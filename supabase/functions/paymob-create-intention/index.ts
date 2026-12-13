@@ -108,7 +108,9 @@ Deno.serve(async (request: Request) => {
 
   // The attempt row: reuse place_order's pending row for the
   // first attempt; a retry after a settled failure/cancel
-  // inserts a fresh row so attempts stay as history.
+  // inserts a fresh row so attempts stay as history. Attempts
+  // are separate transactions seconds apart, so created_at
+  // ordering is unambiguous (id is a random uuid).
   const { data: latestRows } = await supabase
     .from("payments")
     .select("id, status, provider_reference, metadata")

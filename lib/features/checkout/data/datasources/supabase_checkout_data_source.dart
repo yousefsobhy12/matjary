@@ -156,7 +156,10 @@ class SupabaseCheckoutDataSource implements CheckoutRemoteDataSource {
   Future<OrderPayment?> fetchPaymentState(String orderId) async {
     _userId;
     // RLS exposes only the caller's payments; the latest
-    // attempt is the one the result screen reports.
+    // attempt is the one the result screen reports. Attempts
+    // are separate transactions seconds apart, so created_at
+    // ordering is unambiguous (id is a random uuid and cannot
+    // break ties by insertion order).
     final row = await _client
         .from('payments')
         .select('status, method, amount')

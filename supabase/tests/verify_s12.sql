@@ -48,8 +48,19 @@ begin
     v_user_id, 'pending', 'card', 100, 0, 50, 150, '{}'::jsonb
   ) returning id into v_order_id;
 
-  insert into public.payments (order_id, provider, method, status, amount, provider_reference)
-  values (v_order_id, 'paymob', 'card', 'failed', 150, 'txn-verify-1');
+  -- Explicit created_at values: every row in this script
+  -- shares one transaction, so the now() default would tie
+  -- and "latest attempt" would be arbitrary. Real attempts
+  -- are separate transactions seconds apart, so their
+  -- created_at values differ and ordering by it is enough
+  -- (payments.id is a random uuid, so it cannot break ties
+  -- by insertion order).
+  insert into public.payments (
+    order_id, provider, method, status, amount, provider_reference, created_at
+  ) values (
+    v_order_id, 'paymob', 'card', 'failed', 150, 'txn-verify-1',
+    now() - interval '1 minute'
+  );
 
   begin
     insert into public.payments (order_id, provider, method, status, amount, provider_reference)
@@ -65,8 +76,9 @@ begin
     'second row with the same provider_reference'
   );
 
-  insert into public.payments (order_id, provider, method, status, amount)
-  values (v_order_id, 'paymob', 'card', 'pending', 150);
+  insert into public.payments (
+    order_id, provider, method, status, amount, created_at
+  ) values (v_order_id, 'paymob', 'card', 'pending', 150, now());
 
   select status into v_latest_status
     from public.payments

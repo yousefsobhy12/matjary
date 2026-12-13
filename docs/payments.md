@@ -62,6 +62,18 @@ setup is reproducible. `SUPABASE_URL` and
 
 ## One-time setup (project owner)
 
+Status on the live Matjary project (2026-12-13): the
+migration is applied, both Edge Functions are deployed and
+ACTIVE (`paymob-create-intention` with JWT verification on,
+`paymob-webhook` with it off), and the two integration-ID
+secrets are set. What remains for the owner is only:
+setting the three secret values (`PAYMOB_SECRET_KEY`,
+`PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`) in the Supabase
+dashboard, the Paymob dashboard callbacks in step 4, and a
+full app rebuild (step 5).
+
+For a fresh project, redo all of it:
+
 1. Apply the migration
    `supabase/migrations/20261213230001_paymob_payments.sql`
    (dashboard SQL editor, or `supabase db push` when linked),
