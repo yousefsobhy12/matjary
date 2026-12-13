@@ -13,6 +13,7 @@ import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_state.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
@@ -56,6 +57,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final TextEditingController _notesController = TextEditingController();
   bool _prefilled = false;
 
+  /// The name/phone the form was pre-filled with, so a profile
+  /// that finishes loading (or is edited) after the pre-fill can
+  /// refresh fields the customer has not typed over.
+  String _prefilledName = '';
+  String _prefilledPhone = '';
+
   @override
   void initState() {
     super.initState();
@@ -78,21 +85,52 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
-  /// Fills the form once, from the saved address when there is
-  /// one, else from the profile name/phone.
+  /// Fills the form once. The profile is the source of truth
+  /// for the recipient name and phone — editing the account
+  /// name must show up here, not the name an old saved address
+  /// was stored with. The saved address fills the location
+  /// fields, and its name/phone only when the profile has none.
+  /// Both fields stay editable, so ordering for someone else
+  /// is still one edit away.
   void _prefill(CheckoutState state) {
     if (_prefilled || state.status != CheckoutStatus.ready) return;
     _prefilled = true;
     final saved = state.savedAddress;
     final profile = context.read<AuthCubit>().state.profile;
-    _nameController.text = saved?.recipientName ?? profile?.fullName ?? '';
-    _phoneController.text = saved?.phone ?? profile?.phone ?? '';
+    _prefilledName = _firstNonEmpty(profile?.fullName, saved?.recipientName);
+    _prefilledPhone = _firstNonEmpty(profile?.phone, saved?.phone);
+    _nameController.text = _prefilledName;
+    _phoneController.text = _prefilledPhone;
     _cityController.text = saved?.city ?? '';
     _streetController.text = saved?.street ?? '';
     _buildingController.text = saved?.building ?? '';
     _floorController.text = saved?.floor ?? '';
     _apartmentController.text = saved?.apartment ?? '';
     _notesController.text = saved?.notes ?? '';
+  }
+
+  static String _firstNonEmpty(String? preferred, String? fallback) {
+    final value = preferred?.trim() ?? '';
+    return value.isNotEmpty ? value : (fallback?.trim() ?? '');
+  }
+
+  /// A profile load/edit landing after the pre-fill refreshes
+  /// the name/phone, unless the customer already typed over
+  /// them for this order.
+  void _onProfileChanged(AuthState state) {
+    if (!_prefilled) return;
+    final profile = state.profile;
+    if (profile == null) return;
+    final name = profile.fullName?.trim() ?? '';
+    if (name.isNotEmpty && _nameController.text == _prefilledName) {
+      _prefilledName = name;
+      _nameController.text = name;
+    }
+    final phone = profile.phone?.trim() ?? '';
+    if (phone.isNotEmpty && _phoneController.text == _prefilledPhone) {
+      _prefilledPhone = phone;
+      _phoneController.text = phone;
+    }
   }
 
   Future<void> _placeOrder(CheckoutState state) async {
@@ -139,43 +177,47 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.checkoutTitle)),
-      body: BlocConsumer<CheckoutCubit, CheckoutState>(
-        listenWhen: (previous, current) => previous.status != current.status,
-        listener: (context, state) => _prefill(state),
-        builder: (context, state) {
-          return switch (state.status) {
-            CheckoutStatus.loading => const _CheckoutLoading(),
-            CheckoutStatus.error => _CheckoutMessage(
-              icon: Icons.cloud_off_outlined,
-              title: l10n.checkoutLoadErrorTitle,
-              body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
-              actionLabel: l10n.retry,
-              onAction: () => unawaited(context.read<CheckoutCubit>().load()),
-            ),
-            CheckoutStatus.empty => _CheckoutMessage(
-              icon: Icons.shopping_bag_outlined,
-              title: l10n.checkoutEmptyTitle,
-              body: l10n.checkoutEmptyBody,
-              actionLabel: l10n.cartBrowseProducts,
-              onAction: () => context.go(AppRoutes.catalog),
-            ),
-            CheckoutStatus.success => _CheckoutSuccess(state: state),
-            CheckoutStatus.ready => _CheckoutForm(
-              state: state,
-              formKey: _formKey,
-              nameController: _nameController,
-              phoneController: _phoneController,
-              cityController: _cityController,
-              streetController: _streetController,
-              buildingController: _buildingController,
-              floorController: _floorController,
-              apartmentController: _apartmentController,
-              notesController: _notesController,
-              mapPickerBuilder: widget.mapPickerBuilder,
-              onPlaceOrder: () => unawaited(_placeOrder(state)),
-            ),
-          };
-        },
+      body: BlocListener<AuthCubit, AuthState>(
+        listenWhen: (previous, current) => previous.profile != current.profile,
+        listener: (context, state) => _onProfileChanged(state),
+        child: BlocConsumer<CheckoutCubit, CheckoutState>(
+          listenWhen: (previous, current) => previous.status != current.status,
+          listener: (context, state) => _prefill(state),
+          builder: (context, state) {
+            return switch (state.status) {
+              CheckoutStatus.loading => const _CheckoutLoading(),
+              CheckoutStatus.error => _CheckoutMessage(
+                icon: Icons.cloud_off_outlined,
+                title: l10n.checkoutLoadErrorTitle,
+                body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
+                actionLabel: l10n.retry,
+                onAction: () => unawaited(context.read<CheckoutCubit>().load()),
+              ),
+              CheckoutStatus.empty => _CheckoutMessage(
+                icon: Icons.shopping_bag_outlined,
+                title: l10n.checkoutEmptyTitle,
+                body: l10n.checkoutEmptyBody,
+                actionLabel: l10n.cartBrowseProducts,
+                onAction: () => context.go(AppRoutes.catalog),
+              ),
+              CheckoutStatus.success => _CheckoutSuccess(state: state),
+              CheckoutStatus.ready => _CheckoutForm(
+                state: state,
+                formKey: _formKey,
+                nameController: _nameController,
+                phoneController: _phoneController,
+                cityController: _cityController,
+                streetController: _streetController,
+                buildingController: _buildingController,
+                floorController: _floorController,
+                apartmentController: _apartmentController,
+                notesController: _notesController,
+                mapPickerBuilder: widget.mapPickerBuilder,
+                onPlaceOrder: () => unawaited(_placeOrder(state)),
+              ),
+            };
+          },
+        ),
       ),
     );
   }

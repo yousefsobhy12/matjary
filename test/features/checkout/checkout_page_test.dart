@@ -202,6 +202,38 @@ void main() {
     expect(find.text('55,065 EGP'), findsWidgets);
   });
 
+  testWidgets(
+    'edited profile name wins over the saved address recipient',
+    (tester) async {
+      // The saved address was stored under the old account name;
+      // the customer then renamed the account in the profile.
+      await setUpSignedIn(
+        savedAddress: const DeliveryAddress(
+          id: 'addr-1',
+          recipientName: 'Matjary Demo',
+          phone: '01012345678',
+          governorateCode: 'alexandria',
+          city: 'Smouha',
+          street: 'Victor Emmanuel',
+          latitude: 31.2156,
+          longitude: 29.9553,
+        ),
+      );
+      await authCubit.updateProfile(
+        fullName: 'Yousef Sobhy',
+        phone: '01098765432',
+      );
+      await pumpPage(tester);
+
+      expect(find.text('Yousef Sobhy'), findsOneWidget);
+      expect(find.text('Matjary Demo'), findsNothing);
+      expect(find.text('01098765432'), findsOneWidget);
+      // The saved address still fills the location fields.
+      expect(find.text('Smouha'), findsOneWidget);
+      expect(find.text('Victor Emmanuel'), findsOneWidget);
+    },
+  );
+
   testWidgets('empty cart shows its state, not a form', (tester) async {
     await setUpSignedIn(emptyCart: true);
     await pumpPage(tester);
