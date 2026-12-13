@@ -1,0 +1,220 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:matjary/core/errors/failure.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:matjary/features/checkout/domain/entities/checkout.dart';
+import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
+import 'package:matjary/features/checkout/presentation/cubit/checkout_state.dart';
+
+import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_cart_repository.dart';
+import '../../helpers/fake_checkout_repository.dart';
+
+void main() {
+  late FakeAuthRepository authRepository;
+  late AuthCubit authCubit;
+  late FakeCartRepository cartRepository;
+  late CartCubit cartCubit;
+  late FakeCheckoutRepository checkoutRepository;
+  late CheckoutCubit cubit;
+
+  const draft = DeliveryAddress(
+    recipientName: 'Demo Customer',
+    phone: '01012345678',
+    governorateCode: 'cairo',
+    city: 'Nasr City',
+    street: 'Abbas El Akkad',
+    latitude: 30.0511,
+    longitude: 31.3656,
+  );
+
+  Future<void> setUpSignedIn({
+    List<dynamic>? lines,
+    DeliveryAddress? savedAddress,
+    Failure? checkoutFailure,
+    Failure? placeFailure,
+  }) async {
+    authRepository = FakeAuthRepository();
+    authCubit = AuthCubit(authRepository);
+    await authRepository.signIn(
+      email: FakeAuthRepository.demoUser.email,
+      password: 'demo-password',
+    );
+    cartRepository = FakeCartRepository(
+      lines: lines == null ? [FakeCartRepository.sampleLine] : lines.cast(),
+    );
+    cartCubit = CartCubit(cartRepository, authCubit);
+    checkoutRepository = FakeCheckoutRepository(
+      savedAddress: savedAddress,
+      failure: checkoutFailure,
+      placeFailure: placeFailure,
+    );
+    cubit = CheckoutCubit(checkoutRepository, cartCubit);
+  }
+
+  group('load', () {
+    blocTest<CheckoutCubit, CheckoutState>(
+      'ready with the cheapest governorate picked by default',
+      setUp: setUpSignedIn,
+      build: () => cubit,
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        const CheckoutState(),
+        isA<CheckoutState>()
+            .having((s) => s.status, 'status', CheckoutStatus.ready)
+            .having((s) => s.rates.length, 'rates', 3)
+            .having((s) => s.governorateCode, 'governorate', 'cairo')
+            .having((s) => s.pinDropped, 'pinDropped', isFalse),
+      ],
+    );
+
+    blocTest<CheckoutCubit, CheckoutState>(
+      'saved address pre-selects its governorate and pin',
+      setUp: () =>
+          setUpSignedIn(savedAddress: FakeCheckoutRepository.sampleAddress),
+      build: () => cubit,
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        const CheckoutState(),
+        isA<CheckoutState>()
+            .having((s) => s.status, 'status', CheckoutStatus.ready)
+            .having((s) => s.governorateCode, 'governorate', 'alexandria')
+            .having((s) => s.pinDropped, 'pinDropped', isTrue)
+            .having((s) => s.latitude, 'latitude', 31.2156),
+      ],
+    );
+
+    blocTest<CheckoutCubit, CheckoutState>(
+      'empty cart is its own state, rates are not fetched',
+      setUp: () => setUpSignedIn(lines: const []),
+      build: () => cubit,
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        const CheckoutState(),
+        isA<CheckoutState>().having(
+          (s) => s.status,
+          'status',
+          CheckoutStatus.empty,
+        ),
+      ],
+    );
+
+    blocTest<CheckoutCubit, CheckoutState>(
+      'a load failure is the error state with the failure kept',
+      setUp: () => setUpSignedIn(checkoutFailure: const NetworkFailure()),
+      build: () => cubit,
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        const CheckoutState(),
+        isA<CheckoutState>()
+            .having((s) => s.status, 'status', CheckoutStatus.error)
+            .having((s) => s.failure, 'failure', const NetworkFailure()),
+      ],
+    );
+  });
+
+  group('placeOrder', () {
+    test('saves the address, places with the promo, succeeds', () async {
+      await setUpSignedIn();
+      await cubit.load();
+      await cartCubit.applyPromo('WELCOME10');
+      expect(cartCubit.state.promo?.code, 'WELCOME10');
+
+      // The RPC empties the server cart; mirror that in the
+      // fake so the cubit's refresh reads an empty cart.
+      cartRepository.lines = const [];
+      final failure = await cubit.placeOrder(draft);
+
+      expect(failure, isNull);
+      expect(checkoutRepository.saveCalls, 1);
+      expect(checkoutRepository.lastPlacedAddressId, 'addr-new');
+      expect(checkoutRepository.lastPlacedPromoCode, 'WELCOME10');
+      expect(cubit.state.status, CheckoutStatus.success);
+      expect(cubit.state.order?.shortId, '9F2C1A4B');
+      // 55,000 subtotal - 200 capped discount + 50 Cairo shipping.
+      expect(cubit.state.paidTotal, 54850);
+      // The app-wide cart mirrors the emptied server cart.
+      await Future<void>.delayed(Duration.zero);
+      expect(cartCubit.state.lines, isEmpty);
+      expect(cartCubit.state.promo, isNull);
+    });
+
+    test('a double tap places only one order', () async {
+      await setUpSignedIn();
+      await cubit.load();
+      final gate = Completer<void>();
+      checkoutRepository.gate = gate.future;
+
+      final first = cubit.placeOrder(draft);
+      final second = cubit.placeOrder(draft);
+      gate.complete();
+      await Future.wait([first, second]);
+
+      expect(checkoutRepository.placeCalls, 1);
+      expect(cubit.state.status, CheckoutStatus.success);
+    });
+
+    test('insufficient stock keeps the form and the saved address', () async {
+      await setUpSignedIn(placeFailure: const InsufficientStockFailure());
+      await cubit.load();
+
+      final failure = await cubit.placeOrder(draft);
+
+      expect(failure, const InsufficientStockFailure());
+      expect(cubit.state.status, CheckoutStatus.ready);
+      expect(cubit.state.placing, isFalse);
+      expect(cubit.state.savedAddress?.id, 'addr-new');
+    });
+
+    test('a dead promo is dropped so the retry can succeed', () async {
+      await setUpSignedIn(placeFailure: const InvalidPromoFailure());
+      await cubit.load();
+      await cartCubit.applyPromo('WELCOME10');
+      expect(cartCubit.state.promo, isNotNull);
+
+      final failure = await cubit.placeOrder(draft);
+
+      expect(failure, const InvalidPromoFailure());
+      expect(cartCubit.state.promo, isNull);
+      expect(cubit.state.status, CheckoutStatus.ready);
+    });
+
+    test('an empty-cart rejection swaps to the empty state', () async {
+      await setUpSignedIn(placeFailure: const EmptyCartFailure());
+      await cubit.load();
+
+      final failure = await cubit.placeOrder(draft);
+
+      expect(failure, const EmptyCartFailure());
+      expect(cubit.state.status, CheckoutStatus.empty);
+    });
+  });
+
+  group('governorate and pin', () {
+    test('picking a governorate moves the shipping fee', () async {
+      await setUpSignedIn();
+      await cubit.load();
+
+      cubit.selectGovernorate('alexandria');
+
+      expect(cubit.state.selectedRate?.fee, 65);
+      final totals = cubit.state.totalsFor(cartCubit.state.totals);
+      expect(totals.shippingFee, 65);
+      expect(totals.total, 55065);
+    });
+
+    test('moving the pin drops it', () async {
+      await setUpSignedIn();
+      await cubit.load();
+      expect(cubit.state.pinDropped, isFalse);
+
+      cubit.pinMoved(30.0511, 31.3656);
+
+      expect(cubit.state.pinDropped, isTrue);
+      expect(cubit.state.latitude, 30.0511);
+    });
+  });
+}

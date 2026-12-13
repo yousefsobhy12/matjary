@@ -1,0 +1,315 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:matjary/core/errors/failure.dart';
+import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/router/app_routes.dart';
+import 'package:matjary/core/theme/app_theme.dart';
+import 'package:matjary/core/widgets/app_nav_bar.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:matjary/features/checkout/domain/entities/checkout.dart';
+import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
+import 'package:matjary/features/checkout/presentation/pages/checkout_page.dart';
+import 'package:matjary/features/checkout/presentation/widgets/address_map_picker.dart';
+
+import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_cart_repository.dart';
+import '../../helpers/fake_checkout_repository.dart';
+
+/// A stand-in map: a button that drops the pin where a drag
+/// would, so the form logic is tested without real tiles.
+Widget fakeMap(
+  BuildContext context, {
+  required MapPin? initialPin,
+  required ValueChanged<MapPin> onPinMoved,
+}) {
+  return SizedBox(
+    height: 240,
+    child: Center(
+      child: FilledButton(
+        onPressed: () =>
+            onPinMoved(const MapPin(latitude: 30.0511, longitude: 31.3656)),
+        child: const Text('Drop pin'),
+      ),
+    ),
+  );
+}
+
+void main() {
+  late FakeAuthRepository authRepository;
+  late AuthCubit authCubit;
+  late FakeCartRepository cartRepository;
+  late CartCubit cartCubit;
+  late FakeCheckoutRepository checkoutRepository;
+  late CheckoutCubit checkoutCubit;
+
+  Future<void> setUpSignedIn({
+    bool emptyCart = false,
+    DeliveryAddress? savedAddress,
+    Failure? checkoutFailure,
+    Failure? placeFailure,
+    Future<void>? gate,
+  }) async {
+    authRepository = FakeAuthRepository();
+    authCubit = AuthCubit(authRepository);
+    await authRepository.signIn(
+      email: FakeAuthRepository.demoUser.email,
+      password: 'demo-password',
+    );
+    cartRepository = FakeCartRepository(
+      lines: emptyCart ? const [] : [FakeCartRepository.sampleLine],
+    );
+    cartCubit = CartCubit(cartRepository, authCubit);
+    checkoutRepository = FakeCheckoutRepository(
+      savedAddress: savedAddress,
+      failure: checkoutFailure,
+      placeFailure: placeFailure,
+      gate: gate,
+    );
+    checkoutCubit = CheckoutCubit(checkoutRepository, cartCubit);
+  }
+
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+    bool nestedShell = false,
+  }) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: authCubit),
+          BlocProvider.value(value: cartCubit),
+          BlocProvider.value(value: checkoutCubit),
+        ],
+        child: MaterialApp(
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          theme: AppTheme.light(locale),
+          darkTheme: AppTheme.dark(locale),
+          home: Builder(
+            builder: (context) {
+              final data = MediaQuery.of(context);
+              const page = CheckoutPage(mapPickerBuilder: fakeMap);
+              return MediaQuery(
+                data: data.copyWith(textScaler: TextScaler.linear(textScale)),
+                // The real app nests each page's Scaffold inside
+                // the shell Scaffold with the floating nav bar;
+                // layout tests must replicate that composition
+                // (the S10 snackbar lesson).
+                child: nestedShell
+                    ? Scaffold(
+                        extendBody: true,
+                        bottomNavigationBar: AppNavBar(
+                          currentTab: AppNavTab.cart,
+                          onTabSelected: (_) {},
+                          cartCount: 1,
+                        ),
+                        body: page,
+                      )
+                    : page,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// Scrolls the form list until [finder] is visible. The
+  /// scrollable is named explicitly: the text fields carry
+  /// their own inner scrollables, so the default finder is
+  /// ambiguous on this screen.
+  Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> fillForm(WidgetTester tester) async {
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Recipient name'),
+      'Demo Customer',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone number'),
+      '01012345678',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'City / area'),
+      'Nasr City',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Street address'),
+      'Abbas El Akkad',
+    );
+    await scrollTo(tester, find.text('Drop pin'));
+    await tester.tap(find.text('Drop pin'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows address, map, COD, items and totals', (tester) async {
+    await setUpSignedIn();
+    await pumpPage(tester);
+
+    expect(find.text('Checkout'), findsWidgets);
+    expect(find.text('Delivery address'), findsOneWidget);
+    expect(find.text('Pin your location'), findsOneWidget);
+    await scrollTo(tester, find.text('Cash on delivery'));
+    expect(find.text('Cash on delivery'), findsOneWidget);
+    await scrollTo(tester, find.text('Order summary'));
+    expect(find.text('Subtotal'), findsOneWidget);
+    expect(find.text('Shipping'), findsOneWidget);
+    // 55,000 + 50 Cairo shipping, quoted in the pinned bar.
+    expect(find.text('Total to pay on delivery'), findsOneWidget);
+    expect(find.text('55,050 EGP'), findsWidgets);
+    expect(find.text('Place order'), findsOneWidget);
+  });
+
+  testWidgets('Arabic form with RTL totals', (tester) async {
+    await setUpSignedIn();
+    await pumpPage(tester, locale: const Locale('ar'));
+
+    expect(find.text('إتمام الشراء'), findsWidgets);
+    expect(find.text('عنوان التوصيل'), findsOneWidget);
+    expect(find.text('المحافظة'), findsOneWidget);
+    await scrollTo(tester, find.text('الدفع عند الاستلام'));
+    expect(find.text('الدفع عند الاستلام'), findsOneWidget);
+    expect(find.text('تأكيد الطلب'), findsOneWidget);
+  });
+
+  testWidgets('saved address pre-fills the form and pin', (tester) async {
+    await setUpSignedIn(savedAddress: FakeCheckoutRepository.sampleAddress);
+    await pumpPage(tester);
+
+    expect(find.text('Smouha'), findsOneWidget);
+    expect(find.text('Victor Emmanuel'), findsOneWidget);
+    await scrollTo(tester, find.text('31.21560, 29.95530'));
+    expect(find.text('31.21560, 29.95530'), findsOneWidget);
+    // Alexandria shipping: 55,000 + 65.
+    expect(find.text('55,065 EGP'), findsWidgets);
+  });
+
+  testWidgets('empty cart shows its state, not a form', (tester) async {
+    await setUpSignedIn(emptyCart: true);
+    await pumpPage(tester);
+
+    expect(find.text('Nothing to check out'), findsOneWidget);
+    expect(find.text('Browse products'), findsOneWidget);
+    expect(find.text('Place order'), findsNothing);
+  });
+
+  testWidgets('load error shows retry and recovers', (tester) async {
+    await setUpSignedIn(checkoutFailure: const NetworkFailure());
+    await pumpPage(tester);
+
+    expect(find.text('We could not load checkout'), findsOneWidget);
+    checkoutRepository.failure = null;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delivery address'), findsOneWidget);
+  });
+
+  testWidgets('validation stops an empty form and a missing pin', (
+    tester,
+  ) async {
+    await setUpSignedIn();
+    await pumpPage(tester);
+
+    // The profile pre-fills name and phone; clear the name so
+    // the required-field validation is what stops the order.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Recipient name'),
+      '',
+    );
+    await tester.tap(find.text('Place order'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your name.'), findsOneWidget);
+    expect(checkoutRepository.placeCalls, 0);
+
+    await fillForm(tester);
+    // Undo the pin drop by reloading: the pin is required.
+    await checkoutCubit.load();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Place order'));
+    // Not pumpAndSettle: that would wait the snackbar out.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      find.text('Drop the pin on your delivery location first.'),
+      findsOneWidget,
+    );
+    expect(checkoutRepository.placeCalls, 0);
+  });
+
+  testWidgets('placing an order shows the success screen', (tester) async {
+    await setUpSignedIn();
+    await pumpPage(tester);
+    await fillForm(tester);
+
+    await tester.tap(find.text('Place order'));
+    await tester.pumpAndSettle();
+
+    expect(checkoutRepository.saveCalls, 1);
+    expect(checkoutRepository.lastSavedAddress?.city, 'Nasr City');
+    expect(checkoutRepository.lastSavedAddress?.latitude, 30.0511);
+    expect(checkoutRepository.placeCalls, 1);
+    expect(find.text('Order placed'), findsOneWidget);
+    expect(find.text('Order number: 9F2C1A4B'), findsOneWidget);
+    expect(find.textContaining('55,050 EGP'), findsOneWidget);
+    expect(find.text('Continue shopping'), findsOneWidget);
+  });
+
+  testWidgets('a placement failure is explained over the form', (tester) async {
+    await setUpSignedIn(placeFailure: const InsufficientStockFailure());
+    await pumpPage(tester);
+    await fillForm(tester);
+
+    await tester.tap(find.text('Place order'));
+    // Not pumpAndSettle: that would wait the snackbar out.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.textContaining('no longer have enough stock'), findsOneWidget);
+    expect(find.text('Place order'), findsOneWidget);
+  });
+
+  for (final locale in [const Locale('en'), const Locale('ar')]) {
+    for (final scale in [1.3, 1.5]) {
+      testWidgets('no overflow at text scale $scale (${locale.languageCode}) '
+          'inside the shell scaffold', (tester) async {
+        await setUpSignedIn(savedAddress: FakeCheckoutRepository.sampleAddress);
+        await pumpPage(
+          tester,
+          locale: locale,
+          textScale: scale,
+          nestedShell: true,
+        );
+
+        // Scroll the whole form so every section lays out at
+        // this scale; any overflow throws and fails the test.
+        await scrollTo(
+          tester,
+          find.text(
+            locale.languageCode == 'ar' ? 'ملخص الطلب' : 'Order summary',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+}

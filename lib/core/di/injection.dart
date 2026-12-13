@@ -17,6 +17,10 @@ import 'package:matjary/features/catalog/data/datasources/supabase_catalog_data_
 import 'package:matjary/features/catalog/data/repositories/catalog_repository_impl.dart';
 import 'package:matjary/features/catalog/domain/repositories/catalog_repository.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
+import 'package:matjary/features/checkout/data/datasources/supabase_checkout_data_source.dart';
+import 'package:matjary/features/checkout/data/repositories/checkout_repository_impl.dart';
+import 'package:matjary/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/home/domain/usecases/get_home_content.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
 import 'package:matjary/features/product/data/datasources/supabase_product_data_source.dart';
@@ -49,6 +53,7 @@ Future<void> configureDependencies({
   ProductRepository? productRepository,
   WishlistRepository? wishlistRepository,
   CartRepository? cartRepository,
+  CheckoutRepository? checkoutRepository,
   bool supabaseInitialized = false,
 }) async {
   getIt
@@ -138,6 +143,21 @@ Future<void> configureDependencies({
     )
     // A factory: each home page owns its cubit and its load.
     ..registerFactory<HomeCubit>(() => HomeCubit(getIt<GetHomeContent>()))
+    ..registerLazySingleton<CheckoutRepository>(
+      () =>
+          checkoutRepository ??
+          CheckoutRepositoryImpl(
+            supabaseInitialized
+                ? SupabaseCheckoutDataSource(Supabase.instance.client)
+                : null,
+          ),
+    )
+    // A factory per checkout visit, so a half-filled form
+    // never leaks into the next one. It reads the app-wide
+    // cart cubit for lines, totals and the applied promo.
+    ..registerFactory<CheckoutCubit>(
+      () => CheckoutCubit(getIt<CheckoutRepository>(), getIt<CartCubit>()),
+    )
     // A factory per product visit, so variant selection never
     // leaks between products.
     ..registerFactoryParam<ProductCubit, String, void>(
@@ -153,6 +173,7 @@ Future<void> configureDependencies({
         createHomeCubit: getIt.call,
         createProductCubit: (productId) =>
             getIt<ProductCubit>(param1: productId),
+        createCheckoutCubit: getIt.call,
       ),
     );
 }

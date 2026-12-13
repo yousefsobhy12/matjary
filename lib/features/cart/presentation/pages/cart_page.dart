@@ -30,9 +30,8 @@ import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart
 /// location — so there is no guest state here, only loading,
 /// empty, error, and the list itself.
 ///
-/// Checkout is not here yet: it lands with S11 (address, map
-/// pin, shipping and order confirmation). There is deliberately
-/// no checkout button that goes nowhere.
+/// The summary's checkout button pushes the checkout screen
+/// (address, map pin, shipping and order confirmation).
 class CartPage extends StatefulWidget {
   const new({super.key});
 
@@ -689,6 +688,19 @@ class _CartSummaryState extends State<_CartSummary> {
             l10n.cartTotal,
             formatEgpPrice(totals.total, l10n),
             bold: true,
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              // Inert while a quantity write or promo check is
+              // in flight, so checkout never opens on totals
+              // that are about to change under it.
+              onPressed: state.updatingIds.isNotEmpty || state.promoApplying
+                  ? null
+                  : () => context.push(AppRoutes.checkout),
+              child: Text(l10n.cartCheckout),
+            ),
           ),
         ],
       ),

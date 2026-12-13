@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The store backend (Supabase) and the OpenStreetMap
+         tiles both need the network in release builds too;
+         the debug/profile manifests only cover development. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="matjary"
         android:name="${applicationName}"

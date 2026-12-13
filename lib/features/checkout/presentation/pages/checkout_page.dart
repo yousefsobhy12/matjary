@@ -1,0 +1,854 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:matjary/core/errors/failure_message.dart';
+import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/router/app_routes.dart';
+import 'package:matjary/core/theme/app_colors.dart';
+import 'package:matjary/core/theme/app_radius.dart';
+import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/utils/price_formatter.dart';
+import 'package:matjary/core/widgets/app_snackbar.dart';
+import 'package:matjary/core/widgets/entrance_animation.dart';
+import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:matjary/features/cart/presentation/cubit/cart_state.dart';
+import 'package:matjary/features/checkout/domain/entities/checkout.dart';
+import 'package:matjary/features/checkout/presentation/checkout_validators.dart';
+import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
+import 'package:matjary/features/checkout/presentation/cubit/checkout_state.dart';
+import 'package:matjary/features/checkout/presentation/widgets/address_map_picker.dart';
+
+/// The checkout screen, outside the shell like product details:
+/// delivery address with a map pin, the governorate shipping
+/// fee, cash on delivery, and the order summary. Confirming
+/// saves the address and places the order through the
+/// `place_order` RPC, which recomputes every amount
+/// server-side — the totals here are display only.
+///
+/// Guests never reach this screen (the router sends them to
+/// sign-in with a return location), and an empty cart gets its
+/// own state instead of a form that cannot be submitted.
+/// Card/wallet payment is S12 and order tracking is S13, so
+/// neither shows a button here that goes nowhere.
+class CheckoutPage extends StatefulWidget {
+  const new({this.mapPickerBuilder = buildOsmAddressMapPicker, super.key});
+
+  /// The map behind the pin picker. Injectable so tests stand
+  /// a fake in for the real tiles.
+  final AddressMapPickerBuilder mapPickerBuilder;
+
+  @override
+  State<CheckoutPage> createState() => _CheckoutPageState();
+}
+
+class _CheckoutPageState extends State<CheckoutPage> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+  final TextEditingController _streetController = TextEditingController();
+  final TextEditingController _buildingController = TextEditingController();
+  final TextEditingController _floorController = TextEditingController();
+  final TextEditingController _apartmentController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
+  bool _prefilled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(context.read<CheckoutCubit>().load());
+    });
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _cityController.dispose();
+    _streetController.dispose();
+    _buildingController.dispose();
+    _floorController.dispose();
+    _apartmentController.dispose();
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  /// Fills the form once, from the saved address when there is
+  /// one, else from the profile name/phone.
+  void _prefill(CheckoutState state) {
+    if (_prefilled || state.status != CheckoutStatus.ready) return;
+    _prefilled = true;
+    final saved = state.savedAddress;
+    final profile = context.read<AuthCubit>().state.profile;
+    _nameController.text = saved?.recipientName ?? profile?.fullName ?? '';
+    _phoneController.text = saved?.phone ?? profile?.phone ?? '';
+    _cityController.text = saved?.city ?? '';
+    _streetController.text = saved?.street ?? '';
+    _buildingController.text = saved?.building ?? '';
+    _floorController.text = saved?.floor ?? '';
+    _apartmentController.text = saved?.apartment ?? '';
+    _notesController.text = saved?.notes ?? '';
+  }
+
+  Future<void> _placeOrder(CheckoutState state) async {
+    final l10n = context.l10n;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!state.pinDropped) {
+      showAppSnackBar(
+        context,
+        message: l10n.checkoutMapPinRequired,
+        kind: AppSnackBarKind.error,
+      );
+      return;
+    }
+    final address = DeliveryAddress(
+      id: state.savedAddress?.id,
+      recipientName: _nameController.text,
+      phone: _phoneController.text,
+      governorateCode: state.governorateCode ?? '',
+      city: _cityController.text,
+      street: _streetController.text,
+      building: _buildingController.text,
+      floor: _floorController.text,
+      apartment: _apartmentController.text,
+      notes: _notesController.text,
+      latitude: state.latitude,
+      longitude: state.longitude,
+    );
+    final failure = await context.read<CheckoutCubit>().placeOrder(address);
+    if (!mounted || failure == null) return;
+    // An empty cart swaps the whole screen to its empty state;
+    // a snackbar over it would only repeat the message.
+    if (context.read<CheckoutCubit>().state.status == CheckoutStatus.empty) {
+      return;
+    }
+    showAppSnackBar(
+      context,
+      message: failure.localized(l10n),
+      kind: AppSnackBarKind.error,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.checkoutTitle)),
+      body: BlocConsumer<CheckoutCubit, CheckoutState>(
+        listenWhen: (previous, current) => previous.status != current.status,
+        listener: (context, state) => _prefill(state),
+        builder: (context, state) {
+          return switch (state.status) {
+            CheckoutStatus.loading => const _CheckoutLoading(),
+            CheckoutStatus.error => _CheckoutMessage(
+              icon: Icons.cloud_off_outlined,
+              title: l10n.checkoutLoadErrorTitle,
+              body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
+              actionLabel: l10n.retry,
+              onAction: () => unawaited(context.read<CheckoutCubit>().load()),
+            ),
+            CheckoutStatus.empty => _CheckoutMessage(
+              icon: Icons.shopping_bag_outlined,
+              title: l10n.checkoutEmptyTitle,
+              body: l10n.checkoutEmptyBody,
+              actionLabel: l10n.cartBrowseProducts,
+              onAction: () => context.go(AppRoutes.catalog),
+            ),
+            CheckoutStatus.success => _CheckoutSuccess(state: state),
+            CheckoutStatus.ready => _CheckoutForm(
+              state: state,
+              formKey: _formKey,
+              nameController: _nameController,
+              phoneController: _phoneController,
+              cityController: _cityController,
+              streetController: _streetController,
+              buildingController: _buildingController,
+              floorController: _floorController,
+              apartmentController: _apartmentController,
+              notesController: _notesController,
+              mapPickerBuilder: widget.mapPickerBuilder,
+              onPlaceOrder: () => unawaited(_placeOrder(state)),
+            ),
+          };
+        },
+      ),
+    );
+  }
+}
+
+/// The ready form: address, map pin, payment, items and the
+/// summary, with the payable total and confirm button pinned
+/// under the scroll like the cart summary.
+class _CheckoutForm extends StatelessWidget {
+  const new({
+    required this.state,
+    required this.formKey,
+    required this.nameController,
+    required this.phoneController,
+    required this.cityController,
+    required this.streetController,
+    required this.buildingController,
+    required this.floorController,
+    required this.apartmentController,
+    required this.notesController,
+    required this.mapPickerBuilder,
+    required this.onPlaceOrder,
+  });
+
+  final CheckoutState state;
+  final GlobalKey<FormState> formKey;
+  final TextEditingController nameController;
+  final TextEditingController phoneController;
+  final TextEditingController cityController;
+  final TextEditingController streetController;
+  final TextEditingController buildingController;
+  final TextEditingController floorController;
+  final TextEditingController apartmentController;
+  final TextEditingController notesController;
+  final AddressMapPickerBuilder mapPickerBuilder;
+  final VoidCallback onPlaceOrder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final rate = state.selectedRate;
+    return BlocBuilder<CartCubit, CartState>(
+      builder: (context, cart) {
+        final totals = state.totalsFor(cart.totals);
+        return Column(
+          children: [
+            Expanded(
+              child: Form(
+                key: formKey,
+                child: ListView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.screen,
+                    AppSpacing.s8,
+                    AppSpacing.screen,
+                    AppSpacing.s24,
+                  ),
+                  children: [
+                    _SectionTitle(l10n.checkoutAddressTitle),
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: nameController,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.name],
+                      decoration: InputDecoration(
+                        labelText: l10n.checkoutRecipientName,
+                        hintText: l10n.fullNameHint,
+                      ),
+                      validator: (value) =>
+                          CheckoutValidators.recipientName(l10n, value),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: phoneController,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.telephoneNumber],
+                      decoration: InputDecoration(
+                        labelText: l10n.checkoutPhone,
+                        hintText: l10n.phoneHint,
+                      ),
+                      validator: (value) =>
+                          CheckoutValidators.phone(l10n, value),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    DropdownButtonFormField<String>(
+                      initialValue: state.governorateCode,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.checkoutGovernorate,
+                      ),
+                      items: [
+                        for (final option in state.rates)
+                          DropdownMenuItem(
+                            value: option.governorateCode,
+                            child: Text(
+                              '${option.nameFor(isArabic: isArabic)} · '
+                              '${formatEgpPrice(option.fee, l10n)}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: state.placing
+                          ? null
+                          : (value) {
+                              if (value == null) return;
+                              context.read<CheckoutCubit>().selectGovernorate(
+                                value,
+                              );
+                            },
+                      validator: (value) =>
+                          CheckoutValidators.governorate(l10n, value),
+                    ),
+                    if (rate != null) ...[
+                      const SizedBox(height: AppSpacing.s8),
+                      Text(
+                        l10n.checkoutDeliveryDays(
+                          rate.minDeliveryDays,
+                          rate.maxDeliveryDays,
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: context.colors.textSecondary),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: cityController,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: l10n.checkoutCity,
+                        hintText: l10n.checkoutCityHint,
+                      ),
+                      validator: (value) =>
+                          CheckoutValidators.city(l10n, value),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: streetController,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: l10n.checkoutStreet,
+                        hintText: l10n.checkoutStreetHint,
+                      ),
+                      validator: (value) =>
+                          CheckoutValidators.street(l10n, value),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: buildingController,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: l10n.checkoutBuilding,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.s12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: floorController,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: l10n.checkoutFloor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.s12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: apartmentController,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: l10n.checkoutApartment,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.s24),
+                    _SectionTitle(l10n.checkoutMapTitle),
+                    const SizedBox(height: AppSpacing.s8),
+                    Text(
+                      l10n.checkoutMapHint,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: context.colors.textSecondary),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    mapPickerBuilder(
+                      context,
+                      initialPin: state.savedAddress?.hasPin ?? false
+                          ? MapPin(
+                              latitude: state.savedAddress!.latitude!,
+                              longitude: state.savedAddress!.longitude!,
+                            )
+                          : null,
+                      onPinMoved: (pin) => context
+                          .read<CheckoutCubit>()
+                          .pinMoved(pin.latitude, pin.longitude),
+                    ),
+                    if (state.pinDropped &&
+                        state.latitude != null &&
+                        state.longitude != null) ...[
+                      const SizedBox(height: AppSpacing.s8),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          '${state.latitude!.toStringAsFixed(5)}, '
+                          '${state.longitude!.toStringAsFixed(5)}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: context.colors.textSecondary),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.s12),
+                    TextFormField(
+                      controller: notesController,
+                      textInputAction: TextInputAction.done,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        labelText: l10n.checkoutNotes,
+                        hintText: l10n.checkoutNotesHint,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s24),
+                    _SectionTitle(l10n.checkoutPaymentTitle),
+                    const SizedBox(height: AppSpacing.s12),
+                    const _CashOnDeliveryCard(),
+                    const SizedBox(height: AppSpacing.s24),
+                    _SectionTitle(l10n.checkoutItemsTitle),
+                    const SizedBox(height: AppSpacing.s12),
+                    for (final line in cart.lines)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          bottom: AppSpacing.s8,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${line.product.nameFor(isArabic: isArabic)}'
+                                ' × ${line.quantity}',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodyLarge,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.s12),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: Text(
+                                  formatEgpPrice(line.lineTotal, l10n),
+                                  softWrap: false,
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: AppSpacing.s16),
+                    _SectionTitle(l10n.checkoutSummaryTitle),
+                    const SizedBox(height: AppSpacing.s4),
+                    _SummaryRow(
+                      label: l10n.cartSubtotal,
+                      value: formatEgpPrice(totals.subtotal, l10n),
+                    ),
+                    if (cart.promo != null)
+                      _SummaryRow(
+                        label: '${l10n.cartDiscount} (${cart.promo!.code})',
+                        value:
+                            '- ${formatEgpPrice(totals.discountAmount, l10n)}',
+                        valueColor: context.colors.textAccent,
+                      ),
+                    _SummaryRow(
+                      label: l10n.checkoutShipping,
+                      value: formatEgpPrice(totals.shippingFee, l10n),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            _PlaceOrderBar(
+              total: totals.total,
+              placing: state.placing,
+              onPlaceOrder: onPlaceOrder,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const new(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return EntranceAnimation(
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+}
+
+/// Cash on delivery, the one payment method until Paymob
+/// lands in S12. Shown as a selected card, not a choice with
+/// dead alternatives.
+class _CashOnDeliveryCard extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: colors.primary, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.payments_outlined, color: colors.textAccent),
+          const SizedBox(width: AppSpacing.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.checkoutCashOnDelivery,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: AppSpacing.s4),
+                Text(
+                  l10n.checkoutCashOnDeliveryBody,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.s12),
+          Icon(Icons.check_circle, color: colors.textAccent),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const new({required this.label, required this.value, this.valueColor});
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: AppSpacing.s8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyLarge,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                value,
+                softWrap: false,
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(fontWeight: FontWeight.w700, color: valueColor),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The pinned bottom bar: the payable total and the confirm
+/// button. While the order is placing the button shows a
+/// spinner and stays inert, so it cannot be double-tapped.
+class _PlaceOrderBar extends StatelessWidget {
+  const new({
+    required this.total,
+    required this.placing,
+    required this.onPlaceOrder,
+  });
+
+  final double total;
+  final bool placing;
+  final VoidCallback onPlaceOrder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    return Container(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.screen,
+        AppSpacing.s16,
+        AppSpacing.screen,
+        AppSpacing.s16 + MediaQuery.paddingOf(context).bottom,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(
+          top: BorderSide(color: colors.outline.withValues(alpha: 0.16)),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.checkoutTotalToPay,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    formatEgpPrice(total, l10n),
+                    softWrap: false,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: placing ? null : onPlaceOrder,
+              child: placing
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: AppSpacing.s12),
+                        Flexible(
+                          child: Text(
+                            l10n.checkoutPlacingOrder,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Text(l10n.checkoutPlaceOrder),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The placed order: confirmation, the short order number and
+/// what to pay on delivery, with ways back into the store.
+/// Order history and tracking arrive with S13, so there is no
+/// button here promising them yet.
+class _CheckoutSuccess extends StatelessWidget {
+  const new({required this.state});
+
+  final CheckoutState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.screen),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.check_circle_outline,
+                size: 44,
+                color: colors.textAccent,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s20),
+            Text(
+              l10n.checkoutSuccessTitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            if (state.order != null)
+              Text(
+                l10n.checkoutOrderNumber(state.order!.shortId),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              l10n.checkoutSuccessBody(
+                formatEgpPrice(state.paidTotal ?? 0, l10n),
+              ),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.s24),
+            FilledButton(
+              onPressed: () => context.go(AppRoutes.catalog),
+              child: Text(l10n.checkoutContinueShopping),
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            TextButton(
+              onPressed: () => context.go(AppRoutes.home),
+              child: Text(l10n.backToHome),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Skeleton in the shape of the form, so the layout does not
+/// jump when the rates and saved address arrive.
+class _CheckoutLoading extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    Widget block({required double height}) {
+      return Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: colors.surfaceMuted,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+      );
+    }
+
+    return Semantics(
+      label: context.l10n.checkoutLoading,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsetsDirectional.all(AppSpacing.screen),
+          children: [
+            block(height: 24),
+            const SizedBox(height: AppSpacing.s16),
+            block(height: 56),
+            const SizedBox(height: AppSpacing.s12),
+            block(height: 56),
+            const SizedBox(height: AppSpacing.s12),
+            block(height: 56),
+            const SizedBox(height: AppSpacing.s24),
+            block(height: 240),
+            const SizedBox(height: AppSpacing.s24),
+            block(height: 80),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One centered message for the empty and error states, in the
+/// same quiet language as the cart's.
+class _CheckoutMessage extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final actionLabel = this.actionLabel;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.screen),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: colors.surfaceMuted,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 40, color: colors.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.s20),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.textSecondary),
+            ),
+            if (actionLabel != null) ...[
+              const SizedBox(height: AppSpacing.s20),
+              FilledButton(onPressed: onAction, child: Text(actionLabel)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -86,6 +86,8 @@ void main() {
     // 55,000 x 1 + 32,000 x 2 = 119,000.
     expect(find.text('119,000 EGP'), findsWidgets);
     expect(find.text('Total'), findsOneWidget);
+    // S11: the summary carries the checkout button.
+    expect(find.text('Checkout'), findsOneWidget);
   });
 
   testWidgets('shows the Arabic title, names and totals', (tester) async {

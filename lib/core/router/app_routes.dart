@@ -13,6 +13,10 @@ abstract final class AppRoutes {
   // to that tab.
   static const product = '/product/:id';
 
+  // Checkout also lives outside the shell: it is a focused
+  // form pushed from the cart, and back returns to the cart.
+  static const checkout = '/checkout';
+
   /// The details location for one product.
   static String productLocation(String productId) =>
       '/product/${Uri.encodeComponent(productId)}';
@@ -23,9 +27,10 @@ abstract final class AppRoutes {
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
 
-  /// Tabs that need a signed-in account. Home, catalog and profile
+  /// Paths that need a signed-in account. Home, catalog and profile
   /// stay open to guests (profile shows the sign-in prompt there).
-  static const Set<String> protectedPaths = {wishlist, cart};
+  /// Checkout is protected like the cart it orders from.
+  static const Set<String> protectedPaths = {wishlist, cart, checkout};
 
   static const Set<String> authPaths = {
     login,
