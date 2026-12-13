@@ -1,0 +1,13 @@
+# Matjary Supabase configuration (functions only for now; the
+# schema lives in supabase/migrations/).
+#
+# paymob-create-intention is called by the signed-in app, so
+# the platform verifies the user JWT before it runs.
+# paymob-webhook is called by Paymob's servers, which have no
+# Supabase JWT: JWT verification is off and the function
+# authenticates every callback with the Paymob HMAC instead.
+[functions.paymob-create-intention]
+verify_jwt = true
+
+[functions.paymob-webhook]
+verify_jwt = false
