@@ -20,8 +20,10 @@ import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/checkout/data/datasources/supabase_checkout_data_source.dart';
 import 'package:matjary/features/checkout/data/repositories/checkout_repository_impl.dart';
 import 'package:matjary/features/checkout/data/services/geolocator_current_location_service.dart';
+import 'package:matjary/features/checkout/data/services/paymob_payment_gateway.dart';
 import 'package:matjary/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
+import 'package:matjary/features/checkout/domain/services/payment_gateway.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/home/domain/usecases/get_home_content.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
@@ -57,6 +59,7 @@ Future<void> configureDependencies({
   CartRepository? cartRepository,
   CheckoutRepository? checkoutRepository,
   CurrentLocationService? currentLocationService,
+  PaymentGateway? paymentGateway,
   bool supabaseInitialized = false,
 }) async {
   getIt
@@ -121,19 +124,13 @@ Future<void> configureDependencies({
           ),
     )
     ..registerLazySingleton<CartCubit>(
-      () => CartCubit(
-        getIt<CartRepository>(),
-        getIt<AuthCubit>(),
-      ),
+      () => CartCubit(getIt<CartRepository>(), getIt<AuthCubit>()),
     )
     // App-wide like the auth cubit: the hearts on home, catalog
     // and product cards read the same saved ids the tab shows.
     // It loads lazily on first use, not at startup.
     ..registerLazySingleton<WishlistCubit>(
-      () => WishlistCubit(
-        getIt<WishlistRepository>(),
-        getIt<AuthCubit>(),
-      ),
+      () => WishlistCubit(getIt<WishlistRepository>(), getIt<AuthCubit>()),
     )
     // App-wide like the auth cubit: the home search bar and
     // category tiles drive the same catalog the tab shows. It
@@ -158,11 +155,18 @@ Future<void> configureDependencies({
     ..registerLazySingleton<CurrentLocationService>(
       () => currentLocationService ?? const GeolocatorCurrentLocationService(),
     )
+    ..registerLazySingleton<PaymentGateway>(
+      () => paymentGateway ?? PaymobPaymentGateway(),
+    )
     // A factory per checkout visit, so a half-filled form
     // never leaks into the next one. It reads the app-wide
     // cart cubit for lines, totals and the applied promo.
     ..registerFactory<CheckoutCubit>(
-      () => CheckoutCubit(getIt<CheckoutRepository>(), getIt<CartCubit>()),
+      () => CheckoutCubit(
+        getIt<CheckoutRepository>(),
+        getIt<CartCubit>(),
+        paymentGateway: getIt<PaymentGateway>(),
+      ),
     )
     // A factory per product visit, so variant selection never
     // leaks between products.

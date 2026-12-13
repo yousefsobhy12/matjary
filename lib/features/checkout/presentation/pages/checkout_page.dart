@@ -34,8 +34,10 @@ import 'package:matjary/features/checkout/presentation/widgets/address_map_picke
 /// Guests never reach this screen (the router sends them to
 /// sign-in with a return location), and an empty cart gets its
 /// own state instead of a form that cannot be submitted.
-/// Card/wallet payment is S12 and order tracking is S13, so
-/// neither shows a button here that goes nowhere.
+/// Paying online hands over to the payment result screen,
+/// which only calls the order paid once the Paymob webhook
+/// has settled it in the backend. Order tracking is S13, so
+/// it shows no button here that goes nowhere.
 class CheckoutPage extends StatefulWidget {
   const new({
     this.mapPickerBuilder = buildOsmAddressMapPicker,
@@ -462,7 +464,51 @@ class _CheckoutForm extends StatelessWidget {
                     const SizedBox(height: AppSpacing.s24),
                     _SectionTitle(l10n.checkoutPaymentTitle),
                     const SizedBox(height: AppSpacing.s12),
-                    const _CashOnDeliveryCard(),
+                    _PaymentMethodCard(
+                      icon: Icons.payments_outlined,
+                      title: l10n.checkoutCashOnDelivery,
+                      body: l10n.checkoutCashOnDeliveryBody,
+                      selected:
+                          state.paymentMethod ==
+                          CheckoutPaymentMethod.cashOnDelivery,
+                      onTap: state.placing
+                          ? null
+                          : () => context
+                                .read<CheckoutCubit>()
+                                .selectPaymentMethod(
+                                  CheckoutPaymentMethod.cashOnDelivery,
+                                ),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    _PaymentMethodCard(
+                      icon: Icons.credit_card_outlined,
+                      title: l10n.checkoutPayCard,
+                      body: l10n.checkoutPayCardBody,
+                      selected:
+                          state.paymentMethod == CheckoutPaymentMethod.card,
+                      onTap: state.placing
+                          ? null
+                          : () => context
+                                .read<CheckoutCubit>()
+                                .selectPaymentMethod(
+                                  CheckoutPaymentMethod.card,
+                                ),
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    _PaymentMethodCard(
+                      icon: Icons.account_balance_wallet_outlined,
+                      title: l10n.checkoutPayWallet,
+                      body: l10n.checkoutPayWalletBody,
+                      selected:
+                          state.paymentMethod == CheckoutPaymentMethod.wallet,
+                      onTap: state.placing
+                          ? null
+                          : () => context
+                                .read<CheckoutCubit>()
+                                .selectPaymentMethod(
+                                  CheckoutPaymentMethod.wallet,
+                                ),
+                    ),
                     const SizedBox(height: AppSpacing.s24),
                     _SectionTitle(l10n.checkoutItemsTitle),
                     const SizedBox(height: AppSpacing.s12),
@@ -523,6 +569,7 @@ class _CheckoutForm extends StatelessWidget {
             _PlaceOrderBar(
               total: totals.total,
               placing: state.placing,
+              payOnline: state.paymentMethod.isPaymob,
               onPlaceOrder: onPlaceOrder,
             ),
           ],
@@ -549,48 +596,83 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// Cash on delivery, the one payment method until Paymob
-/// lands in S12. Shown as a selected card, not a choice with
-/// dead alternatives.
-class _CashOnDeliveryCard extends StatelessWidget {
-  const new();
+/// One selectable payment method: cash on delivery, or
+/// Paymob by card or mobile wallet. The picked card carries
+/// the primary border and check, like the selected variant
+/// on product details; the rest stay quiet.
+class _PaymentMethodCard extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final bool selected;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final colors = context.colors;
-    return Container(
-      padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-      decoration: BoxDecoration(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: title,
+      child: Material(
         color: colors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: colors.primary, width: 1.5),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.payments_outlined, color: colors.textAccent),
-          const SizedBox(width: AppSpacing.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: Container(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(
+                color: selected
+                    ? colors.primary
+                    : colors.outline.withValues(alpha: 0.24),
+                width: selected ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
               children: [
-                Text(
-                  l10n.checkoutCashOnDelivery,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                Icon(
+                  icon,
+                  color: selected ? colors.textAccent : colors.textSecondary,
                 ),
-                const SizedBox(height: AppSpacing.s4),
-                Text(
-                  l10n.checkoutCashOnDeliveryBody,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: colors.textSecondary),
+                const SizedBox(width: AppSpacing.s12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: AppSpacing.s4),
+                      Text(
+                        body,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s12),
+                Icon(
+                  selected ? Icons.check_circle : Icons.radio_button_unchecked,
+                  color: selected ? colors.textAccent : colors.textSecondary,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.s12),
-          Icon(Icons.check_circle, color: colors.textAccent),
-        ],
+        ),
       ),
     );
   }
@@ -641,11 +723,16 @@ class _PlaceOrderBar extends StatelessWidget {
   const new({
     required this.total,
     required this.placing,
+    required this.payOnline,
     required this.onPlaceOrder,
   });
 
   final double total;
   final bool placing;
+
+  /// Online payment is picked: the total is paid now through
+  /// Paymob, not in cash on delivery, and the bar says so.
+  final bool payOnline;
   final VoidCallback onPlaceOrder;
 
   @override
@@ -679,7 +766,7 @@ class _PlaceOrderBar extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.checkoutTotalToPay,
+                  payOnline ? l10n.checkoutTotal : l10n.checkoutTotalToPay,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                   overflow: TextOverflow.ellipsis,

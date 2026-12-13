@@ -37,6 +37,13 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_map: ^8.4.0
+  # Official Paymob Flutter SDK (git-only, no pub.dev release).
+  # Pinned to a commit so builds are reproducible; see
+  # docs/payments.md before bumping it.
+  flutter_paymob_sdk:
+    git:
+      url: https://github.com/PaymobAccept/flutter_sdk.git
+      ref: b24c58bfdc2c05337da5665f7be1c4d687212136
   fpdart: ^1.2.0
   geolocator: ^14.2.0
   get_it: ^9.3.0

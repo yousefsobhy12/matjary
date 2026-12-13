@@ -10,6 +10,7 @@ import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
 import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
+import 'package:matjary/features/checkout/domain/services/payment_gateway.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/checkout/presentation/pages/checkout_page.dart';
 import 'package:matjary/features/checkout/presentation/widgets/address_map_picker.dart';
@@ -18,6 +19,7 @@ import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_cart_repository.dart';
 import '../../helpers/fake_checkout_repository.dart';
 import '../../helpers/fake_current_location_service.dart';
+import '../../helpers/fake_payment_gateway.dart';
 
 /// A stand-in map: a button that drops the pin where a drag
 /// would, so the form logic is tested without real tiles.
@@ -56,6 +58,7 @@ void main() {
   late FakeCheckoutRepository checkoutRepository;
   late CheckoutCubit checkoutCubit;
   late FakeCurrentLocationService locationService;
+  late FakePaymentGateway paymentGateway;
 
   Future<void> setUpSignedIn({
     bool emptyCart = false,
@@ -63,6 +66,8 @@ void main() {
     Failure? checkoutFailure,
     Failure? placeFailure,
     Future<void>? gate,
+    List<OrderPayment?>? paymentStates,
+    PaymentGatewayOutcome gatewayOutcome = PaymentGatewayOutcome.success,
   }) async {
     authRepository = FakeAuthRepository();
     authCubit = AuthCubit(authRepository);
@@ -79,8 +84,16 @@ void main() {
       failure: checkoutFailure,
       placeFailure: placeFailure,
       gate: gate,
+      paymentStates: paymentStates,
     );
-    checkoutCubit = CheckoutCubit(checkoutRepository, cartCubit);
+    paymentGateway = FakePaymentGateway(outcome: gatewayOutcome);
+    checkoutCubit = CheckoutCubit(
+      checkoutRepository,
+      cartCubit,
+      paymentGateway: paymentGateway,
+      pollInterval: Duration.zero,
+      pollAttempts: 3,
+    );
     locationService = FakeCurrentLocationService();
   }
 
@@ -376,4 +389,131 @@ void main() {
       });
     }
   }
+
+  group('online payment', () {
+    const paidCard = OrderPayment(
+      status: OrderPaymentStatus.paid,
+      method: CheckoutPaymentMethod.card,
+      amount: 55050,
+    );
+    const pendingCard = OrderPayment(
+      status: OrderPaymentStatus.pending,
+      method: CheckoutPaymentMethod.card,
+      amount: 55050,
+    );
+    const failedCard = OrderPayment(
+      status: OrderPaymentStatus.failed,
+      method: CheckoutPaymentMethod.card,
+      amount: 55050,
+    );
+
+    testWidgets('picking card or wallet moves the total wording', (
+      tester,
+    ) async {
+      await setUpSignedIn();
+      await pumpPage(tester);
+
+      await scrollTo(tester, find.text('Card (Visa / Mastercard)'));
+      expect(find.text('Mobile wallet'), findsOneWidget);
+      expect(find.text('Total to pay on delivery'), findsOneWidget);
+
+      await tester.tap(find.text('Card (Visa / Mastercard)'));
+      await tester.pumpAndSettle();
+      expect(checkoutCubit.state.paymentMethod, CheckoutPaymentMethod.card);
+      expect(find.text('Total'), findsOneWidget);
+      expect(find.text('Total to pay on delivery'), findsNothing);
+
+      await scrollTo(tester, find.text('Mobile wallet'));
+      await tester.tap(find.text('Mobile wallet'));
+      await tester.pumpAndSettle();
+      expect(checkoutCubit.state.paymentMethod, CheckoutPaymentMethod.wallet);
+    });
+
+    testWidgets('Arabic payment methods', (tester) async {
+      await setUpSignedIn();
+      await pumpPage(tester, locale: const Locale('ar'));
+
+      await scrollTo(tester, find.text('كارت (فيزا / ماستركارد)'));
+      expect(find.text('محفظة موبايل'), findsOneWidget);
+      await tester.tap(find.text('محفظة موبايل'));
+      await tester.pumpAndSettle();
+      expect(checkoutCubit.state.paymentMethod, CheckoutPaymentMethod.wallet);
+      expect(find.text('الإجمالي'), findsOneWidget);
+    });
+
+    testWidgets('paying by card ends on the paid success screen', (
+      tester,
+    ) async {
+      await setUpSignedIn(paymentStates: [pendingCard, paidCard]);
+      await pumpPage(tester);
+      await fillForm(tester);
+      await scrollTo(tester, find.text('Card (Visa / Mastercard)'));
+      await tester.tap(find.text('Card (Visa / Mastercard)'));
+      await tester.pumpAndSettle();
+      cartRepository.lines = const [];
+
+      await tester.tap(find.text('Place order'));
+      await tester.pumpAndSettle();
+
+      expect(checkoutRepository.lastPlacedMethod, CheckoutPaymentMethod.card);
+      expect(paymentGateway.payCalls, 1);
+      expect(find.text('Order placed'), findsOneWidget);
+      expect(find.textContaining('is confirmed'), findsOneWidget);
+      expect(find.textContaining('55,050 EGP'), findsOneWidget);
+    });
+
+    testWidgets('a failed payment offers paying again', (tester) async {
+      await setUpSignedIn(
+        paymentStates: [failedCard, paidCard],
+        gatewayOutcome: PaymentGatewayOutcome.failure,
+      );
+      await pumpPage(tester);
+      await fillForm(tester);
+      await scrollTo(tester, find.text('Card (Visa / Mastercard)'));
+      await tester.tap(find.text('Card (Visa / Mastercard)'));
+      await tester.pumpAndSettle();
+      cartRepository.lines = const [];
+
+      await tester.tap(find.text('Place order'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Payment did not go through'), findsOneWidget);
+      expect(find.text('Pay again'), findsOneWidget);
+      expect(find.text('Order placed'), findsNothing);
+
+      paymentGateway.outcome = PaymentGatewayOutcome.success;
+      await tester.tap(find.text('Pay again'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Order placed'), findsOneWidget);
+      expect(checkoutRepository.placeCalls, 1);
+      expect(paymentGateway.payCalls, 2);
+    });
+
+    testWidgets('unconfirmed payment checks again before retrying', (
+      tester,
+    ) async {
+      await setUpSignedIn(
+        paymentStates: [pendingCard, pendingCard, pendingCard, paidCard],
+      );
+      await pumpPage(tester);
+      await fillForm(tester);
+      await scrollTo(tester, find.text('Card (Visa / Mastercard)'));
+      await tester.tap(find.text('Card (Visa / Mastercard)'));
+      await tester.pumpAndSettle();
+      cartRepository.lines = const [];
+
+      await tester.tap(find.text('Place order'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Still confirming your payment'), findsOneWidget);
+      expect(find.text('Check again'), findsOneWidget);
+
+      await tester.tap(find.text('Check again'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Order placed'), findsOneWidget);
+      expect(paymentGateway.payCalls, 1);
+    });
+  });
 }
