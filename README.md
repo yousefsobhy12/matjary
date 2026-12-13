@@ -16,10 +16,15 @@ search, category, price, availability and rating filters, sorting,
 and pagination, and product details with an image gallery, variant
 picker (price and stock follow the chosen variant), rating, and
 similar products, plus an account-saved wishlist with hearts on
-every product card, and an account-saved cart with quantities, a
+every product card, an account-saved cart with quantities, a
 promo code validated by the backend, and a floating buy bar on the
-product page. The checkout, payment, and order tracking are
-planned in later sessions and are not implemented yet.
+product page, and checkout: a delivery address form pre-filled
+from the account's saved address, a map pin on OpenStreetMap,
+shipping fees by governorate, cash on delivery, and order
+confirmation through the `place_order` RPC, which recomputes
+prices, stock, discount and shipping server-side. Card/wallet
+payment (Paymob test mode) and order tracking are planned in
+later sessions and are not implemented yet.
 
 ## Tech stack
 
@@ -29,6 +34,8 @@ planned in later sessions and are not implemented yet.
 - Navigation: `go_router`
 - Error handling: `fpdart` (`Either<Failure, T>`)
 - Backend: Supabase (Auth, Postgres with RLS, Storage)
+- Maps: OpenStreetMap tiles via `flutter_map` (no API key),
+  behind a picker abstraction a paid provider can replace
 - Product images: `cached_network_image` (disk-cached)
 - Tests: `bloc_test`, `mocktail`
 - Lints: `very_good_analysis`
