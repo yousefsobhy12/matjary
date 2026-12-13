@@ -5,6 +5,8 @@ import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/widgets/app_snackbar.dart';
+import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
 
 /// A point on the delivery map, in the app's own terms. The
 /// checkout never sees a map package's coordinate type, so the
@@ -29,6 +31,7 @@ typedef AddressMapPickerBuilder = Widget Function(
   BuildContext context, {
   required MapPin? initialPin,
   required ValueChanged<MapPin> onPinMoved,
+  required CurrentLocationService locationService,
 });
 
 /// The OpenStreetMap pin picker: free tiles, no API key, with
@@ -39,9 +42,17 @@ typedef AddressMapPickerBuilder = Widget Function(
 /// there). It is the pattern delivery apps use because the
 /// finger never covers the exact door being picked.
 class OsmAddressMapPicker extends StatefulWidget {
-  const new({required this.onPinMoved, this.initialPin, super.key});
+  const new({
+    required this.onPinMoved,
+    required this.locationService,
+    this.initialPin,
+    super.key,
+  });
 
   final MapPin? initialPin;
+
+  /// Behind the my-location button; faked in tests.
+  final CurrentLocationService locationService;
 
   /// Fires when the customer drags or taps the map — never for
   /// the opening view, so an untouched map is not a dropped pin.
@@ -170,6 +181,14 @@ class _OsmAddressMapPickerState extends State<OsmAddressMapPicker> {
                     tooltip: l10n.checkoutMapZoomOut,
                     onPressed: () => _zoomBy(-1),
                   ),
+                  const SizedBox(height: AppSpacing.s8),
+                  MyLocationButton(
+                    locationService: widget.locationService,
+                    onLocated: (pin) {
+                      _controller.move(LatLng(pin.latitude, pin.longitude), 16);
+                      widget.onPinMoved(pin);
+                    },
+                  ),
                 ],
               ),
             ),
@@ -214,6 +233,99 @@ Widget buildOsmAddressMapPicker(
   BuildContext context, {
   required MapPin? initialPin,
   required ValueChanged<MapPin> onPinMoved,
+  required CurrentLocationService locationService,
 }) {
-  return OsmAddressMapPicker(initialPin: initialPin, onPinMoved: onPinMoved);
+  return OsmAddressMapPicker(
+    initialPin: initialPin,
+    onPinMoved: onPinMoved,
+    locationService: locationService,
+  );
+}
+
+/// The target button on the map: one tap asks for the device
+/// location (permission included) and hands the pin back.
+/// Every failure is a localized snackbar and the manual pin
+/// stays the fallback, so there is no dead end; a permanently
+/// denied permission or a switched-off service offers the
+/// system settings that can fix it.
+class MyLocationButton extends StatefulWidget {
+  const new({
+    required this.locationService,
+    required this.onLocated,
+    super.key,
+  });
+
+  final CurrentLocationService locationService;
+  final ValueChanged<MapPin> onLocated;
+
+  @override
+  State<MyLocationButton> createState() => _MyLocationButtonState();
+}
+
+class _MyLocationButtonState extends State<MyLocationButton> {
+  bool _locating = false;
+
+  Future<void> _locate() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    final result = await widget.locationService.currentLocation();
+    if (!mounted) return;
+    setState(() => _locating = false);
+    final l10n = context.l10n;
+    switch (result) {
+      case CurrentLocationSuccess(:final latitude, :final longitude):
+        widget.onLocated(MapPin(latitude: latitude, longitude: longitude));
+      case CurrentLocationError(:final failure):
+        final (message, action) = switch (failure) {
+          CurrentLocationFailure.serviceDisabled => (
+            l10n.checkoutLocationServiceOff,
+            widget.locationService.openLocationSettings,
+          ),
+          CurrentLocationFailure.permissionDenied => (
+            l10n.checkoutLocationPermissionDenied,
+            null,
+          ),
+          CurrentLocationFailure.permissionDeniedForever => (
+            l10n.checkoutLocationPermissionDeniedForever,
+            widget.locationService.openAppSettings,
+          ),
+          CurrentLocationFailure.unavailable => (
+            l10n.checkoutLocationUnavailable,
+            null,
+          ),
+        };
+        showAppSnackBar(
+          context,
+          message: message,
+          kind: AppSnackBarKind.error,
+          actionLabel: action == null
+              ? null
+              : l10n.checkoutLocationOpenSettings,
+          onAction: action,
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Material(
+      color: colors.surface,
+      shape: const CircleBorder(),
+      elevation: 2,
+      child: IconButton(
+        icon: _locating
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.my_location, size: 20),
+        tooltip: context.l10n.checkoutMapMyLocation,
+        onPressed: _locating ? null : _locate,
+        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+        padding: EdgeInsets.zero,
+      ),
+    );
+  }
 }

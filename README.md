@@ -19,7 +19,9 @@ similar products, plus an account-saved wishlist with hearts on
 every product card, an account-saved cart with quantities, a
 promo code validated by the backend, and a floating buy bar on the
 product page, and checkout: a delivery address form pre-filled
-from the account's saved address, a map pin on OpenStreetMap,
+from the account's saved address, a map pin on OpenStreetMap
+(with a my-location button that asks for location permission
+only when tapped; the pin can always be dropped manually),
 shipping fees by governorate, cash on delivery, and order
 confirmation through the `place_order` RPC, which recomputes
 prices, stock, discount and shipping server-side. Card/wallet
@@ -35,7 +37,9 @@ later sessions and are not implemented yet.
 - Error handling: `fpdart` (`Either<Failure, T>`)
 - Backend: Supabase (Auth, Postgres with RLS, Storage)
 - Maps: OpenStreetMap tiles via `flutter_map` (no API key),
-  behind a picker abstraction a paid provider can replace
+  behind a picker abstraction a paid provider can replace;
+  current location via `geolocator`, behind a service
+  interface tests can fake
 - Product images: `cached_network_image` (disk-cached)
 - Tests: `bloc_test`, `mocktail`
 - Lints: `very_good_analysis`

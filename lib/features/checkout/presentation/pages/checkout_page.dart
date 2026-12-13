@@ -16,7 +16,9 @@ import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_state.dart';
+import 'package:matjary/features/checkout/data/services/geolocator_current_location_service.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
+import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
 import 'package:matjary/features/checkout/presentation/checkout_validators.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_state.dart';
@@ -35,11 +37,19 @@ import 'package:matjary/features/checkout/presentation/widgets/address_map_picke
 /// Card/wallet payment is S12 and order tracking is S13, so
 /// neither shows a button here that goes nowhere.
 class CheckoutPage extends StatefulWidget {
-  const new({this.mapPickerBuilder = buildOsmAddressMapPicker, super.key});
+  const new({
+    this.mapPickerBuilder = buildOsmAddressMapPicker,
+    this.locationService = const GeolocatorCurrentLocationService(),
+    super.key,
+  });
 
   /// The map behind the pin picker. Injectable so tests stand
   /// a fake in for the real tiles.
   final AddressMapPickerBuilder mapPickerBuilder;
+
+  /// Behind the map's my-location button. Injectable so tests
+  /// fake the GPS/permission flow.
+  final CurrentLocationService locationService;
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -213,6 +223,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 apartmentController: _apartmentController,
                 notesController: _notesController,
                 mapPickerBuilder: widget.mapPickerBuilder,
+                locationService: widget.locationService,
                 onPlaceOrder: () => unawaited(_placeOrder(state)),
               ),
             };
@@ -239,6 +250,7 @@ class _CheckoutForm extends StatelessWidget {
     required this.apartmentController,
     required this.notesController,
     required this.mapPickerBuilder,
+    required this.locationService,
     required this.onPlaceOrder,
   });
 
@@ -253,6 +265,7 @@ class _CheckoutForm extends StatelessWidget {
   final TextEditingController apartmentController;
   final TextEditingController notesController;
   final AddressMapPickerBuilder mapPickerBuilder;
+  final CurrentLocationService locationService;
   final VoidCallback onPlaceOrder;
 
   @override
@@ -419,6 +432,7 @@ class _CheckoutForm extends StatelessWidget {
                       onPinMoved: (pin) => context
                           .read<CheckoutCubit>()
                           .pinMoved(pin.latitude, pin.longitude),
+                      locationService: locationService,
                     ),
                     if (state.pinDropped &&
                         state.latitude != null &&

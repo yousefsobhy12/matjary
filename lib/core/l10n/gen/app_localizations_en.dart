@@ -291,11 +291,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutLoading => 'Loading checkout';
 
   @override
+  String get checkoutLocationOpenSettings => 'Open settings';
+
+  @override
+  String get checkoutLocationPermissionDenied =>
+      'Location permission denied. You can still drop the pin manually.';
+
+  @override
+  String get checkoutLocationPermissionDeniedForever =>
+      'Location permission is blocked. Allow it in settings, or drop the pin manually.';
+
+  @override
+  String get checkoutLocationServiceOff =>
+      'Location is off. Turn it on, or drop the pin manually.';
+
+  @override
+  String get checkoutLocationUnavailable =>
+      'Could not get your location. Try again, or drop the pin manually.';
+
+  @override
   String get checkoutMapAttribution => '© OpenStreetMap contributors';
 
   @override
   String get checkoutMapHint =>
-      'Drag the map or tap it to drop the pin on your door.';
+      'Drag the map, tap it, or use my location to drop the pin on your door.';
+
+  @override
+  String get checkoutMapMyLocation => 'My location';
 
   @override
   String get checkoutMapPinRequired =>

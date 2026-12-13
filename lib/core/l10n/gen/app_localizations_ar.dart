@@ -295,11 +295,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutLoading => 'جاري تحميل صفحة الشراء';
 
   @override
+  String get checkoutLocationOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get checkoutLocationPermissionDenied =>
+      'رفضت إذن الموقع. لسه تقدر تحط الدبوس بنفسك على الخريطة.';
+
+  @override
+  String get checkoutLocationPermissionDeniedForever =>
+      'إذن الموقع محظور. اسمح بيه من الإعدادات، أو حط الدبوس بنفسك على الخريطة.';
+
+  @override
+  String get checkoutLocationServiceOff =>
+      'الموقع مقفول. شغّله، أو حط الدبوس بنفسك على الخريطة.';
+
+  @override
+  String get checkoutLocationUnavailable =>
+      'مقدرناش نجيب موقعك. حاول تاني، أو حط الدبوس بنفسك على الخريطة.';
+
+  @override
   String get checkoutMapAttribution => '© مساهمو OpenStreetMap';
 
   @override
   String get checkoutMapHint =>
-      'حرّك الخريطة أو دوس عليها عشان تحط الدبوس على بابك.';
+      'حرّك الخريطة أو دوس عليها أو استخدم موقعي الحالي عشان تحط الدبوس على بابك.';
+
+  @override
+  String get checkoutMapMyLocation => 'موقعي الحالي';
 
   @override
   String get checkoutMapPinRequired => 'حط الدبوس على مكان التوصيل الأول.';

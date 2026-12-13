@@ -14,6 +14,7 @@ import 'package:matjary/features/auth/presentation/pages/register_page.dart';
 import 'package:matjary/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:matjary/features/cart/presentation/pages/cart_page.dart';
 import 'package:matjary/features/catalog/presentation/pages/catalog_page.dart';
+import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/checkout/presentation/pages/checkout_page.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
@@ -32,6 +33,7 @@ GoRouter createAppRouter(
   required HomeCubit Function() createHomeCubit,
   required ProductCubit Function(String productId) createProductCubit,
   required CheckoutCubit Function() createCheckoutCubit,
+  CurrentLocationService? currentLocationService,
 }) {
   return GoRouter(
     initialLocation: AppRoutes.home,
@@ -68,7 +70,9 @@ GoRouter createAppRouter(
         path: AppRoutes.checkout,
         builder: (context, state) => BlocProvider(
           create: (context) => createCheckoutCubit(),
-          child: const CheckoutPage(),
+          child: currentLocationService == null
+              ? const CheckoutPage()
+              : CheckoutPage(locationService: currentLocationService),
         ),
       ),
       GoRoute(

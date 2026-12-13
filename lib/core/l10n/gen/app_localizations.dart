@@ -590,6 +590,36 @@ abstract class AppLocalizations {
   /// **'Loading checkout'**
   String get checkoutLoading;
 
+  /// No description provided for @checkoutLocationOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get checkoutLocationOpenSettings;
+
+  /// No description provided for @checkoutLocationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied. You can still drop the pin manually.'**
+  String get checkoutLocationPermissionDenied;
+
+  /// No description provided for @checkoutLocationPermissionDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Allow it in settings, or drop the pin manually.'**
+  String get checkoutLocationPermissionDeniedForever;
+
+  /// No description provided for @checkoutLocationServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off. Turn it on, or drop the pin manually.'**
+  String get checkoutLocationServiceOff;
+
+  /// No description provided for @checkoutLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get your location. Try again, or drop the pin manually.'**
+  String get checkoutLocationUnavailable;
+
   /// No description provided for @checkoutMapAttribution.
   ///
   /// In en, this message translates to:
@@ -599,8 +629,14 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutMapHint.
   ///
   /// In en, this message translates to:
-  /// **'Drag the map or tap it to drop the pin on your door.'**
+  /// **'Drag the map, tap it, or use my location to drop the pin on your door.'**
   String get checkoutMapHint;
+
+  /// No description provided for @checkoutMapMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get checkoutMapMyLocation;
 
   /// No description provided for @checkoutMapPinRequired.
   ///

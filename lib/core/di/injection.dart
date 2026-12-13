@@ -19,7 +19,9 @@ import 'package:matjary/features/catalog/domain/repositories/catalog_repository.
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/checkout/data/datasources/supabase_checkout_data_source.dart';
 import 'package:matjary/features/checkout/data/repositories/checkout_repository_impl.dart';
+import 'package:matjary/features/checkout/data/services/geolocator_current_location_service.dart';
 import 'package:matjary/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/home/domain/usecases/get_home_content.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
@@ -54,6 +56,7 @@ Future<void> configureDependencies({
   WishlistRepository? wishlistRepository,
   CartRepository? cartRepository,
   CheckoutRepository? checkoutRepository,
+  CurrentLocationService? currentLocationService,
   bool supabaseInitialized = false,
 }) async {
   getIt
@@ -152,6 +155,9 @@ Future<void> configureDependencies({
                 : null,
           ),
     )
+    ..registerLazySingleton<CurrentLocationService>(
+      () => currentLocationService ?? const GeolocatorCurrentLocationService(),
+    )
     // A factory per checkout visit, so a half-filled form
     // never leaks into the next one. It reads the app-wide
     // cart cubit for lines, totals and the applied promo.
@@ -174,6 +180,7 @@ Future<void> configureDependencies({
         createProductCubit: (productId) =>
             getIt<ProductCubit>(param1: productId),
         createCheckoutCubit: getIt.call,
+        currentLocationService: getIt<CurrentLocationService>(),
       ),
     );
 }

@@ -9,6 +9,7 @@ import 'package:matjary/core/widgets/app_nav_bar.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
+import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/checkout/presentation/pages/checkout_page.dart';
 import 'package:matjary/features/checkout/presentation/widgets/address_map_picker.dart';
@@ -16,6 +17,7 @@ import 'package:matjary/features/checkout/presentation/widgets/address_map_picke
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_cart_repository.dart';
 import '../../helpers/fake_checkout_repository.dart';
+import '../../helpers/fake_current_location_service.dart';
 
 /// A stand-in map: a button that drops the pin where a drag
 /// would, so the form logic is tested without real tiles.
@@ -23,14 +25,24 @@ Widget fakeMap(
   BuildContext context, {
   required MapPin? initialPin,
   required ValueChanged<MapPin> onPinMoved,
+  required CurrentLocationService locationService,
 }) {
   return SizedBox(
     height: 240,
     child: Center(
-      child: FilledButton(
-        onPressed: () =>
-            onPinMoved(const MapPin(latitude: 30.0511, longitude: 31.3656)),
-        child: const Text('Drop pin'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton(
+            onPressed: () =>
+                onPinMoved(const MapPin(latitude: 30.0511, longitude: 31.3656)),
+            child: const Text('Drop pin'),
+          ),
+          MyLocationButton(
+            locationService: locationService,
+            onLocated: onPinMoved,
+          ),
+        ],
       ),
     ),
   );
@@ -43,6 +55,7 @@ void main() {
   late CartCubit cartCubit;
   late FakeCheckoutRepository checkoutRepository;
   late CheckoutCubit checkoutCubit;
+  late FakeCurrentLocationService locationService;
 
   Future<void> setUpSignedIn({
     bool emptyCart = false,
@@ -68,6 +81,7 @@ void main() {
       gate: gate,
     );
     checkoutCubit = CheckoutCubit(checkoutRepository, cartCubit);
+    locationService = FakeCurrentLocationService();
   }
 
   Future<void> pumpPage(
@@ -98,7 +112,10 @@ void main() {
           home: Builder(
             builder: (context) {
               final data = MediaQuery.of(context);
-              const page = CheckoutPage(mapPickerBuilder: fakeMap);
+              final page = CheckoutPage(
+                mapPickerBuilder: fakeMap,
+                locationService: locationService,
+              );
               return MediaQuery(
                 data: data.copyWith(textScaler: TextScaler.linear(textScale)),
                 // The real app nests each page's Scaffold inside
@@ -202,37 +219,52 @@ void main() {
     expect(find.text('55,065 EGP'), findsWidgets);
   });
 
-  testWidgets(
-    'edited profile name wins over the saved address recipient',
-    (tester) async {
-      // The saved address was stored under the old account name;
-      // the customer then renamed the account in the profile.
-      await setUpSignedIn(
-        savedAddress: const DeliveryAddress(
-          id: 'addr-1',
-          recipientName: 'Matjary Demo',
-          phone: '01012345678',
-          governorateCode: 'alexandria',
-          city: 'Smouha',
-          street: 'Victor Emmanuel',
-          latitude: 31.2156,
-          longitude: 29.9553,
-        ),
-      );
-      await authCubit.updateProfile(
-        fullName: 'Yousef Sobhy',
-        phone: '01098765432',
-      );
-      await pumpPage(tester);
+  testWidgets('edited profile name wins over the saved address recipient', (
+    tester,
+  ) async {
+    // The saved address was stored under the old account name;
+    // the customer then renamed the account in the profile.
+    await setUpSignedIn(
+      savedAddress: const DeliveryAddress(
+        id: 'addr-1',
+        recipientName: 'Matjary Demo',
+        phone: '01012345678',
+        governorateCode: 'alexandria',
+        city: 'Smouha',
+        street: 'Victor Emmanuel',
+        latitude: 31.2156,
+        longitude: 29.9553,
+      ),
+    );
+    await authCubit.updateProfile(
+      fullName: 'Yousef Sobhy',
+      phone: '01098765432',
+    );
+    await pumpPage(tester);
 
-      expect(find.text('Yousef Sobhy'), findsOneWidget);
-      expect(find.text('Matjary Demo'), findsNothing);
-      expect(find.text('01098765432'), findsOneWidget);
-      // The saved address still fills the location fields.
-      expect(find.text('Smouha'), findsOneWidget);
-      expect(find.text('Victor Emmanuel'), findsOneWidget);
-    },
-  );
+    expect(find.text('Yousef Sobhy'), findsOneWidget);
+    expect(find.text('Matjary Demo'), findsNothing);
+    expect(find.text('01098765432'), findsOneWidget);
+    // The saved address still fills the location fields.
+    expect(find.text('Smouha'), findsOneWidget);
+    expect(find.text('Victor Emmanuel'), findsOneWidget);
+  });
+
+  testWidgets('my location drops the pin at the current coordinates', (
+    tester,
+  ) async {
+    await setUpSignedIn();
+    await pumpPage(tester);
+
+    await scrollTo(tester, find.byIcon(Icons.my_location));
+    await tester.tap(find.byIcon(Icons.my_location));
+    await tester.pumpAndSettle();
+
+    expect(checkoutCubit.state.pinDropped, isTrue);
+    expect(checkoutCubit.state.latitude, 30.0511);
+    expect(checkoutCubit.state.longitude, 31.3656);
+    expect(find.text('30.05110, 31.36560'), findsOneWidget);
+  });
 
   testWidgets('empty cart shows its state, not a form', (tester) async {
     await setUpSignedIn(emptyCart: true);
