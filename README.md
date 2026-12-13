@@ -24,9 +24,14 @@ from the account's saved address, a map pin on OpenStreetMap
 only when tapped; the pin can always be dropped manually),
 shipping fees by governorate, cash on delivery, and order
 confirmation through the `place_order` RPC, which recomputes
-prices, stock, discount and shipping server-side. Card/wallet
-payment (Paymob test mode) and order tracking are planned in
-later sessions and are not implemented yet.
+prices, stock, discount and shipping server-side, and online
+payment by card or mobile wallet through Paymob in test mode:
+a Supabase Edge Function creates the payment intention with
+the secret key, the official Paymob SDK opens its payment
+screen, and an HMAC-verified webhook — never the screen's own
+result — settles the order (see `docs/payments.md`). Order
+tracking is planned in a later session and is not implemented
+yet.
 
 ## Tech stack
 
@@ -41,6 +46,9 @@ later sessions and are not implemented yet.
   current location via `geolocator`, behind a service
   interface tests can fake
 - Product images: `cached_network_image` (disk-cached)
+- Payments: Paymob Flutter SDK (git dependency, pinned) with
+  Supabase Edge Functions for intention creation and the
+  settlement webhook; secrets live only in function secrets
 - Tests: `bloc_test`, `mocktail`
 - Lints: `very_good_analysis`
 

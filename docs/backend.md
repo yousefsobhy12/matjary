@@ -22,6 +22,8 @@ Migrations live in `supabase/migrations/` and run in filename order:
 | `20261209190002_rls_grants.sql` | RLS enablement, policies, explicit grants |
 | `20261209190003_rpcs.sql` | `place_order`, `cancel_order`, `validate_promo_code` |
 | `20261209190004_storage_realtime.sql` | Public `product-images` bucket + read policy, realtime for `orders` and `delivery_tracking` |
+| `20261210180001_search_normalization.sql` | Arabic/English search normalization columns and indexes |
+| `20261213230001_paymob_payments.sql` | Unique Paymob transaction reference (webhook idempotency) and latest-attempt index |
 
 Enums: `order_status` (`pending`, `confirmed`, `preparing`, `shipped`,
 `delivered`, `cancelled`), `payment_method` (`cash_on_delivery`, `card`,
@@ -46,7 +48,7 @@ Arabic + English pairs):
 | `promo_codes` | Discount codes — never exposed to clients (see RLS) |
 | `orders` | Orders with server-computed totals and a `shipping_address` jsonb snapshot |
 | `order_items` | Bought-item snapshots (names, variant labels, `unit_price`); product/variant FKs are `on delete set null` so history survives catalog deletions |
-| `payments` | One pending payment per order at placement (`cash_on_delivery` or `paymob` provider) |
+| `payments` | One pending payment per order at placement (`cash_on_delivery` or `paymob` provider); online retries add attempt rows, settled only by the Paymob webhook (see `docs/payments.md`) |
 | `delivery_tracking` | One tracking row per order (courier, coordinates, ETA); realtime-enabled |
 
 Stock model: `products.stock` is **total** availability. A variant order
