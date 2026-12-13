@@ -9,7 +9,23 @@ import 'package:matjary/features/checkout/domain/usecases/calculate_checkout_tot
 /// and the placed order. Placing is a flag on the form state,
 /// not its own status, so the form stays visible (and inert)
 /// while the order goes through.
-enum CheckoutStatus { loading, ready, empty, error, success }
+enum CheckoutStatus { loading, ready, empty, error, payment, success }
+
+/// Where an online payment stands on the result screen.
+/// [opening] is creating the session / showing the Paymob
+/// screen, [verifying] is polling the `payments` table for
+/// the webhook's verdict, and the rest are the honest end
+/// states that screen explains (with a retry where one can
+/// help). Paid is not a phase: it moves to the success
+/// status like a cash-on-delivery order.
+enum CheckoutPaymentPhase {
+  opening,
+  verifying,
+  failed,
+  cancelled,
+  pending,
+  unavailable,
+}
 
 class CheckoutState extends Equatable {
   const new({
@@ -24,6 +40,9 @@ class CheckoutState extends Equatable {
     this.failure,
     this.order,
     this.paidTotal,
+    this.paymentMethod = CheckoutPaymentMethod.cashOnDelivery,
+    this.paymentPhase = CheckoutPaymentPhase.opening,
+    this.paidOnline = false,
   });
 
   final CheckoutStatus status;
@@ -63,6 +82,19 @@ class CheckoutState extends Equatable {
   /// it after the lines are gone.
   final double? paidTotal;
 
+  /// The picked payment method: cash on delivery, or Paymob
+  /// by card or wallet. Recorded on the order by
+  /// `place_order`, so it cannot change after placing.
+  final CheckoutPaymentMethod paymentMethod;
+
+  /// The online payment's phase, on the payment status.
+  final CheckoutPaymentPhase paymentPhase;
+
+  /// The success status was reached by a webhook-confirmed
+  /// online payment, not cash on delivery — the success
+  /// screen words the amount differently.
+  final bool paidOnline;
+
   ShippingRate? get selectedRate {
     for (final rate in rates) {
       if (rate.governorateCode == governorateCode) return rate;
@@ -85,6 +117,9 @@ class CheckoutState extends Equatable {
     Failure? failure,
     PlacedOrder? order,
     double? paidTotal,
+    CheckoutPaymentMethod? paymentMethod,
+    CheckoutPaymentPhase? paymentPhase,
+    bool? paidOnline,
     bool clearFailure = false,
   }) {
     return CheckoutState(
@@ -99,6 +134,9 @@ class CheckoutState extends Equatable {
       failure: clearFailure ? null : failure ?? this.failure,
       order: order ?? this.order,
       paidTotal: paidTotal ?? this.paidTotal,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      paymentPhase: paymentPhase ?? this.paymentPhase,
+      paidOnline: paidOnline ?? this.paidOnline,
     );
   }
 
@@ -115,5 +153,8 @@ class CheckoutState extends Equatable {
     failure,
     order,
     paidTotal,
+    paymentMethod,
+    paymentPhase,
+    paidOnline,
   ];
 }

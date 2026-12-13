@@ -210,6 +210,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 actionLabel: l10n.cartBrowseProducts,
                 onAction: () => context.go(AppRoutes.catalog),
               ),
+              CheckoutStatus.payment => _CheckoutPayment(state: state),
               CheckoutStatus.success => _CheckoutSuccess(state: state),
               CheckoutStatus.ready => _CheckoutForm(
                 state: state,
@@ -779,9 +780,13 @@ class _CheckoutSuccess extends StatelessWidget {
               ),
             const SizedBox(height: AppSpacing.s8),
             Text(
-              l10n.checkoutSuccessBody(
-                formatEgpPrice(state.paidTotal ?? 0, l10n),
-              ),
+              state.paidOnline
+                  ? l10n.paymentPaidBody(
+                      formatEgpPrice(state.paidTotal ?? 0, l10n),
+                    )
+                  : l10n.checkoutSuccessBody(
+                      formatEgpPrice(state.paidTotal ?? 0, l10n),
+                    ),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: colors.textSecondary),
@@ -796,6 +801,139 @@ class _CheckoutSuccess extends StatelessWidget {
               onPressed: () => context.go(AppRoutes.home),
               child: Text(l10n.backToHome),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The online payment result: opening Paymob, verifying with
+/// the backend, and the honest end states. The order is only
+/// ever shown as paid from the success status, which the
+/// cubit reaches from the webhook-written `payments` row —
+/// never from the payment screen's own claim. Failed,
+/// cancelled and unavailable attempts retry payment for the
+/// same saved order; a still-pending one checks again first.
+class _CheckoutPayment extends StatelessWidget {
+  const new({required this.state});
+
+  final CheckoutState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final phase = state.paymentPhase;
+    final busy =
+        phase == CheckoutPaymentPhase.opening ||
+        phase == CheckoutPaymentPhase.verifying;
+    final (icon, title, body) = switch (phase) {
+      CheckoutPaymentPhase.opening => (
+        Icons.lock_outline,
+        l10n.paymentOpeningTitle,
+        l10n.paymentOpeningBody,
+      ),
+      CheckoutPaymentPhase.verifying => (
+        Icons.hourglass_top_outlined,
+        l10n.paymentVerifyingTitle,
+        l10n.paymentVerifyingBody,
+      ),
+      CheckoutPaymentPhase.failed => (
+        Icons.error_outline,
+        l10n.paymentFailedTitle,
+        l10n.paymentFailedBody,
+      ),
+      CheckoutPaymentPhase.cancelled => (
+        Icons.cancel_outlined,
+        l10n.paymentCancelledTitle,
+        l10n.paymentCancelledBody,
+      ),
+      CheckoutPaymentPhase.pending => (
+        Icons.schedule_outlined,
+        l10n.paymentPendingTitle,
+        l10n.paymentPendingBody,
+      ),
+      CheckoutPaymentPhase.unavailable => (
+        Icons.cloud_off_outlined,
+        l10n.paymentUnavailableTitle,
+        state.failure?.localized(l10n) ?? l10n.failurePaymentUnavailable,
+      ),
+    };
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.screen),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: colors.surfaceMuted,
+                shape: BoxShape.circle,
+              ),
+              child: busy
+                  ? const Padding(
+                      padding: EdgeInsetsDirectional.all(AppSpacing.s24),
+                      child: CircularProgressIndicator(strokeWidth: 3),
+                    )
+                  : Icon(icon, size: 40, color: colors.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.s20),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            if (state.order != null) ...[
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                l10n.checkoutOrderNumber(state.order!.shortId),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.textSecondary),
+            ),
+            if (!busy) ...[
+              const SizedBox(height: AppSpacing.s24),
+              if (phase == CheckoutPaymentPhase.pending) ...[
+                FilledButton(
+                  onPressed: () => unawaited(
+                    context.read<CheckoutCubit>().checkPaymentAgain(),
+                  ),
+                  child: Text(l10n.paymentCheckAgain),
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                OutlinedButton(
+                  onPressed: () =>
+                      unawaited(context.read<CheckoutCubit>().retryPayment()),
+                  child: Text(l10n.paymentRetry),
+                ),
+              ] else
+                FilledButton(
+                  onPressed: () =>
+                      unawaited(context.read<CheckoutCubit>().retryPayment()),
+                  child: Text(l10n.paymentRetry),
+                ),
+              const SizedBox(height: AppSpacing.s8),
+              TextButton(
+                onPressed: () => context.go(AppRoutes.catalog),
+                child: Text(l10n.checkoutContinueShopping),
+              ),
+              TextButton(
+                onPressed: () => context.go(AppRoutes.home),
+                child: Text(l10n.backToHome),
+              ),
+            ],
           ],
         ),
       ),

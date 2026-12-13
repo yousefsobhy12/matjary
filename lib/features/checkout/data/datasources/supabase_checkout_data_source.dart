@@ -106,6 +106,7 @@ class SupabaseCheckoutDataSource implements CheckoutRemoteDataSource {
   @override
   Future<PlacedOrder> placeOrder({
     required String addressId,
+    required CheckoutPaymentMethod method,
     String? promoCode,
   }) async {
     // The RPC raises `matjary:not_authenticated` for guests;
@@ -117,7 +118,7 @@ class SupabaseCheckoutDataSource implements CheckoutRemoteDataSource {
         'place_order',
         params: {
           'p_address_id': addressId,
-          'p_payment_method': 'cash_on_delivery',
+          'p_payment_method': method.dbValue,
           'p_promo_code': promoCode,
           'p_notes': null,
         },
@@ -128,6 +129,53 @@ class SupabaseCheckoutDataSource implements CheckoutRemoteDataSource {
       if (code != null) throw PlaceOrderException(code);
       rethrow;
     }
+  }
+
+  @override
+  Future<PaymentSession> createPaymentSession(String orderId) async {
+    _userId;
+    try {
+      final response = await _client.functions.invoke(
+        'paymob-create-intention',
+        body: {'order_id': orderId},
+      );
+      final data = response.data;
+      final session = data is Map
+          ? paymentSessionFromJson(Map<String, dynamic>.from(data))
+          : null;
+      if (session == null) {
+        throw const PaymentSessionException('invalid_response');
+      }
+      return session;
+    } on supabase.FunctionException catch (error) {
+      throw PaymentSessionException(_functionErrorCode(error));
+    }
+  }
+
+  @override
+  Future<OrderPayment?> fetchPaymentState(String orderId) async {
+    _userId;
+    // RLS exposes only the caller's payments; the latest
+    // attempt is the one the result screen reports.
+    final row = await _client
+        .from('payments')
+        .select('status, method, amount')
+        .eq('order_id', orderId)
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    return row == null ? null : orderPaymentFromRow(row);
+  }
+
+  /// The stable `error` code the Edge Function answered with,
+  /// or a generic provider code when it sent none.
+  String _functionErrorCode(supabase.FunctionException error) {
+    final details = error.details;
+    if (details is Map) {
+      final code = details['error'];
+      if (code is String && code.isNotEmpty) return code;
+    }
+    return 'provider_error';
   }
 
   /// The stable code inside a `matjary:<code>` RPC error, from

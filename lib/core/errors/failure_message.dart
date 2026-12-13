@@ -24,6 +24,7 @@ extension FailureMessage on Failure {
       InvalidPromoFailure() => l10n.failureInvalidPromo,
       ShippingUnavailableFailure() => l10n.failureShippingUnavailable,
       AddressNotFoundFailure() => l10n.failureAddressNotFound,
+      PaymentUnavailableFailure() => l10n.failurePaymentUnavailable,
       UnexpectedFailure() => l10n.failureUnexpected,
     };
   }

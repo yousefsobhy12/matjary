@@ -113,3 +113,11 @@ final class ShippingUnavailableFailure extends Failure {
 final class AddressNotFoundFailure extends Failure {
   const new();
 }
+
+/// Online payment could not be started or confirmed: the
+/// payment backend is not configured yet, or the provider
+/// rejected the attempt. The order itself is safe; paying can
+/// be retried from the result screen.
+final class PaymentUnavailableFailure extends Failure {
+  const new();
+}

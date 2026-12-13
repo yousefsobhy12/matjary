@@ -783,4 +783,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wishlistTitle => 'Wishlist';
+
+  @override
+  String get failurePaymentUnavailable =>
+      'Online payment is not available right now. Your order is saved — try paying again in a moment.';
+
+  @override
+  String get checkoutPayCard => 'Card (Visa / Mastercard)';
+
+  @override
+  String get checkoutPayCardBody => 'Pay securely online through Paymob.';
+
+  @override
+  String get checkoutPayWallet => 'Mobile wallet';
+
+  @override
+  String get checkoutPayWalletBody =>
+      'Vodafone Cash, Orange Cash, e& money and more, through Paymob.';
+
+  @override
+  String get checkoutTotal => 'Total';
+
+  @override
+  String get paymentOpeningTitle => 'Opening secure payment…';
+
+  @override
+  String get paymentOpeningBody => 'Keep the app open while Paymob loads.';
+
+  @override
+  String get paymentVerifyingTitle => 'Confirming your payment…';
+
+  @override
+  String get paymentVerifyingBody =>
+      'We are checking with Paymob. This usually takes a few seconds.';
+
+  @override
+  String get paymentFailedTitle => 'Payment did not go through';
+
+  @override
+  String get paymentFailedBody =>
+      'Your order is saved and unpaid. You can try paying again — you will not be charged twice for the same order.';
+
+  @override
+  String get paymentCancelledTitle => 'Payment cancelled';
+
+  @override
+  String get paymentCancelledBody =>
+      'Your order is saved and unpaid. Pay whenever you are ready.';
+
+  @override
+  String get paymentPendingTitle => 'Still confirming your payment';
+
+  @override
+  String get paymentPendingBody =>
+      'Paymob has not confirmed yet. Check again in a moment before paying again, so you are not charged twice.';
+
+  @override
+  String get paymentUnavailableTitle => 'Online payment unavailable';
+
+  @override
+  String get paymentRetry => 'Pay again';
+
+  @override
+  String get paymentCheckAgain => 'Check again';
+
+  @override
+  String paymentPaidBody(String amount) {
+    return 'Your payment of $amount is confirmed. We will prepare your order right away.';
+  }
 }

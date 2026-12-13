@@ -1465,6 +1465,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wishlist'**
   String get wishlistTitle;
+
+  /// No description provided for @failurePaymentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is not available right now. Your order is saved — try paying again in a moment.'**
+  String get failurePaymentUnavailable;
+
+  /// No description provided for @checkoutPayCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card (Visa / Mastercard)'**
+  String get checkoutPayCard;
+
+  /// No description provided for @checkoutPayCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay securely online through Paymob.'**
+  String get checkoutPayCardBody;
+
+  /// No description provided for @checkoutPayWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile wallet'**
+  String get checkoutPayWallet;
+
+  /// No description provided for @checkoutPayWalletBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Vodafone Cash, Orange Cash, e& money and more, through Paymob.'**
+  String get checkoutPayWalletBody;
+
+  /// No description provided for @checkoutTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get checkoutTotal;
+
+  /// No description provided for @paymentOpeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening secure payment…'**
+  String get paymentOpeningTitle;
+
+  /// No description provided for @paymentOpeningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the app open while Paymob loads.'**
+  String get paymentOpeningBody;
+
+  /// No description provided for @paymentVerifyingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming your payment…'**
+  String get paymentVerifyingTitle;
+
+  /// No description provided for @paymentVerifyingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking with Paymob. This usually takes a few seconds.'**
+  String get paymentVerifyingBody;
+
+  /// No description provided for @paymentFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment did not go through'**
+  String get paymentFailedTitle;
+
+  /// No description provided for @paymentFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is saved and unpaid. You can try paying again — you will not be charged twice for the same order.'**
+  String get paymentFailedBody;
+
+  /// No description provided for @paymentCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled'**
+  String get paymentCancelledTitle;
+
+  /// No description provided for @paymentCancelledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is saved and unpaid. Pay whenever you are ready.'**
+  String get paymentCancelledBody;
+
+  /// No description provided for @paymentPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still confirming your payment'**
+  String get paymentPendingTitle;
+
+  /// No description provided for @paymentPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paymob has not confirmed yet. Check again in a moment before paying again, so you are not charged twice.'**
+  String get paymentPendingBody;
+
+  /// No description provided for @paymentUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment unavailable'**
+  String get paymentUnavailableTitle;
+
+  /// No description provided for @paymentRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay again'**
+  String get paymentRetry;
+
+  /// No description provided for @paymentCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get paymentCheckAgain;
+
+  /// No description provided for @paymentPaidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment of {amount} is confirmed. We will prepare your order right away.'**
+  String paymentPaidBody(String amount);
 }
 
 class _AppLocalizationsDelegate

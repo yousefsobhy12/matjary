@@ -94,4 +94,44 @@ void main() {
       expect(order.shortId, '9F2C1A4B');
     });
   });
+
+  group('paymentSessionFromJson', () {
+    test('parses the Edge Function session answer', () {
+      final session = paymentSessionFromJson({
+        'public_key': 'pk_test_fake',
+        'client_secret': 'csk_fake',
+        'ignored': true,
+      });
+      expect(session?.publicKey, 'pk_test_fake');
+      expect(session?.clientSecret, 'csk_fake');
+    });
+
+    test('a partial answer is no session', () {
+      expect(paymentSessionFromJson({'public_key': 'pk'}), isNull);
+      expect(paymentSessionFromJson({}), isNull);
+    });
+  });
+
+  group('orderPaymentFromRow', () {
+    test('parses a paid card attempt', () {
+      final payment = orderPaymentFromRow({
+        'status': 'paid',
+        'method': 'card',
+        'amount': '54850.00',
+      });
+      expect(payment.status, OrderPaymentStatus.paid);
+      expect(payment.method, CheckoutPaymentMethod.card);
+      expect(payment.amount, 54850);
+    });
+
+    test('unknown values read as pending, never crash the poll', () {
+      final payment = orderPaymentFromRow({
+        'status': 'something_new',
+        'method': 'something_new',
+        'amount': null,
+      });
+      expect(payment.status, OrderPaymentStatus.pending);
+      expect(payment.method, CheckoutPaymentMethod.cashOnDelivery);
+    });
+  });
 }

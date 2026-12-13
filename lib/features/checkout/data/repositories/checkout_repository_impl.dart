@@ -44,12 +44,26 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
   @override
   Future<Either<Failure, PlacedOrder>> placeOrder({
     required String addressId,
+    required CheckoutPaymentMethod method,
     String? promoCode,
   }) {
     return _guard(
-      (dataSource) =>
-          dataSource.placeOrder(addressId: addressId, promoCode: promoCode),
+      (dataSource) => dataSource.placeOrder(
+        addressId: addressId,
+        method: method,
+        promoCode: promoCode,
+      ),
     );
+  }
+
+  @override
+  Future<Either<Failure, PaymentSession>> createPaymentSession(String orderId) {
+    return _guard((dataSource) => dataSource.createPaymentSession(orderId));
+  }
+
+  @override
+  Future<Either<Failure, OrderPayment?>> fetchPaymentState(String orderId) {
+    return _guard((dataSource) => dataSource.fetchPaymentState(orderId));
   }
 
   Future<Either<Failure, T>> _guard<T>(
@@ -63,6 +77,8 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
       return const Left(SessionExpiredFailure());
     } on PlaceOrderException catch (error) {
       return Left(mapPlaceOrderCode(error.code));
+    } on PaymentSessionException catch (error) {
+      return Left(mapPaymentSessionCode(error.code));
     } on Object catch (error) {
       return Left(mapCatalogError(error));
     }
@@ -84,5 +100,18 @@ Failure mapPlaceOrderCode(String code) {
     'invalid_promo_code' => const InvalidPromoFailure(),
     'shipping_unavailable' => const ShippingUnavailableFailure(),
     _ => const ServerFailure(),
+  };
+}
+
+/// The failure for one payment Edge Function error code. A
+/// missing session and a vanished order explain themselves;
+/// configuration and provider problems share the honest
+/// "online payment is not available right now" message, and
+/// the order stays saved for a retry.
+Failure mapPaymentSessionCode(String code) {
+  return switch (code) {
+    'not_authenticated' => const SessionExpiredFailure(),
+    'order_not_found' => const NotFoundFailure(),
+    _ => const PaymentUnavailableFailure(),
   };
 }

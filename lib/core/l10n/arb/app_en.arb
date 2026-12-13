@@ -337,5 +337,32 @@
   "wishlistRemoved": "Removed from your wishlist",
   "wishlistSave": "Save to wishlist",
   "wishlistSaved": "Saved to your wishlist",
-  "wishlistTitle": "Wishlist"
+  "wishlistTitle": "Wishlist",
+  "failurePaymentUnavailable": "Online payment is not available right now. Your order is saved — try paying again in a moment.",
+  "checkoutPayCard": "Card (Visa / Mastercard)",
+  "checkoutPayCardBody": "Pay securely online through Paymob.",
+  "checkoutPayWallet": "Mobile wallet",
+  "checkoutPayWalletBody": "Vodafone Cash, Orange Cash, e& money and more, through Paymob.",
+  "checkoutTotal": "Total",
+  "paymentOpeningTitle": "Opening secure payment…",
+  "paymentOpeningBody": "Keep the app open while Paymob loads.",
+  "paymentVerifyingTitle": "Confirming your payment…",
+  "paymentVerifyingBody": "We are checking with Paymob. This usually takes a few seconds.",
+  "paymentFailedTitle": "Payment did not go through",
+  "paymentFailedBody": "Your order is saved and unpaid. You can try paying again — you will not be charged twice for the same order.",
+  "paymentCancelledTitle": "Payment cancelled",
+  "paymentCancelledBody": "Your order is saved and unpaid. Pay whenever you are ready.",
+  "paymentPendingTitle": "Still confirming your payment",
+  "paymentPendingBody": "Paymob has not confirmed yet. Check again in a moment before paying again, so you are not charged twice.",
+  "paymentUnavailableTitle": "Online payment unavailable",
+  "paymentRetry": "Pay again",
+  "paymentCheckAgain": "Check again",
+  "paymentPaidBody": "Your payment of {amount} is confirmed. We will prepare your order right away.",
+  "@paymentPaidBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

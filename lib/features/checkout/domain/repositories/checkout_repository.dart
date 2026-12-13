@@ -29,13 +29,26 @@ abstract class CheckoutRepository {
   /// returned id is what `place_order` snapshots.
   Future<Either<Failure, DeliveryAddress>> saveAddress(DeliveryAddress address);
 
-  /// Places a cash-on-delivery order for the account's cart,
-  /// delivered to the saved address [addressId], applying
-  /// [promoCode] when the cart has one. Card and wallet payment
-  /// arrive with Paymob in S12; until then cash on delivery is
-  /// the only method, so it is not a parameter.
+  /// Places an order for the account's cart, delivered to the
+  /// saved address [addressId], applying [promoCode] when the
+  /// cart has one and recording [method] on the order. For
+  /// card/wallet the order starts unpaid; paying it is
+  /// [createPaymentSession] plus the provider screen, and the
+  /// webhook settles it.
   Future<Either<Failure, PlacedOrder>> placeOrder({
     required String addressId,
+    required CheckoutPaymentMethod method,
     String? promoCode,
   });
+
+  /// Starts (or retries) online payment for an unpaid order:
+  /// the Edge Function reads the amount from the order row,
+  /// creates the Paymob intention with the secret key and
+  /// returns only the public session the SDK opens with.
+  Future<Either<Failure, PaymentSession>> createPaymentSession(String orderId);
+
+  /// The latest payment attempt recorded for [orderId], or
+  /// null when none exists yet. This read — settled by the
+  /// webhook — is how the app learns an order was paid.
+  Future<Either<Failure, OrderPayment?>> fetchPaymentState(String orderId);
 }

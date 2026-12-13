@@ -6,12 +6,14 @@ import 'package:matjary/core/errors/failure.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
+import 'package:matjary/features/checkout/domain/services/payment_gateway.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_state.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_cart_repository.dart';
 import '../../helpers/fake_checkout_repository.dart';
+import '../../helpers/fake_payment_gateway.dart';
 
 void main() {
   late FakeAuthRepository authRepository;
@@ -20,6 +22,7 @@ void main() {
   late CartCubit cartCubit;
   late FakeCheckoutRepository checkoutRepository;
   late CheckoutCubit cubit;
+  late FakePaymentGateway paymentGateway;
 
   const draft = DeliveryAddress(
     recipientName: 'Demo Customer',
@@ -36,6 +39,9 @@ void main() {
     DeliveryAddress? savedAddress,
     Failure? checkoutFailure,
     Failure? placeFailure,
+    Failure? paymentFailure,
+    List<OrderPayment?>? paymentStates,
+    PaymentGatewayOutcome gatewayOutcome = PaymentGatewayOutcome.success,
   }) async {
     authRepository = FakeAuthRepository();
     authCubit = AuthCubit(authRepository);
@@ -51,8 +57,17 @@ void main() {
       savedAddress: savedAddress,
       failure: checkoutFailure,
       placeFailure: placeFailure,
+      paymentFailure: paymentFailure,
+      paymentStates: paymentStates,
     );
-    cubit = CheckoutCubit(checkoutRepository, cartCubit);
+    paymentGateway = FakePaymentGateway(outcome: gatewayOutcome);
+    cubit = CheckoutCubit(
+      checkoutRepository,
+      cartCubit,
+      paymentGateway: paymentGateway,
+      pollInterval: Duration.zero,
+      pollAttempts: 3,
+    );
   }
 
   group('load', () {
@@ -215,6 +230,143 @@ void main() {
 
       expect(cubit.state.pinDropped, isTrue);
       expect(cubit.state.latitude, 30.0511);
+    });
+  });
+
+  group('online payment', () {
+    const paidCard = OrderPayment(
+      status: OrderPaymentStatus.paid,
+      method: CheckoutPaymentMethod.card,
+      amount: 55050,
+    );
+    const pendingCard = OrderPayment(
+      status: OrderPaymentStatus.pending,
+      method: CheckoutPaymentMethod.card,
+      amount: 55050,
+    );
+    const failedCard = OrderPayment(
+      status: OrderPaymentStatus.failed,
+      method: CheckoutPaymentMethod.card,
+      amount: 55050,
+    );
+
+    Future<void> placeCardOrder() async {
+      await cubit.load();
+      cubit.selectPaymentMethod(CheckoutPaymentMethod.card);
+      cartRepository.lines = const [];
+      final failure = await cubit.placeOrder(draft);
+      expect(failure, isNull);
+      // The payment attempt runs unawaited behind the result
+      // screen; let it settle.
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    test('card order pays through Paymob and the webhook row '
+        'settles it', () async {
+      await setUpSignedIn(paymentStates: [pendingCard, paidCard]);
+      await placeCardOrder();
+
+      expect(checkoutRepository.lastPlacedMethod, CheckoutPaymentMethod.card);
+      expect(checkoutRepository.createSessionCalls, 1);
+      expect(paymentGateway.payCalls, 1);
+      expect(paymentGateway.lastSession?.publicKey, 'pk_test_fake');
+      expect(cubit.state.status, CheckoutStatus.success);
+      expect(cubit.state.paidOnline, isTrue);
+    });
+
+    test('screen success alone never settles: still pending '
+        'stays pending', () async {
+      await setUpSignedIn(paymentStates: [pendingCard]);
+      await placeCardOrder();
+
+      expect(cubit.state.status, CheckoutStatus.payment);
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.pending);
+      expect(cubit.state.paidOnline, isFalse);
+    });
+
+    test('check again settles once the webhook lands', () async {
+      await setUpSignedIn(
+        paymentStates: [pendingCard, pendingCard, pendingCard, paidCard],
+      );
+      await placeCardOrder();
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.pending);
+
+      await cubit.checkPaymentAgain();
+
+      expect(cubit.state.status, CheckoutStatus.success);
+      expect(cubit.state.paidOnline, isTrue);
+      // Checking again never opens a second payment screen.
+      expect(paymentGateway.payCalls, 1);
+      expect(checkoutRepository.createSessionCalls, 1);
+    });
+
+    test('a failed attempt retries payment for the same order', () async {
+      await setUpSignedIn(
+        paymentStates: [failedCard, paidCard],
+        gatewayOutcome: PaymentGatewayOutcome.failure,
+      );
+      await placeCardOrder();
+      expect(cubit.state.status, CheckoutStatus.payment);
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.failed);
+      expect(checkoutRepository.placeCalls, 1);
+
+      paymentGateway.outcome = PaymentGatewayOutcome.success;
+      await cubit.retryPayment();
+
+      expect(cubit.state.status, CheckoutStatus.success);
+      expect(cubit.state.paidOnline, isTrue);
+      // Same order, new attempt: no second place_order.
+      expect(checkoutRepository.placeCalls, 1);
+      expect(checkoutRepository.createSessionCalls, 2);
+      expect(paymentGateway.payCalls, 2);
+    });
+
+    test('cancelling the screen is its own phase', () async {
+      await setUpSignedIn(
+        paymentStates: [pendingCard],
+        gatewayOutcome: PaymentGatewayOutcome.cancelled,
+      );
+      await placeCardOrder();
+
+      expect(cubit.state.status, CheckoutStatus.payment);
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.cancelled);
+    });
+
+    test('payment backend down is unavailable, order kept', () async {
+      await setUpSignedIn(
+        paymentFailure: const PaymentUnavailableFailure(),
+        paymentStates: [pendingCard],
+      );
+      await placeCardOrder();
+
+      expect(cubit.state.status, CheckoutStatus.payment);
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.unavailable);
+      expect(cubit.state.failure, const PaymentUnavailableFailure());
+      expect(cubit.state.order, isNotNull);
+      expect(paymentGateway.payCalls, 0);
+    });
+
+    test('wallet records the wallet method on the order', () async {
+      await setUpSignedIn(
+        paymentStates: [
+          const OrderPayment(
+            status: OrderPaymentStatus.paid,
+            method: CheckoutPaymentMethod.wallet,
+            amount: 55050,
+          ),
+        ],
+      );
+      await cubit.load();
+      cubit.selectPaymentMethod(CheckoutPaymentMethod.wallet);
+      cartRepository.lines = const [];
+      await cubit.placeOrder(draft);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(checkoutRepository.lastPlacedMethod, CheckoutPaymentMethod.wallet);
+      expect(cubit.state.status, CheckoutStatus.success);
+      expect(cubit.state.paidOnline, isTrue);
     });
   });
 }

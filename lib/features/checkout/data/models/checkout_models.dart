@@ -85,3 +85,34 @@ Map<String, dynamic> deliveryAddressToRow(DeliveryAddress address) {
     'longitude': address.longitude,
   };
 }
+
+/// The Edge Function's session answer: the Paymob public key
+/// and the one-off client secret for the SDK. Anything else
+/// in the payload is ignored — the secret key never leaves
+/// the function, so it cannot appear here.
+PaymentSession? paymentSessionFromJson(Map<String, dynamic> json) {
+  final publicKey = _asStringOrNull(json['public_key']);
+  final clientSecret = _asStringOrNull(json['client_secret']);
+  if (publicKey == null || clientSecret == null) return null;
+  return PaymentSession(publicKey: publicKey, clientSecret: clientSecret);
+}
+
+/// One `payments` row as the result screen reads it. An
+/// unknown status or method reads as pending cash on
+/// delivery rather than crashing the poll: the next read (or
+/// the webhook landing) corrects it.
+OrderPayment orderPaymentFromRow(Map<String, dynamic> row) {
+  return OrderPayment(
+    status: switch (row['status']) {
+      'paid' => OrderPaymentStatus.paid,
+      'failed' => OrderPaymentStatus.failed,
+      'cancelled' => OrderPaymentStatus.cancelled,
+      'refunded' => OrderPaymentStatus.refunded,
+      _ => OrderPaymentStatus.pending,
+    },
+    method:
+        CheckoutPaymentMethod.fromDbValue(row['method'] as String?) ??
+        CheckoutPaymentMethod.cashOnDelivery,
+    amount: _asDouble(row['amount']),
+  );
+}

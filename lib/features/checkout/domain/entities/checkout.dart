@@ -141,3 +141,70 @@ class PlacedOrder extends Equatable {
   @override
   List<Object?> get props => [id];
 }
+
+/// How the customer pays for an order. The values mirror the
+/// `payment_method` enum in the database (S4): cash on
+/// delivery, or Paymob by card or mobile wallet (test mode in
+/// the MVP). Card and wallet are separate choices because the
+/// order row records the method before Paymob is opened, and
+/// each maps to its own Paymob integration.
+enum CheckoutPaymentMethod {
+  cashOnDelivery('cash_on_delivery'),
+  card('card'),
+  wallet('wallet');
+
+  new(this.dbValue);
+
+  /// The `payment_method` enum value `place_order` expects.
+  final String dbValue;
+
+  /// Whether paying happens online through Paymob, before
+  /// delivery, instead of in cash at the door.
+  bool get isPaymob => this != CheckoutPaymentMethod.cashOnDelivery;
+
+  /// The method a database row carries, or null for a value
+  /// this build does not know.
+  static CheckoutPaymentMethod? fromDbValue(String? value) {
+    for (final method in CheckoutPaymentMethod.values) {
+      if (method.dbValue == value) return method;
+    }
+    return null;
+  }
+}
+
+/// A Paymob payment session for one order, created by the
+/// `paymob-create-intention` Edge Function. The function holds
+/// the secret key and reads the amount from the order row; the
+/// app only receives the public key and the one-off client
+/// secret the Paymob SDK needs to open its payment screen.
+class PaymentSession extends Equatable {
+  const new({required this.publicKey, required this.clientSecret});
+
+  final String publicKey;
+  final String clientSecret;
+
+  @override
+  List<Object?> get props => [publicKey, clientSecret];
+}
+
+/// Where one online payment attempt stands, mirroring the
+/// `payment_status` enum. Only the Paymob webhook moves an
+/// attempt to [paid] or [failed]; the payment screen's own
+/// result is never trusted as proof of payment.
+enum OrderPaymentStatus { pending, paid, failed, cancelled, refunded }
+
+/// The latest payment attempt recorded for an order, read back
+/// from the `payments` table (own rows only, through RLS)
+/// after the Paymob screen closes.
+class OrderPayment extends Equatable {
+  const new({required this.status, required this.method, required this.amount});
+
+  final OrderPaymentStatus status;
+  final CheckoutPaymentMethod method;
+
+  /// The attempt amount in EGP, as recorded server-side.
+  final double amount;
+
+  @override
+  List<Object?> get props => [status, method, amount];
+}

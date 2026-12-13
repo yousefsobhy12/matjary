@@ -16,12 +16,29 @@ abstract class CheckoutRemoteDataSource {
   /// returns it with its row id.
   Future<DeliveryAddress> saveAddress(DeliveryAddress address);
 
-  /// The `place_order` RPC for a cash-on-delivery order.
+  /// The `place_order` RPC recording [method] on the order.
   /// Returns the new order id.
   Future<PlacedOrder> placeOrder({
     required String addressId,
+    required CheckoutPaymentMethod method,
     String? promoCode,
   });
+
+  /// The `paymob-create-intention` Edge Function for [orderId].
+  Future<PaymentSession> createPaymentSession(String orderId);
+
+  /// The latest `payments` row for [orderId], if any.
+  Future<OrderPayment?> fetchPaymentState(String orderId);
+}
+
+/// A typed error from the payment Edge Function, carrying its
+/// stable `error` code (`payment_not_configured`,
+/// `order_not_payable`, …). The repository maps it to a
+/// failure; the raw provider response never reaches the UI.
+class PaymentSessionException implements Exception {
+  const new(this.code);
+
+  final String code;
 }
 
 /// Thrown when a checkout write is attempted without a

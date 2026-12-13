@@ -11,6 +11,8 @@ class _FakeCheckoutDataSource implements CheckoutRemoteDataSource {
   String? placeOrderCode;
   String? lastAddressId;
   String? lastPromoCode;
+  CheckoutPaymentMethod? lastMethod;
+  String? paymentCode;
 
   static const rate = ShippingRate(
     governorateCode: 'cairo',
@@ -51,14 +53,37 @@ class _FakeCheckoutDataSource implements CheckoutRemoteDataSource {
   @override
   Future<PlacedOrder> placeOrder({
     required String addressId,
+    required CheckoutPaymentMethod method,
     String? promoCode,
   }) async {
     _throwIfNeeded();
     lastAddressId = addressId;
     lastPromoCode = promoCode;
+    lastMethod = method;
     final code = placeOrderCode;
     if (code != null) throw PlaceOrderException(code);
     return const PlacedOrder(id: 'order-1');
+  }
+
+  @override
+  Future<PaymentSession> createPaymentSession(String orderId) async {
+    _throwIfNeeded();
+    final code = paymentCode;
+    if (code != null) throw PaymentSessionException(code);
+    return const PaymentSession(
+      publicKey: 'pk_test_fake',
+      clientSecret: 'csk_fake',
+    );
+  }
+
+  @override
+  Future<OrderPayment?> fetchPaymentState(String orderId) async {
+    _throwIfNeeded();
+    return const OrderPayment(
+      status: OrderPaymentStatus.paid,
+      method: CheckoutPaymentMethod.card,
+      amount: 100,
+    );
   }
 
   void _throwIfNeeded() {
@@ -86,7 +111,10 @@ void main() {
         const Left<Failure, List<ShippingRate>>(ConfigurationFailure()),
       );
       expect(
-        await unconfigured.placeOrder(addressId: 'addr-1'),
+        await unconfigured.placeOrder(
+          addressId: 'addr-1',
+          method: CheckoutPaymentMethod.cashOnDelivery,
+        ),
         const Left<Failure, PlacedOrder>(ConfigurationFailure()),
       );
     });
@@ -106,6 +134,7 @@ void main() {
 
       final placed = await repository.placeOrder(
         addressId: 'addr-1',
+        method: CheckoutPaymentMethod.card,
         promoCode: 'WELCOME10',
       );
       expect(
@@ -114,6 +143,7 @@ void main() {
       );
       expect(dataSource.lastAddressId, 'addr-1');
       expect(dataSource.lastPromoCode, 'WELCOME10');
+      expect(dataSource.lastMethod, CheckoutPaymentMethod.card);
     });
 
     test('no session is a session-expired failure', () async {
@@ -152,11 +182,52 @@ void main() {
           dataSource.placeOrderCode = entry.key;
 
           expect(
-            await repository.placeOrder(addressId: 'addr-1'),
+            await repository.placeOrder(
+              addressId: 'addr-1',
+              method: CheckoutPaymentMethod.cashOnDelivery,
+            ),
             Left<Failure, PlacedOrder>(entry.value),
           );
         });
       }
+    });
+    group('payment session', () {
+      test('session and payment state pass through', () async {
+        expect(
+          await repository.createPaymentSession('order-1'),
+          const Right<Failure, PaymentSession>(
+            PaymentSession(publicKey: 'pk_test_fake', clientSecret: 'csk_fake'),
+          ),
+        );
+        expect(
+          await repository.fetchPaymentState('order-1'),
+          const Right<Failure, OrderPayment?>(
+            OrderPayment(
+              status: OrderPaymentStatus.paid,
+              method: CheckoutPaymentMethod.card,
+              amount: 100,
+            ),
+          ),
+        );
+      });
+
+      test('function codes map to typed failures', () async {
+        final cases = <String, Failure>{
+          'not_authenticated': const SessionExpiredFailure(),
+          'order_not_found': const NotFoundFailure(),
+          'payment_not_configured': const PaymentUnavailableFailure(),
+          'order_not_payable': const PaymentUnavailableFailure(),
+          'provider_error': const PaymentUnavailableFailure(),
+        };
+        for (final entry in cases.entries) {
+          dataSource.paymentCode = entry.key;
+          expect(
+            await repository.createPaymentSession('order-1'),
+            Left<Failure, PaymentSession>(entry.value),
+            reason: entry.key,
+          );
+        }
+      });
     });
   });
 }

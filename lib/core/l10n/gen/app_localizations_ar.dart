@@ -791,4 +791,72 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wishlistTitle => 'المفضلة';
+
+  @override
+  String get failurePaymentUnavailable =>
+      'الدفع الإلكتروني مش متاح دلوقتي. طلبك محفوظ — حاول تدفع تاني بعد شوية.';
+
+  @override
+  String get checkoutPayCard => 'كارت (فيزا / ماستركارد)';
+
+  @override
+  String get checkoutPayCardBody => 'ادفع أونلاين بأمان عن طريق Paymob.';
+
+  @override
+  String get checkoutPayWallet => 'محفظة موبايل';
+
+  @override
+  String get checkoutPayWalletBody =>
+      'فودافون كاش وأورانج كاش وe& money وغيرها، عن طريق Paymob.';
+
+  @override
+  String get checkoutTotal => 'الإجمالي';
+
+  @override
+  String get paymentOpeningTitle => 'بنفتح الدفع الآمن…';
+
+  @override
+  String get paymentOpeningBody => 'خلي التطبيق مفتوح لحد ما Paymob يحمّل.';
+
+  @override
+  String get paymentVerifyingTitle => 'بنأكد الدفع…';
+
+  @override
+  String get paymentVerifyingBody =>
+      'بنراجع مع Paymob، وده بياخد ثواني بسيطة عادة.';
+
+  @override
+  String get paymentFailedTitle => 'الدفع مكمّلش';
+
+  @override
+  String get paymentFailedBody =>
+      'طلبك محفوظ ولسه مدفعتش. تقدر تحاول تدفع تاني — ومش هتتحاسب مرتين على نفس الطلب.';
+
+  @override
+  String get paymentCancelledTitle => 'الدفع اتلغى';
+
+  @override
+  String get paymentCancelledBody =>
+      'طلبك محفوظ ولسه مدفعتش. ادفع وقت ما تكون جاهز.';
+
+  @override
+  String get paymentPendingTitle => 'لسه بنأكد الدفع';
+
+  @override
+  String get paymentPendingBody =>
+      'Paymob لسه مأكدش. راجع تاني بعد شوية قبل ما تدفع من جديد عشان متتحاسبش مرتين.';
+
+  @override
+  String get paymentUnavailableTitle => 'الدفع الإلكتروني مش متاح';
+
+  @override
+  String get paymentRetry => 'ادفع تاني';
+
+  @override
+  String get paymentCheckAgain => 'راجع تاني';
+
+  @override
+  String paymentPaidBody(String amount) {
+    return 'دفعك $amount اتأكد. هنجهز طلبك على طول.';
+  }
 }

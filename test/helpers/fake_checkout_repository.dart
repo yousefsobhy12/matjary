@@ -15,7 +15,10 @@ class FakeCheckoutRepository implements CheckoutRepository {
     this.failure,
     this.placeFailure,
     this.gate,
-  }) : rates = rates ?? sampleRates;
+    this.paymentFailure,
+    List<OrderPayment?>? paymentStates,
+  }) : rates = rates ?? sampleRates,
+       paymentStates = paymentStates ?? [];
 
   final bool configured;
   List<ShippingRate> rates;
@@ -31,8 +34,20 @@ class FakeCheckoutRepository implements CheckoutRepository {
   /// observe the loading and placing states.
   Future<void>? gate;
 
+  /// When set, starting online payment fails with this.
+  Failure? paymentFailure;
+
+  /// Payment attempts the poll reads, in order; the last one
+  /// repeats once the list runs out. Empty means no attempt
+  /// row exists yet.
+  final List<OrderPayment?> paymentStates;
+
   int saveCalls = 0;
   int placeCalls = 0;
+  int createSessionCalls = 0;
+  int fetchPaymentStateCalls = 0;
+  CheckoutPaymentMethod? lastPlacedMethod;
+  String? lastSessionOrderId;
   DeliveryAddress? lastSavedAddress;
   String? lastPlacedAddressId;
   String? lastPlacedPromoCode;
@@ -126,16 +141,48 @@ class FakeCheckoutRepository implements CheckoutRepository {
   @override
   Future<Either<Failure, PlacedOrder>> placeOrder({
     required String addressId,
+    required CheckoutPaymentMethod method,
     String? promoCode,
   }) async {
     placeCalls++;
     lastPlacedAddressId = addressId;
     lastPlacedPromoCode = promoCode;
+    lastPlacedMethod = method;
     final gate = this.gate;
     if (gate != null) await gate;
     if (!configured) return const Left(ConfigurationFailure());
     final failure = placeFailure ?? this.failure;
     if (failure != null) return Left(failure);
     return const Right(PlacedOrder(id: '9f2c1a4b-1111-2222-3333-444455556666'));
+  }
+
+  @override
+  Future<Either<Failure, PaymentSession>> createPaymentSession(
+    String orderId,
+  ) async {
+    createSessionCalls++;
+    lastSessionOrderId = orderId;
+    final gate = this.gate;
+    if (gate != null) await gate;
+    if (!configured) return const Left(ConfigurationFailure());
+    final failure = paymentFailure ?? this.failure;
+    if (failure != null) return Left(failure);
+    return const Right(
+      PaymentSession(publicKey: 'pk_test_fake', clientSecret: 'csk_fake'),
+    );
+  }
+
+  @override
+  Future<Either<Failure, OrderPayment?>> fetchPaymentState(
+    String orderId,
+  ) async {
+    fetchPaymentStateCalls++;
+    if (!configured) return const Left(ConfigurationFailure());
+    if (paymentStates.isEmpty) return const Right(null);
+    final index = fetchPaymentStateCalls - 1;
+    final state = index < paymentStates.length
+        ? paymentStates[index]
+        : paymentStates.last;
+    return Right(state);
   }
 }
