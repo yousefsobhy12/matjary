@@ -47,9 +47,29 @@ class _FakeCheckoutDataSource implements CheckoutRemoteDataSource {
   }
 
   @override
+  Future<List<DeliveryAddress>> fetchAddresses() async {
+    _throwIfNeeded();
+    return const [address];
+  }
+
+  @override
   Future<DeliveryAddress> saveAddress(DeliveryAddress address) async {
     _throwIfNeeded();
     return address;
+  }
+
+  bool addressGone = false;
+
+  @override
+  Future<void> deleteAddress(String addressId) async {
+    _throwIfNeeded();
+    if (addressGone) throw const AddressNotFoundException();
+  }
+
+  @override
+  Future<void> setDefaultAddress(String addressId) async {
+    _throwIfNeeded();
+    if (addressGone) throw const AddressNotFoundException();
   }
 
   @override

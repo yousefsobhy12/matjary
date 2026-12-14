@@ -12,9 +12,28 @@ abstract class CheckoutRemoteDataSource {
   /// The account's default (or latest) saved address, if any.
   Future<DeliveryAddress?> fetchSavedAddress();
 
-  /// Inserts or updates the account's default address and
-  /// returns it with its row id.
+  /// Every saved address, the default first, then the most
+  /// recently updated — the order the address book and the
+  /// checkout picker show them in.
+  Future<List<DeliveryAddress>> fetchAddresses();
+
+  /// Inserts a new address, or updates the saved row [address]
+  /// carries the id of, and returns it with its row id. A new
+  /// address never overwrites an existing one. When
+  /// [DeliveryAddress.isDefault] is set (or it is the account's
+  /// first address) it becomes the one default, clearing the
+  /// previous default first so the unique index never trips.
   Future<DeliveryAddress> saveAddress(DeliveryAddress address);
+
+  /// Deletes the saved address [addressId]. Deleting the
+  /// default promotes the most recently updated remaining
+  /// address, so an account with addresses always has a
+  /// default for checkout to pre-select.
+  Future<void> deleteAddress(String addressId);
+
+  /// Makes [addressId] the one default address. Throws
+  /// [AddressNotFoundException] when the row is gone.
+  Future<void> setDefaultAddress(String addressId);
 
   /// The `place_order` RPC recording [method] on the order.
   /// Returns the new order id.
@@ -44,6 +63,13 @@ class PaymentSessionException implements Exception {
   const new(this.code);
 
   final String code;
+}
+
+/// Thrown when an address write points at a row that no
+/// longer exists (deleted on another device). The repository
+/// maps it to an address-not-found failure.
+class AddressNotFoundException implements Exception {
+  const new();
 }
 
 /// Thrown when a checkout write is attempted without a

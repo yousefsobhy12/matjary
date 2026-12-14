@@ -35,10 +35,25 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
   }
 
   @override
+  Future<Either<Failure, List<DeliveryAddress>>> fetchAddresses() {
+    return _guard((dataSource) => dataSource.fetchAddresses());
+  }
+
+  @override
   Future<Either<Failure, DeliveryAddress>> saveAddress(
     DeliveryAddress address,
   ) {
     return _guard((dataSource) => dataSource.saveAddress(address));
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteAddress(String addressId) {
+    return _guard((dataSource) => dataSource.deleteAddress(addressId));
+  }
+
+  @override
+  Future<Either<Failure, void>> setDefaultAddress(String addressId) {
+    return _guard((dataSource) => dataSource.setDefaultAddress(addressId));
   }
 
   @override
@@ -80,6 +95,8 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
       return Right(await action(dataSource));
     } on CheckoutNotSignedInException {
       return const Left(SessionExpiredFailure());
+    } on AddressNotFoundException {
+      return const Left(AddressNotFoundFailure());
     } on PlaceOrderException catch (error) {
       return Left(mapPlaceOrderCode(error.code));
     } on PaymentSessionException catch (error) {

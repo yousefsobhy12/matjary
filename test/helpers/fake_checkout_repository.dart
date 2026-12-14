@@ -11,7 +11,8 @@ class FakeCheckoutRepository implements CheckoutRepository {
   new({
     this.configured = true,
     List<ShippingRate>? rates,
-    this.savedAddress,
+    DeliveryAddress? savedAddress,
+    List<DeliveryAddress>? addresses,
     this.failure,
     this.placeFailure,
     this.gate,
@@ -19,11 +20,24 @@ class FakeCheckoutRepository implements CheckoutRepository {
     this.abandonFailure,
     List<OrderPayment?>? paymentStates,
   }) : rates = rates ?? sampleRates,
+       addresses = addresses ?? [?savedAddress?.copyWith(isDefault: true)],
        paymentStates = paymentStates ?? [];
 
   final bool configured;
   List<ShippingRate> rates;
-  DeliveryAddress? savedAddress;
+
+  /// The account's address book, default first like the real
+  /// repository returns it.
+  List<DeliveryAddress> addresses;
+
+  /// The default (or first) saved address, for tests written
+  /// against the single-address checkout.
+  DeliveryAddress? get savedAddress =>
+      addresses.isEmpty ? null : addresses.first;
+
+  set savedAddress(DeliveryAddress? address) {
+    addresses = [?address];
+  }
 
   /// When set, loads and address saves fail with this failure.
   Failure? failure;
@@ -87,6 +101,8 @@ class FakeCheckoutRepository implements CheckoutRepository {
 
   static const sampleAddress = DeliveryAddress(
     id: 'addr-1',
+    label: 'Home',
+    isDefault: true,
     recipientName: 'Demo Customer',
     phone: '01012345678',
     governorateCode: 'alexandria',
@@ -120,13 +136,22 @@ class FakeCheckoutRepository implements CheckoutRepository {
   }
 
   @override
+  Future<Either<Failure, List<DeliveryAddress>>> fetchAddresses() {
+    return _result(List.of(addresses));
+  }
+
+  @override
   Future<Either<Failure, DeliveryAddress>> saveAddress(
     DeliveryAddress address,
   ) async {
     saveCalls++;
     lastSavedAddress = address;
+    final isFirst = addresses.isEmpty;
+    final makeDefault = address.isDefault || isFirst;
     final saved = DeliveryAddress(
-      id: address.id ?? 'addr-new',
+      id: address.id ?? 'addr-new-$saveCalls',
+      label: address.label,
+      isDefault: makeDefault,
       recipientName: address.recipientName,
       phone: address.phone,
       governorateCode: address.governorateCode,
@@ -140,7 +165,50 @@ class FakeCheckoutRepository implements CheckoutRepository {
       longitude: address.longitude,
     );
     final result = await _result(saved);
-    if (result.isRight()) savedAddress = saved;
+    if (result.isRight()) {
+      addresses = [
+        if (makeDefault)
+          for (final other in addresses)
+            if (other.id != saved.id) other.copyWith(isDefault: false),
+        if (!makeDefault)
+          for (final other in addresses)
+            if (other.id != saved.id) other,
+        saved,
+      ]..sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0));
+    }
+    return result;
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteAddress(String addressId) async {
+    final result = await _result<void>(null);
+    if (result.isRight()) {
+      final wasDefault = addresses.any(
+        (address) => address.id == addressId && address.isDefault,
+      );
+      addresses = [
+        for (final address in addresses)
+          if (address.id != addressId) address,
+      ];
+      if (wasDefault && addresses.isNotEmpty) {
+        addresses = [
+          addresses.first.copyWith(isDefault: true),
+          ...addresses.skip(1),
+        ];
+      }
+    }
+    return result;
+  }
+
+  @override
+  Future<Either<Failure, void>> setDefaultAddress(String addressId) async {
+    final result = await _result<void>(null);
+    if (result.isRight()) {
+      addresses = [
+        for (final address in addresses)
+          address.copyWith(isDefault: address.id == addressId),
+      ]..sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0));
+    }
     return result;
   }
 

@@ -47,6 +47,8 @@ ShippingRate shippingRateFromRow(Map<String, dynamic> row) {
 DeliveryAddress deliveryAddressFromRow(Map<String, dynamic> row) {
   return DeliveryAddress(
     id: _asStringOrNull(row['id']),
+    label: _asStringOrNull(row['label']),
+    isDefault: row['is_default'] == true,
     recipientName: row['recipient_name'] as String? ?? '',
     phone: row['phone'] as String? ?? '',
     governorateCode: row['governorate_code'] as String? ?? '',
@@ -72,6 +74,7 @@ Map<String, dynamic> deliveryAddressToRow(DeliveryAddress address) {
   }
 
   return {
+    'label': clean(address.label),
     'recipient_name': address.recipientName.trim(),
     'phone': address.phone.trim(),
     'governorate_code': address.governorateCode,

@@ -3,8 +3,10 @@ import 'package:matjary/core/errors/failure.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
 
 /// Everything checkout needs from the backend: the governorate
-/// shipping rates, the account's saved delivery address, and
-/// placing the order through the `place_order` RPC.
+/// shipping rates, the account's saved delivery addresses
+/// (shared with the profile address book, which manages the
+/// same rows checkout picks from), and placing the order
+/// through the `place_order` RPC.
 ///
 /// The app never sends a total the backend trusts. The RPC
 /// re-reads prices, stock, the promo code and the shipping fee
@@ -23,11 +25,24 @@ abstract class CheckoutRepository {
   /// never checked out. The form pre-fills from it.
   Future<Either<Failure, DeliveryAddress?>> fetchSavedAddress();
 
-  /// Saves [address] as the account's default delivery address
-  /// and returns it with its row id. A saved address (non-null
-  /// id) is updated in place; a new one is inserted. The
-  /// returned id is what `place_order` snapshots.
+  /// Every saved address, default first. The profile address
+  /// book lists them and checkout pre-selects the default.
+  Future<Either<Failure, List<DeliveryAddress>>> fetchAddresses();
+
+  /// Saves [address] and returns it with its row id. A saved
+  /// address (non-null id) is updated in place; a new one is
+  /// inserted as its own row, never overwriting the default.
+  /// [DeliveryAddress.isDefault] makes it the one default (the
+  /// account's first address becomes default automatically).
+  /// The returned id is what `place_order` snapshots.
   Future<Either<Failure, DeliveryAddress>> saveAddress(DeliveryAddress address);
+
+  /// Deletes a saved address, promoting another to default
+  /// when the deleted one was the default.
+  Future<Either<Failure, void>> deleteAddress(String addressId);
+
+  /// Makes one saved address the default checkout pre-selects.
+  Future<Either<Failure, void>> setDefaultAddress(String addressId);
 
   /// Places an order for the account's cart, delivered to the
   /// saved address [addressId], applying [promoCode] when the

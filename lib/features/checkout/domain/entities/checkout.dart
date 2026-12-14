@@ -37,16 +37,17 @@ class ShippingRate extends Equatable {
   ];
 }
 
-/// A delivery address as the checkout form collects it and the
+/// A delivery address as the address form collects it and the
 /// `addresses` table stores it. `place_order` takes the saved
 /// row's id and snapshots the address into the order, so the
 /// checkout always saves the address first — a later edit of
 /// the saved address can never rewrite a placed order.
 ///
 /// A null [id] is a new address; a saved one carries its row id
-/// so re-checking out updates the same default address instead
-/// of piling up a new row per order. Managing several addresses
-/// is the profile session (S14).
+/// so editing it updates the same row. An account keeps several
+/// addresses (managed from the profile, picked at checkout);
+/// exactly one is the [isDefault] the checkout pre-selects,
+/// enforced by a partial unique index in the database.
 class DeliveryAddress extends Equatable {
   const new({
     required this.recipientName,
@@ -55,6 +56,8 @@ class DeliveryAddress extends Equatable {
     required this.city,
     required this.street,
     this.id,
+    this.label,
+    this.isDefault = false,
     this.building,
     this.floor,
     this.apartment,
@@ -64,6 +67,13 @@ class DeliveryAddress extends Equatable {
   });
 
   final String? id;
+
+  /// The customer's own name for the place ("Home", "Work"),
+  /// shown in the address book and the checkout picker.
+  final String? label;
+
+  /// The address checkout pre-selects. At most one per account.
+  final bool isDefault;
   final String recipientName;
   final String phone;
   final String governorateCode;
@@ -83,9 +93,36 @@ class DeliveryAddress extends Equatable {
 
   bool get hasPin => latitude != null && longitude != null;
 
+  DeliveryAddress copyWith({
+    String? recipientName,
+    String? phone,
+    bool? isDefault,
+    double? latitude,
+    double? longitude,
+  }) {
+    return DeliveryAddress(
+      id: id,
+      label: label,
+      isDefault: isDefault ?? this.isDefault,
+      recipientName: recipientName ?? this.recipientName,
+      phone: phone ?? this.phone,
+      governorateCode: governorateCode,
+      city: city,
+      street: street,
+      building: building,
+      floor: floor,
+      apartment: apartment,
+      notes: notes,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+    );
+  }
+
   @override
   List<Object?> get props => [
     id,
+    label,
+    isDefault,
     recipientName,
     phone,
     governorateCode,

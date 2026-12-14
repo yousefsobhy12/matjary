@@ -31,8 +31,9 @@ class SupabaseCheckoutDataSource implements CheckoutRemoteDataSource {
       'min_delivery_days, max_delivery_days';
 
   static const String _addressColumns =
-      'id, recipient_name, phone, governorate_code, city, street, '
-      'building, floor, apartment, notes, latitude, longitude';
+      'id, label, is_default, recipient_name, phone, governorate_code, '
+      'city, street, building, floor, apartment, notes, latitude, '
+      'longitude';
 
   String get _userId {
     final userId = _client.auth.currentUser?.id;
@@ -56,17 +57,21 @@ class SupabaseCheckoutDataSource implements CheckoutRemoteDataSource {
 
   @override
   Future<DeliveryAddress?> fetchSavedAddress() async {
+    final addresses = await fetchAddresses();
+    return addresses.isEmpty ? null : addresses.first;
+  }
+
+  @override
+  Future<List<DeliveryAddress>> fetchAddresses() async {
     final userId = _userId;
-    final row = await _client
+    final rows = await _client
         .from('addresses')
         .select(_addressColumns)
         .eq('user_id', userId)
         // The default address first, then the freshest edit.
         .order('is_default', ascending: false)
-        .order('updated_at', ascending: false)
-        .limit(1)
-        .maybeSingle();
-    return row == null ? null : deliveryAddressFromRow(row);
+        .order('updated_at', ascending: false);
+    return rows.map(deliveryAddressFromRow).toList();
   }
 
   @override
@@ -75,32 +80,96 @@ class SupabaseCheckoutDataSource implements CheckoutRemoteDataSource {
     final values = deliveryAddressToRow(address);
     final id = address.id;
     if (id != null) {
+      if (address.isDefault) await _clearDefault(userId, exceptId: id);
       final row = await _client
           .from('addresses')
-          .update(values)
+          .update({...values, 'is_default': address.isDefault})
           .eq('id', id)
           .eq('user_id', userId)
           .select(_addressColumns)
           .maybeSingle();
       if (row != null) return deliveryAddressFromRow(row);
       // The saved row vanished (deleted elsewhere): fall
-      // through and insert a fresh default instead of failing
-      // the checkout over a stale id.
+      // through and insert it fresh instead of failing the
+      // checkout or the edit over a stale id.
     }
-    // One default per user is a unique index, so a fresh insert
-    // first clears any default the form did not load (for
-    // example an address saved from another device).
+    // A new address is its own row — it never overwrites the
+    // default in place. It becomes the default only when the
+    // customer asked, or when it is the account's first
+    // address, so checkout always has one to pre-select.
+    var makeDefault = address.isDefault;
+    if (!makeDefault) {
+      final existing = await _client
+          .from('addresses')
+          .select('id')
+          .eq('user_id', userId)
+          .limit(1);
+      makeDefault = existing.isEmpty;
+    }
+    if (makeDefault) await _clearDefault(userId);
+    final row = await _client
+        .from('addresses')
+        .insert({...values, 'user_id': userId, 'is_default': makeDefault})
+        .select(_addressColumns)
+        .single();
+    return deliveryAddressFromRow(row);
+  }
+
+  @override
+  Future<void> deleteAddress(String addressId) async {
+    final userId = _userId;
+    final deleted = await _client
+        .from('addresses')
+        .delete()
+        .eq('id', addressId)
+        .eq('user_id', userId)
+        .select('is_default')
+        .maybeSingle();
+    if (deleted == null) throw const AddressNotFoundException();
+    if (deleted['is_default'] != true) return;
+    // The default is gone: promote the most recently updated
+    // remaining address so the account keeps a default.
+    final next = await _client
+        .from('addresses')
+        .select('id')
+        .eq('user_id', userId)
+        .order('updated_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    if (next == null) return;
     await _client
+        .from('addresses')
+        .update({'is_default': true})
+        .eq('id', next['id'] as String)
+        .eq('user_id', userId);
+  }
+
+  @override
+  Future<void> setDefaultAddress(String addressId) async {
+    final userId = _userId;
+    // One default per user is a unique index, so clear the
+    // current default before setting the new one.
+    await _clearDefault(userId, exceptId: addressId);
+    final row = await _client
+        .from('addresses')
+        .update({'is_default': true})
+        .eq('id', addressId)
+        .eq('user_id', userId)
+        .select('id')
+        .maybeSingle();
+    if (row == null) throw const AddressNotFoundException();
+  }
+
+  /// Clears the account's default flag (optionally sparing one
+  /// row) ahead of setting a new default.
+  Future<void> _clearDefault(String userId, {String? exceptId}) async {
+    var query = _client
         .from('addresses')
         .update({'is_default': false})
         .eq('user_id', userId)
         .eq('is_default', true);
-    final row = await _client
-        .from('addresses')
-        .insert({...values, 'user_id': userId, 'is_default': true})
-        .select(_addressColumns)
-        .single();
-    return deliveryAddressFromRow(row);
+    if (exceptId != null) query = query.neq('id', exceptId);
+    await query;
   }
 
   @override
