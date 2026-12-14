@@ -164,6 +164,106 @@ export function settlementFor(obj: PaymobTransaction): PaymentSettlement {
   return "failed";
 }
 
+/**
+ * Sanitizes a Paymob error body for logs and the typed error
+ * response. Paymob (DRF-style) answers failures as
+ * `{ detail }`, `{ message }`, or nested field errors like
+ * `{ billing_data: { phone_number: ["..."] } }`; the field
+ * paths and messages are what distinguish a bad secret key
+ * (401) from a payload problem (400). Anything that could
+ * echo customer data or a key — emails, long digit runs
+ * (phones), key-shaped tokens — is redacted, and the result
+ * is capped, so it is safe to log and to return to the app.
+ */
+export interface ProviderErrorDetail {
+  code?: string;
+  detail?: string;
+}
+
+const MAX_PROVIDER_DETAIL = 300;
+
+function sanitizeProviderText(text: string): string {
+  return text
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email]")
+    .replace(/\b(?:egy_)?(?:sk|pk)_(?:test|live)_[A-Za-z0-9]+/g, "[key]")
+    .replace(/\b[A-Za-z0-9_-]{32,}\b/g, "[token]")
+    .replace(/\+?\d[\d\s-]{6,}\d/g, "[number]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_PROVIDER_DETAIL);
+}
+
+function collectProviderMessages(
+  value: unknown,
+  path: string,
+  out: string[],
+  depth: number,
+): void {
+  if (out.length >= 6 || depth > 4) return;
+  if (typeof value === "string") {
+    const clean = sanitizeProviderText(value);
+    if (clean) out.push(path ? `${path}: ${clean}` : clean);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectProviderMessages(item, path, out, depth + 1);
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [key, nested] of Object.entries(value)) {
+      // Skip subtrees that echo the request back wholesale.
+      if (key === "billing_data" && depth > 0) continue;
+      collectProviderMessages(
+        nested,
+        path ? `${path}.${key}` : key,
+        out,
+        depth + 1,
+      );
+    }
+  }
+}
+
+/** Extracts a safe `{ code, detail }` from a Paymob error body. */
+export function sanitizedProviderError(bodyText: string): ProviderErrorDetail {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(bodyText);
+  } catch {
+    const detail = sanitizeProviderText(bodyText);
+    return detail ? { detail } : {};
+  }
+  if (!parsed || typeof parsed !== "object") return {};
+  const record = parsed as Record<string, unknown>;
+  const result: ProviderErrorDetail = {};
+  for (const key of ["code", "error_code", "type"]) {
+    const value = record[key];
+    if (typeof value === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(value)) {
+      result.code = value;
+      break;
+    }
+    if (typeof value === "number") {
+      result.code = String(value);
+      break;
+    }
+  }
+  const messages: string[] = [];
+  for (const key of ["detail", "message", "error"]) {
+    if (typeof record[key] === "string") {
+      collectProviderMessages(record[key], "", messages, 0);
+    }
+  }
+  if (messages.length === 0) {
+    // Validation-style body: field paths carry the diagnosis.
+    const { code: _code, error_code: _ec, type: _type, ...rest } = record;
+    collectProviderMessages(rest, "", messages, 0);
+  }
+  if (messages.length > 0) {
+    result.detail = messages.join("; ").slice(0, MAX_PROVIDER_DETAIL);
+  }
+  return result;
+}
+
 /** A uuid as Postgres generates them, for input validation. */
 export function isUuid(value: unknown): value is string {
   return typeof value === "string" &&

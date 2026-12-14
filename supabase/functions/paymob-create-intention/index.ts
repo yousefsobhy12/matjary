@@ -17,6 +17,7 @@
 import {
   isUuid,
   normalizeEgyptianPhone,
+  sanitizedProviderError,
   splitName,
   toPiasters,
 } from "../_shared/paymob.ts";
@@ -73,7 +74,10 @@ Deno.serve(async (request: Request) => {
     .select("id, user_id, status, payment_method, total, shipping_address")
     .eq("id", orderId)
     .maybeSingle();
-  if (orderError) return errorJson("provider_error", 502);
+  if (orderError) {
+    console.error(`order lookup failed: ${orderError.code ?? "unknown"}`);
+    return errorJson("provider_error", 502, { step: "order_lookup" });
+  }
   const row = order as OrderRow | null;
   if (!row || row.user_id !== user.id) {
     return errorJson("order_not_found", 404);
@@ -138,7 +142,12 @@ Deno.serve(async (request: Request) => {
       })
       .select("id")
       .single();
-    if (insertError || !inserted) return errorJson("provider_error", 502);
+    if (insertError || !inserted) {
+      console.error(
+        `payment insert failed: ${insertError?.code ?? "unknown"}`,
+      );
+      return errorJson("provider_error", 502, { step: "payment_insert" });
+    }
     paymentId = inserted.id;
   }
 
@@ -146,62 +155,87 @@ Deno.serve(async (request: Request) => {
   const { firstName, lastName } = splitName(text(address.recipient_name));
   const amountPiasters = toPiasters(Number(row.total));
 
-  const intentionResponse = await fetch(PAYMOB_INTENTION_URL, {
-    method: "POST",
-    headers: {
-      "Authorization": `Token ${secretKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      amount: amountPiasters,
-      currency: "EGP",
-      // One integration per order: the method was picked at
-      // checkout and recorded on the order, so the SDK opens
-      // straight on card or wallet.
-      payment_methods: [integrationId],
-      items: [{
-        name: `Matjary order ${row.id.slice(0, 8).toUpperCase()}`,
-        amount: amountPiasters,
-        quantity: 1,
-      }],
-      billing_data: {
-        first_name: firstName,
-        last_name: lastName,
-        email: user.email ?? "customer@matjary.app",
-        phone_number: normalizeEgyptianPhone(text(address.phone)),
-        city: text(address.city) || "NA",
-        street: text(address.street) || "NA",
-        building: text(address.building) || "NA",
-        floor: text(address.floor) || "NA",
-        apartment: text(address.apartment) || "NA",
-        state: text(address.governorate_name_en) || "NA",
-        country: "EG",
+  let intentionResponse: Response;
+  try {
+    intentionResponse = await fetch(PAYMOB_INTENTION_URL, {
+      method: "POST",
+      headers: {
+        "Authorization": `Token ${secretKey}`,
+        "Content-Type": "application/json",
       },
-      // Returned as obj.order.merchant_order_id in the
-      // processed callback: how the webhook finds the order.
-      special_reference: row.id,
-      extras: { order_id: row.id, payment_id: paymentId },
-      expiration: 3600,
-      // Per-intention webhook. redirection_url is deliberately
-      // NOT set: with the mobile SDK the response callback is
-      // Paymob's post_pay, configured on the integration.
-      notification_url: `${projectUrl()}/functions/v1/paymob-webhook`,
-    }),
-  });
+      body: JSON.stringify({
+        amount: amountPiasters,
+        currency: "EGP",
+        // One integration per order: the method was picked at
+        // checkout and recorded on the order, so the SDK opens
+        // straight on card or wallet.
+        payment_methods: [integrationId],
+        items: [{
+          name: `Matjary order ${row.id.slice(0, 8).toUpperCase()}`,
+          amount: amountPiasters,
+          quantity: 1,
+        }],
+        billing_data: {
+          first_name: firstName,
+          last_name: lastName,
+          email: user.email ?? "customer@matjary.app",
+          phone_number: normalizeEgyptianPhone(text(address.phone)),
+          city: text(address.city) || "NA",
+          street: text(address.street) || "NA",
+          building: text(address.building) || "NA",
+          floor: text(address.floor) || "NA",
+          apartment: text(address.apartment) || "NA",
+          state: text(address.governorate_name_en) || "NA",
+          country: "EG",
+        },
+        // Returned as obj.order.merchant_order_id in the
+        // processed callback: how the webhook finds the order.
+        special_reference: row.id,
+        extras: { order_id: row.id, payment_id: paymentId },
+        expiration: 3600,
+        // Per-intention webhook. redirection_url is deliberately
+        // NOT set: with the mobile SDK the response callback is
+        // Paymob's post_pay, configured on the integration.
+        notification_url: `${projectUrl()}/functions/v1/paymob-webhook`,
+      }),
+    });
+  } catch {
+    console.error("paymob intention fetch failed: network error");
+    return errorJson("provider_error", 502, {
+      provider_status: 0,
+      provider_detail: "network error reaching Paymob",
+    });
+  }
 
   if (intentionResponse.status !== 201) {
-    // Status only in logs: the provider body can echo billing
-    // data, and the app gets a typed code either way.
-    console.error(
-      `paymob intention failed: HTTP ${intentionResponse.status}`,
+    // Sanitized provider detail (field paths/messages, with
+    // emails/phones/keys redacted) so a 401 bad-key failure
+    // is distinguishable from a 400 payload failure in logs
+    // and in the typed response; the app still maps every
+    // provider_error to the same unavailable screen.
+    const provider = sanitizedProviderError(
+      await intentionResponse.text().catch(() => ""),
     );
-    return errorJson("provider_error", 502);
+    console.error(
+      `paymob intention failed: HTTP ${intentionResponse.status}` +
+        (provider.code ? ` code=${provider.code}` : "") +
+        (provider.detail ? ` detail=${provider.detail}` : ""),
+    );
+    return errorJson("provider_error", 502, {
+      provider_status: intentionResponse.status,
+      ...(provider.code ? { provider_code: provider.code } : {}),
+      ...(provider.detail ? { provider_detail: provider.detail } : {}),
+    });
   }
 
   const intention = await intentionResponse.json();
   const clientSecret = intention?.client_secret;
   if (typeof clientSecret !== "string" || clientSecret.length === 0) {
-    return errorJson("provider_error", 502);
+    console.error("paymob intention 201 without client_secret");
+    return errorJson("provider_error", 502, {
+      provider_status: intentionResponse.status,
+      provider_detail: "intention response missing client_secret",
+    });
   }
 
   await supabase

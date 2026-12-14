@@ -6,6 +6,7 @@ import {
   hmacFieldString,
   hmacSha512Hex,
   normalizeEgyptianPhone,
+  sanitizedProviderError,
   settlementFor,
   splitName,
   timingSafeEqual,
@@ -115,4 +116,31 @@ Deno.test("amount, name and phone helpers", () => {
   assertEquals(timingSafeEqual("abc", "abc"), true);
   assertEquals(timingSafeEqual("abc", "abd"), false);
   assertEquals(timingSafeEqual("abc", "abcd"), false);
+});
+
+Deno.test("provider error sanitization keeps diagnosis, drops echoes", () => {
+  const unauthorized = sanitizedProviderError(
+    JSON.stringify({ detail: "Invalid token." }),
+  );
+  assertEquals(unauthorized.detail, "Invalid token.");
+
+  const validation = sanitizedProviderError(JSON.stringify({
+    billing_data: {
+      phone_number: ["Phone +201012345678 is invalid for demo@matjary.app"],
+    },
+    code: "validation_error",
+  }));
+  assertEquals(validation.code, "validation_error");
+  assertEquals(
+    validation.detail?.startsWith("billing_data.phone_number:"),
+    true,
+  );
+  assertEquals(validation.detail?.includes("01012345678"), false);
+  assertEquals(validation.detail?.includes("demo@matjary.app"), false);
+
+  const keyEcho = sanitizedProviderError(
+    "bad key sk_test_1234567890abcdef used",
+  );
+  assertEquals(keyEcho.detail?.includes("sk_test_"), false);
+  assertEquals(sanitizedProviderError("").detail, undefined);
 });

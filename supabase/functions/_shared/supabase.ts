@@ -35,6 +35,10 @@ export function json(body: unknown, status = 200): Response {
  * Codes are stable and carry no provider payload, secret, or
  * customer data.
  */
-export function errorJson(code: string, status: number): Response {
-  return json({ error: code }, status);
+export function errorJson(
+  code: string,
+  status: number,
+  extra?: Record<string, unknown>,
+): Response {
+  return json({ error: code, ...extra }, status);
 }

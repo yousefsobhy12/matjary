@@ -57,6 +57,21 @@ the screen warns first, and leaving anyway keeps the order
 pending for the webhook, cart untouched. A paid order's
 cart stays empty, as it should.
 
+## Diagnosing "Online payment unavailable"
+
+That screen means `paymob-create-intention` answered a typed
+error. A `provider_error` response also carries
+`provider_status` (the HTTP status Paymob returned, `0` for a
+network failure) and a sanitized `provider_detail` (Paymob's
+field paths/messages with emails, phones and keys redacted);
+the same line is in the function logs. Reading it: `401`
+means the secret key value is wrong or from the other mode
+(re-copy `PAYMOB_SECRET_KEY` from the dashboard with Test
+mode on — it starts `egy_sk_test_`), `400` means Paymob
+rejected the intention payload and the detail names the
+field, `5xx` is Paymob-side. The app maps every
+`provider_error` to the same unavailable screen either way.
+
 ## Where secrets live
 
 Only in Supabase Edge Function secrets. Never in the app, the
