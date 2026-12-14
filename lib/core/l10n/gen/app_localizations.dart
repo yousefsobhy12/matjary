@@ -1469,7 +1469,7 @@ abstract class AppLocalizations {
   /// No description provided for @failurePaymentUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Online payment is not available right now. Your order is saved — try paying again in a moment.'**
+  /// **'Online payment is not available right now. Try again in a moment, or leave and your items go back to your cart.'**
   String get failurePaymentUnavailable;
 
   /// No description provided for @checkoutPayCard.
@@ -1535,7 +1535,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentFailedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your order is saved and unpaid. You can try paying again — you will not be charged twice for the same order.'**
+  /// **'Your order is unpaid. Try again, or leave and your items go back to your cart — you will not be charged twice for the same order.'**
   String get paymentFailedBody;
 
   /// No description provided for @paymentCancelledTitle.
@@ -1547,7 +1547,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentCancelledBody.
   ///
   /// In en, this message translates to:
-  /// **'Your order is saved and unpaid. Pay whenever you are ready.'**
+  /// **'Your order is unpaid. Try again whenever you are ready, or leave and your items go back to your cart.'**
   String get paymentCancelledBody;
 
   /// No description provided for @paymentPendingTitle.
@@ -1571,7 +1571,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentRetry.
   ///
   /// In en, this message translates to:
-  /// **'Pay again'**
+  /// **'Try again'**
   String get paymentRetry;
 
   /// No description provided for @paymentCheckAgain.
@@ -1579,6 +1579,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check again'**
   String get paymentCheckAgain;
+
+  /// No description provided for @paymentLeavePendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment still confirming'**
+  String get paymentLeavePendingTitle;
+
+  /// No description provided for @paymentLeavePendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paymob has not confirmed this payment yet, so leaving will not cancel the order or return your items to the cart. If the payment goes through, your order will be prepared.'**
+  String get paymentLeavePendingBody;
+
+  /// No description provided for @paymentLeaveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave anyway'**
+  String get paymentLeaveAnyway;
+
+  /// No description provided for @paymentStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay and check'**
+  String get paymentStay;
+
+  /// No description provided for @paymentRestoringCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Returning your items to your cart…'**
+  String get paymentRestoringCart;
+
+  /// No description provided for @failurePaymentAlreadyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was already paid.'**
+  String get failurePaymentAlreadyPaid;
+
+  /// No description provided for @failurePaymentStillConfirming.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is still being confirmed. Check again in a moment.'**
+  String get failurePaymentStillConfirming;
 
   /// No description provided for @paymentPaidBody.
   ///

@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/errors/failure.dart';
 import 'package:matjary/core/l10n/l10n.dart';
@@ -68,6 +69,7 @@ void main() {
     Future<void>? gate,
     List<OrderPayment?>? paymentStates,
     PaymentGatewayOutcome gatewayOutcome = PaymentGatewayOutcome.success,
+    Failure? abandonFailure,
   }) async {
     authRepository = FakeAuthRepository();
     authCubit = AuthCubit(authRepository);
@@ -85,6 +87,7 @@ void main() {
       placeFailure: placeFailure,
       gate: gate,
       paymentStates: paymentStates,
+      abandonFailure: abandonFailure,
     );
     paymentGateway = FakePaymentGateway(outcome: gatewayOutcome);
     checkoutCubit = CheckoutCubit(
@@ -155,6 +158,65 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The checkout page inside a real router, so leaving the
+  /// payment result screen can actually navigate to stub
+  /// catalog/home/cart pages (the real composition the leave
+  /// rule runs in).
+  Future<void> pumpRoutedPage(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+  }) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget stub(String label) => Scaffold(body: Center(child: Text(label)));
+    final router = GoRouter(
+      initialLocation: AppRoutes.checkout,
+      routes: [
+        GoRoute(
+          path: AppRoutes.checkout,
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: authCubit),
+              BlocProvider.value(value: cartCubit),
+              BlocProvider.value(value: checkoutCubit),
+            ],
+            child: CheckoutPage(
+              mapPickerBuilder: fakeMap,
+              locationService: locationService,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.catalog,
+          builder: (context, state) => stub('Catalog page'),
+        ),
+        GoRoute(
+          path: AppRoutes.home,
+          builder: (context, state) => stub('Home page'),
+        ),
+        GoRoute(
+          path: AppRoutes.cart,
+          builder: (context, state) => stub('Cart page'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp.router(
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        theme: AppTheme.light(locale),
+        darkTheme: AppTheme.dark(locale),
+        routerConfig: router,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
   /// Scrolls the form list until [finder] is visible. The
   /// scrollable is named explicitly: the text fields carry
   /// their own inner scrollables, so the default finder is
@@ -188,6 +250,18 @@ void main() {
     await scrollTo(tester, find.text('Drop pin'));
     await tester.tap(find.text('Drop pin'));
     await tester.pumpAndSettle();
+  }
+
+  /// Drives the form to a failed card payment result screen.
+  Future<void> reachFailedPayment(WidgetTester tester) async {
+    await fillForm(tester);
+    await scrollTo(tester, find.text('Card (Visa / Mastercard)'));
+    await tester.tap(find.text('Card (Visa / Mastercard)'));
+    await tester.pumpAndSettle();
+    cartRepository.lines = const [];
+    await tester.tap(find.text('Place order'));
+    await tester.pumpAndSettle();
+    expect(find.text('Payment did not go through'), findsOneWidget);
   }
 
   testWidgets('shows address, map, COD, items and totals', (tester) async {
@@ -462,7 +536,7 @@ void main() {
       expect(find.textContaining('55,050 EGP'), findsOneWidget);
     });
 
-    testWidgets('a failed payment offers paying again', (tester) async {
+    testWidgets('a failed payment offers trying again', (tester) async {
       await setUpSignedIn(
         paymentStates: [failedCard, paidCard],
         gatewayOutcome: PaymentGatewayOutcome.failure,
@@ -478,16 +552,126 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Payment did not go through'), findsOneWidget);
-      expect(find.text('Pay again'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
       expect(find.text('Order placed'), findsNothing);
 
       paymentGateway.outcome = PaymentGatewayOutcome.success;
-      await tester.tap(find.text('Pay again'));
+      await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
 
       expect(find.text('Order placed'), findsOneWidget);
       expect(checkoutRepository.placeCalls, 1);
       expect(paymentGateway.payCalls, 2);
+    });
+
+    testWidgets('leaving a failed payment restores the cart and '
+        'navigates', (tester) async {
+      await setUpSignedIn(
+        paymentStates: [failedCard],
+        gatewayOutcome: PaymentGatewayOutcome.failure,
+      );
+      await pumpRoutedPage(tester);
+      await reachFailedPayment(tester);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.textContaining('items go back to your cart'), findsOneWidget);
+      // The server-side restore puts the line back.
+      cartRepository.lines = [FakeCartRepository.sampleLine];
+
+      await tester.tap(find.text('Continue shopping'));
+      await tester.pumpAndSettle();
+
+      expect(checkoutRepository.abandonCalls, 1);
+      expect(find.text('Catalog page'), findsOneWidget);
+      expect(cartCubit.state.lines, isNotEmpty);
+    });
+
+    testWidgets('back from a failed payment restores the cart', (tester) async {
+      await setUpSignedIn(
+        paymentStates: [failedCard],
+        gatewayOutcome: PaymentGatewayOutcome.failure,
+      );
+      await pumpRoutedPage(tester);
+      await reachFailedPayment(tester);
+
+      // System back: PopScope must intercept it and run the
+      // same leave rule as the buttons.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(checkoutRepository.abandonCalls, 1);
+      expect(find.text('Cart page'), findsOneWidget);
+    });
+
+    testWidgets('a restore failure stays with an error', (tester) async {
+      await setUpSignedIn(
+        paymentStates: [failedCard],
+        gatewayOutcome: PaymentGatewayOutcome.failure,
+        abandonFailure: const ServerFailure(),
+      );
+      await pumpRoutedPage(tester);
+      await reachFailedPayment(tester);
+
+      await tester.tap(find.text('Continue shopping'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(checkoutRepository.abandonCalls, 1);
+      expect(find.text('Payment did not go through'), findsOneWidget);
+      expect(find.text('Catalog page'), findsNothing);
+    });
+
+    testWidgets('leaving while still confirming warns first', (tester) async {
+      await setUpSignedIn(paymentStates: [pendingCard]);
+      await pumpRoutedPage(tester);
+      await fillForm(tester);
+      await scrollTo(tester, find.text('Card (Visa / Mastercard)'));
+      await tester.tap(find.text('Card (Visa / Mastercard)'));
+      await tester.pumpAndSettle();
+      cartRepository.lines = const [];
+      await tester.tap(find.text('Place order'));
+      await tester.pumpAndSettle();
+      expect(find.text('Still confirming your payment'), findsOneWidget);
+
+      await tester.tap(find.text('Continue shopping'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Payment still confirming'), findsOneWidget);
+      expect(find.textContaining('will not cancel the order'), findsOneWidget);
+      expect(checkoutRepository.abandonCalls, 0);
+
+      await tester.tap(find.text('Stay and check'));
+      await tester.pumpAndSettle();
+      expect(find.text('Still confirming your payment'), findsOneWidget);
+
+      await tester.tap(find.text('Continue shopping'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Leave anyway'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Catalog page'), findsOneWidget);
+      expect(checkoutRepository.abandonCalls, 0);
+    });
+
+    testWidgets('Arabic unavailable payment offers trying again', (
+      tester,
+    ) async {
+      await setUpSignedIn(
+        paymentStates: [pendingCard],
+        gatewayOutcome: PaymentGatewayOutcome.failure,
+      );
+      checkoutRepository.paymentFailure = const PaymentUnavailableFailure();
+      await pumpRoutedPage(tester, locale: const Locale('ar'));
+      // Arabic form: reuse the saved-address prefill path by
+      // driving the cubit directly to the result screen.
+      await checkoutCubit.load();
+      checkoutCubit.selectPaymentMethod(CheckoutPaymentMethod.card);
+      cartRepository.lines = const [];
+      await checkoutCubit.placeOrder(FakeCheckoutRepository.sampleAddress);
+      await tester.pumpAndSettle();
+
+      expect(find.text('الدفع الإلكتروني مش متاح'), findsOneWidget);
+      expect(find.text('حاول مرة تانية'), findsOneWidget);
+      expect(find.textContaining('هترجع للسلة'), findsOneWidget);
     });
 
     testWidgets('unconfirmed payment checks again before retrying', (

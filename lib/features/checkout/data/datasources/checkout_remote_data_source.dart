@@ -29,6 +29,11 @@ abstract class CheckoutRemoteDataSource {
 
   /// The latest `payments` row for [orderId], if any.
   Future<OrderPayment?> fetchPaymentState(String orderId);
+
+  /// The `abandon_unpaid_order` RPC: cancel + restock + cart
+  /// restore in one transaction, exactly once. Returns
+  /// whether this call performed the restore.
+  Future<bool> abandonUnpaidOrder(String orderId);
 }
 
 /// A typed error from the payment Edge Function, carrying its

@@ -66,6 +66,11 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
     return _guard((dataSource) => dataSource.fetchPaymentState(orderId));
   }
 
+  @override
+  Future<Either<Failure, bool>> abandonUnpaidOrder(String orderId) {
+    return _guard((dataSource) => dataSource.abandonUnpaidOrder(orderId));
+  }
+
   Future<Either<Failure, T>> _guard<T>(
     Future<T> Function(CheckoutRemoteDataSource dataSource) action,
   ) async {
@@ -99,6 +104,8 @@ Failure mapPlaceOrderCode(String code) {
     'invalid_price' => const ProductUnavailableFailure(),
     'invalid_promo_code' => const InvalidPromoFailure(),
     'shipping_unavailable' => const ShippingUnavailableFailure(),
+    'order_already_paid' => const PaymentAlreadyPaidFailure(),
+    'order_not_found' => const NotFoundFailure(),
     _ => const ServerFailure(),
   };
 }

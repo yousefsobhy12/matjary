@@ -40,6 +40,7 @@ void main() {
     Failure? checkoutFailure,
     Failure? placeFailure,
     Failure? paymentFailure,
+    Failure? abandonFailure,
     List<OrderPayment?>? paymentStates,
     PaymentGatewayOutcome gatewayOutcome = PaymentGatewayOutcome.success,
   }) async {
@@ -58,6 +59,7 @@ void main() {
       failure: checkoutFailure,
       placeFailure: placeFailure,
       paymentFailure: paymentFailure,
+      abandonFailure: abandonFailure,
       paymentStates: paymentStates,
     );
     paymentGateway = FakePaymentGateway(outcome: gatewayOutcome);
@@ -345,6 +347,114 @@ void main() {
       expect(cubit.state.failure, const PaymentUnavailableFailure());
       expect(cubit.state.order, isNotNull);
       expect(paymentGateway.payCalls, 0);
+    });
+
+    test('leaving a failed payment restores the cart once', () async {
+      await setUpSignedIn(
+        paymentStates: [failedCard],
+        gatewayOutcome: PaymentGatewayOutcome.failure,
+      );
+      await placeCardOrder();
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.failed);
+      // The server-side restore puts the line back; the fake
+      // cart mirrors what the refresh then reads.
+      cartRepository.lines = [FakeCartRepository.sampleLine];
+
+      final failure = await cubit.leavePayment();
+
+      expect(failure, isNull);
+      expect(checkoutRepository.abandonCalls, 1);
+      expect(
+        checkoutRepository.lastAbandonedOrderId,
+        '9f2c1a4b-1111-2222-3333-444455556666',
+      );
+      expect(cartCubit.state.lines, isNotEmpty);
+      expect(cubit.state.leavingPayment, isFalse);
+    });
+
+    test('double leave taps join one restore', () async {
+      await setUpSignedIn(
+        paymentStates: [pendingCard],
+        gatewayOutcome: PaymentGatewayOutcome.cancelled,
+      );
+      await placeCardOrder();
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.cancelled);
+
+      final results = await Future.wait([
+        cubit.leavePayment(),
+        cubit.leavePayment(),
+      ]);
+
+      expect(results, [null, null]);
+      expect(checkoutRepository.abandonCalls, 1);
+    });
+
+    test('leaving an unavailable payment restores the cart', () async {
+      await setUpSignedIn(
+        paymentFailure: const PaymentUnavailableFailure(),
+        paymentStates: [pendingCard],
+      );
+      await placeCardOrder();
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.unavailable);
+
+      expect(await cubit.leavePayment(), isNull);
+      expect(checkoutRepository.abandonCalls, 1);
+    });
+
+    test('pending payment never cancels on leave', () async {
+      await setUpSignedIn(paymentStates: [pendingCard]);
+      await placeCardOrder();
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.pending);
+
+      expect(await cubit.leavePayment(), const PaymentStillConfirmingFailure());
+      expect(checkoutRepository.abandonCalls, 0);
+
+      // Leaving anyway after the warning cancels nothing.
+      expect(await cubit.leavePayment(forcePendingLeave: true), isNull);
+      expect(checkoutRepository.abandonCalls, 0);
+      expect(cubit.state.status, CheckoutStatus.payment);
+    });
+
+    test('a restore failure stays on the result screen', () async {
+      await setUpSignedIn(
+        paymentStates: [failedCard],
+        gatewayOutcome: PaymentGatewayOutcome.failure,
+        abandonFailure: const ServerFailure(),
+      );
+      await placeCardOrder();
+
+      expect(await cubit.leavePayment(), const ServerFailure());
+      expect(cubit.state.status, CheckoutStatus.payment);
+      expect(cubit.state.leavingPayment, isFalse);
+      expect(cubit.state.failure, const ServerFailure());
+    });
+
+    test('already paid while leaving shows success, cart stays '
+        'empty', () async {
+      await setUpSignedIn(
+        paymentStates: [failedCard, paidCard],
+        gatewayOutcome: PaymentGatewayOutcome.failure,
+        abandonFailure: const PaymentAlreadyPaidFailure(),
+      );
+      await placeCardOrder();
+      expect(cubit.state.paymentPhase, CheckoutPaymentPhase.failed);
+
+      final failure = await cubit.leavePayment();
+
+      expect(failure, const PaymentAlreadyPaidFailure());
+      expect(cubit.state.status, CheckoutStatus.success);
+      expect(cubit.state.paidOnline, isTrue);
+      expect(cartCubit.state.lines, isEmpty);
+    });
+
+    test('paid success leaves without touching the cart', () async {
+      await setUpSignedIn(paymentStates: [pendingCard, paidCard]);
+      await placeCardOrder();
+      expect(cubit.state.status, CheckoutStatus.success);
+
+      expect(await cubit.leavePayment(), isNull);
+      expect(checkoutRepository.abandonCalls, 0);
+      expect(cartCubit.state.lines, isEmpty);
     });
 
     test('wallet records the wallet method on the order', () async {

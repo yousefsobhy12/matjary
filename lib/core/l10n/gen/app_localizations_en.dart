@@ -786,7 +786,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failurePaymentUnavailable =>
-      'Online payment is not available right now. Your order is saved — try paying again in a moment.';
+      'Online payment is not available right now. Try again in a moment, or leave and your items go back to your cart.';
 
   @override
   String get checkoutPayCard => 'Card (Visa / Mastercard)';
@@ -822,14 +822,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentFailedBody =>
-      'Your order is saved and unpaid. You can try paying again — you will not be charged twice for the same order.';
+      'Your order is unpaid. Try again, or leave and your items go back to your cart — you will not be charged twice for the same order.';
 
   @override
   String get paymentCancelledTitle => 'Payment cancelled';
 
   @override
   String get paymentCancelledBody =>
-      'Your order is saved and unpaid. Pay whenever you are ready.';
+      'Your order is unpaid. Try again whenever you are ready, or leave and your items go back to your cart.';
 
   @override
   String get paymentPendingTitle => 'Still confirming your payment';
@@ -842,10 +842,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentUnavailableTitle => 'Online payment unavailable';
 
   @override
-  String get paymentRetry => 'Pay again';
+  String get paymentRetry => 'Try again';
 
   @override
   String get paymentCheckAgain => 'Check again';
+
+  @override
+  String get paymentLeavePendingTitle => 'Payment still confirming';
+
+  @override
+  String get paymentLeavePendingBody =>
+      'Paymob has not confirmed this payment yet, so leaving will not cancel the order or return your items to the cart. If the payment goes through, your order will be prepared.';
+
+  @override
+  String get paymentLeaveAnyway => 'Leave anyway';
+
+  @override
+  String get paymentStay => 'Stay and check';
+
+  @override
+  String get paymentRestoringCart => 'Returning your items to your cart…';
+
+  @override
+  String get failurePaymentAlreadyPaid => 'This order was already paid.';
+
+  @override
+  String get failurePaymentStillConfirming =>
+      'Your payment is still being confirmed. Check again in a moment.';
 
   @override
   String paymentPaidBody(String amount) {

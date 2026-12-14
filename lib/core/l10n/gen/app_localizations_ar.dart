@@ -794,7 +794,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get failurePaymentUnavailable =>
-      'الدفع الإلكتروني مش متاح دلوقتي. طلبك محفوظ — حاول تدفع تاني بعد شوية.';
+      'الدفع الإلكتروني مش متاح دلوقتي. حاول مرة تانية بعد شوية، أو اخرج وحاجتك هترجع للسلة.';
 
   @override
   String get checkoutPayCard => 'كارت (فيزا / ماستركارد)';
@@ -830,14 +830,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paymentFailedBody =>
-      'طلبك محفوظ ولسه مدفعتش. تقدر تحاول تدفع تاني — ومش هتتحاسب مرتين على نفس الطلب.';
+      'طلبك لسه مدفعتش. حاول مرة تانية، أو اخرج وحاجتك هترجع للسلة — ومش هتتحاسب مرتين على نفس الطلب.';
 
   @override
   String get paymentCancelledTitle => 'الدفع اتلغى';
 
   @override
   String get paymentCancelledBody =>
-      'طلبك محفوظ ولسه مدفعتش. ادفع وقت ما تكون جاهز.';
+      'طلبك لسه مدفعتش. حاول مرة تانية وقت ما تكون جاهز، أو اخرج وحاجتك هترجع للسلة.';
 
   @override
   String get paymentPendingTitle => 'لسه بنأكد الدفع';
@@ -850,10 +850,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paymentUnavailableTitle => 'الدفع الإلكتروني مش متاح';
 
   @override
-  String get paymentRetry => 'ادفع تاني';
+  String get paymentRetry => 'حاول مرة تانية';
 
   @override
   String get paymentCheckAgain => 'راجع تاني';
+
+  @override
+  String get paymentLeavePendingTitle => 'لسه بنأكد الدفع';
+
+  @override
+  String get paymentLeavePendingBody =>
+      'Paymob لسه مأكدش الدفع ده، فالخروج مش هيلغي الطلب ولا هيرجّع حاجتك للسلة. لو الدفع كمّل، طلبك هيتجهز.';
+
+  @override
+  String get paymentLeaveAnyway => 'اخرج برضه';
+
+  @override
+  String get paymentStay => 'استنى وراجع';
+
+  @override
+  String get paymentRestoringCart => 'بنرجّع حاجتك للسلة…';
+
+  @override
+  String get failurePaymentAlreadyPaid => 'الطلب ده اتدفع خلاص.';
+
+  @override
+  String get failurePaymentStillConfirming =>
+      'لسه بنأكد دفعك. راجع تاني بعد شوية.';
 
   @override
   String paymentPaidBody(String amount) {

@@ -12,6 +12,7 @@ import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
+import 'package:matjary/core/widgets/glass_surface.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
@@ -184,6 +185,76 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
+  /// Leaving the payment result screen. A still-confirming
+  /// payment warns first: leaving then cancels nothing and
+  /// restores no cart, because the webhook may still settle
+  /// it. Definitively unpaid attempts restore the cart in
+  /// the cubit before navigation; a failure (or a payment
+  /// discovered paid) stays on this screen.
+  Future<void> _leavePayment(String route) async {
+    final cubit = context.read<CheckoutCubit>();
+    var forcePendingLeave = false;
+    if (cubit.state.paymentPhase == CheckoutPaymentPhase.pending) {
+      final l10n = context.l10n;
+      forcePendingLeave =
+          await showDialog<bool>(
+            context: context,
+            barrierColor: modalGlassBarrierColor,
+            builder: (dialogContext) => Dialog(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              child: GlassSurface(
+                tintAlpha: modalGlassTintAlpha,
+                padding: const EdgeInsetsDirectional.all(AppSpacing.s24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.paymentLeavePendingTitle,
+                      style: Theme.of(dialogContext).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: AppSpacing.s8),
+                    Text(
+                      l10n.paymentLeavePendingBody,
+                      style: Theme.of(dialogContext).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.s24),
+                    FilledButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: Text(l10n.paymentStay),
+                    ),
+                    const SizedBox(height: AppSpacing.s8),
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: Text(l10n.paymentLeaveAnyway),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ) ??
+          false;
+      if (!forcePendingLeave || !mounted) return;
+    }
+    final failure = await cubit.leavePayment(
+      forcePendingLeave: forcePendingLeave,
+    );
+    if (!mounted) return;
+    // A late webhook paid the order while leaving: the
+    // success screen is already showing; do not navigate.
+    if (cubit.state.status == CheckoutStatus.success) return;
+    if (failure != null) {
+      showAppSnackBar(
+        context,
+        message: failure.localized(context.l10n),
+        kind: AppSnackBarKind.error,
+      );
+      return;
+    }
+    context.go(route);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -196,7 +267,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           listenWhen: (previous, current) => previous.status != current.status,
           listener: (context, state) => _prefill(state),
           builder: (context, state) {
-            return switch (state.status) {
+            final body = switch (state.status) {
               CheckoutStatus.loading => const _CheckoutLoading(),
               CheckoutStatus.error => _CheckoutMessage(
                 icon: Icons.cloud_off_outlined,
@@ -212,7 +283,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 actionLabel: l10n.cartBrowseProducts,
                 onAction: () => context.go(AppRoutes.catalog),
               ),
-              CheckoutStatus.payment => _CheckoutPayment(state: state),
+              CheckoutStatus.payment => _CheckoutPayment(
+                state: state,
+                onLeave: (route) => unawaited(_leavePayment(route)),
+              ),
               CheckoutStatus.success => _CheckoutSuccess(state: state),
               CheckoutStatus.ready => _CheckoutForm(
                 state: state,
@@ -230,6 +304,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 onPlaceOrder: () => unawaited(_placeOrder(state)),
               ),
             };
+            // Back from the payment result follows the same
+            // rule as continue/home: restore the cart first
+            // (or warn while still confirming), never just pop
+            // away from an unpaid order.
+            if (state.status != CheckoutStatus.payment) return body;
+            return PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) unawaited(_leavePayment(AppRoutes.cart));
+              },
+              child: body,
+            );
           },
         ),
       ),
@@ -903,18 +989,24 @@ class _CheckoutSuccess extends StatelessWidget {
 /// cancelled and unavailable attempts retry payment for the
 /// same saved order; a still-pending one checks again first.
 class _CheckoutPayment extends StatelessWidget {
-  const new({required this.state});
+  const new({required this.state, required this.onLeave});
 
   final CheckoutState state;
+
+  /// Leaves to a route through the page's leave rule (cart
+  /// restore / pending warning), never a bare navigation.
+  final void Function(String route) onLeave;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
     final phase = state.paymentPhase;
+    final leaving = state.leavingPayment;
     final busy =
         phase == CheckoutPaymentPhase.opening ||
-        phase == CheckoutPaymentPhase.verifying;
+        phase == CheckoutPaymentPhase.verifying ||
+        leaving;
     final (icon, title, body) = switch (phase) {
       CheckoutPaymentPhase.opening => (
         Icons.lock_outline,
@@ -947,6 +1039,9 @@ class _CheckoutPayment extends StatelessWidget {
         state.failure?.localized(l10n) ?? l10n.failurePaymentUnavailable,
       ),
     };
+    final (shownTitle, shownBody) = leaving
+        ? (l10n.paymentRestoringCart, body)
+        : (title, body);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(AppSpacing.screen),
@@ -969,7 +1064,7 @@ class _CheckoutPayment extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.s20),
             Text(
-              title,
+              shownTitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.w800),
@@ -985,7 +1080,7 @@ class _CheckoutPayment extends StatelessWidget {
             ],
             const SizedBox(height: AppSpacing.s8),
             Text(
-              body,
+              shownBody,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: colors.textSecondary),
@@ -1013,11 +1108,11 @@ class _CheckoutPayment extends StatelessWidget {
                 ),
               const SizedBox(height: AppSpacing.s8),
               TextButton(
-                onPressed: () => context.go(AppRoutes.catalog),
+                onPressed: () => onLeave(AppRoutes.catalog),
                 child: Text(l10n.checkoutContinueShopping),
               ),
               TextButton(
-                onPressed: () => context.go(AppRoutes.home),
+                onPressed: () => onLeave(AppRoutes.home),
                 child: Text(l10n.backToHome),
               ),
             ],

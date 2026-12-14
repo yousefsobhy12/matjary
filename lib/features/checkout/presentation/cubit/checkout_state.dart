@@ -43,6 +43,7 @@ class CheckoutState extends Equatable {
     this.paymentMethod = CheckoutPaymentMethod.cashOnDelivery,
     this.paymentPhase = CheckoutPaymentPhase.opening,
     this.paidOnline = false,
+    this.leavingPayment = false,
   });
 
   final CheckoutStatus status;
@@ -95,6 +96,12 @@ class CheckoutState extends Equatable {
   /// screen words the amount differently.
   final bool paidOnline;
 
+  /// Leaving an unpaid result screen is in flight: the order
+  /// is being cancelled and its items returned to the cart.
+  /// Buttons stay inert so a double tap cannot race it (the
+  /// RPC is idempotent regardless).
+  final bool leavingPayment;
+
   ShippingRate? get selectedRate {
     for (final rate in rates) {
       if (rate.governorateCode == governorateCode) return rate;
@@ -120,6 +127,7 @@ class CheckoutState extends Equatable {
     CheckoutPaymentMethod? paymentMethod,
     CheckoutPaymentPhase? paymentPhase,
     bool? paidOnline,
+    bool? leavingPayment,
     bool clearFailure = false,
   }) {
     return CheckoutState(
@@ -137,6 +145,7 @@ class CheckoutState extends Equatable {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       paymentPhase: paymentPhase ?? this.paymentPhase,
       paidOnline: paidOnline ?? this.paidOnline,
+      leavingPayment: leavingPayment ?? this.leavingPayment,
     );
   }
 
@@ -156,5 +165,6 @@ class CheckoutState extends Equatable {
     paymentMethod,
     paymentPhase,
     paidOnline,
+    leavingPayment,
   ];
 }

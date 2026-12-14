@@ -46,6 +46,11 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   /// in flight, so retry taps cannot open two screens.
   bool _paying = false;
 
+  /// The in-flight leave (cancel + cart restore), shared by
+  /// every leave tap so a double tap joins the same call
+  /// instead of starting a second one.
+  Future<Failure?>? _leaving;
+
   /// Loads the cart, then the rates and saved address together.
   /// An empty cart is its own state — there is nothing to
   /// order — and the rates are not fetched for it.
@@ -250,7 +255,11 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   /// `payments` row for the same order, so stock and the cart
   /// are never touched twice.
   Future<void> retryPayment() async {
-    if (state.status != CheckoutStatus.payment || _paying) return;
+    if (state.status != CheckoutStatus.payment ||
+        _paying ||
+        state.leavingPayment) {
+      return;
+    }
     await _payForOrder();
   }
 
@@ -268,6 +277,73 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     } finally {
       _paying = false;
     }
+  }
+
+  /// The customer is leaving the payment result screen
+  /// (continue shopping, home, or back). Returns null when it
+  /// is safe to navigate, or the failure to show while
+  /// staying put.
+  ///
+  /// Failed, cancelled and unavailable attempts are
+  /// definitively unpaid, so leaving abandons the order: one
+  /// atomic RPC cancels it, restores stock and returns its
+  /// items to the cart, exactly once, and the cart badge
+  /// refreshes before navigation. A still-confirming payment
+  /// is never cancelled by leaving — the webhook may settle
+  /// it — so it only leaves with [forcePendingLeave] after
+  /// the screen has warned the customer, and the order and
+  /// cart stay as they are. Opening/verifying cannot leave
+  /// at all yet.
+  Future<Failure?> leavePayment({bool forcePendingLeave = false}) {
+    if (state.status != CheckoutStatus.payment) return Future.value();
+    final inFlight = _leaving;
+    if (inFlight != null) return inFlight;
+    final future = _leavePayment(forcePendingLeave: forcePendingLeave);
+    _leaving = future;
+    return future.whenComplete(() => _leaving = null);
+  }
+
+  Future<Failure?> _leavePayment({required bool forcePendingLeave}) async {
+    final order = state.order;
+    if (order == null) return null;
+    switch (state.paymentPhase) {
+      case CheckoutPaymentPhase.opening:
+      case CheckoutPaymentPhase.verifying:
+        return const PaymentStillConfirmingFailure();
+      case CheckoutPaymentPhase.pending:
+        return forcePendingLeave ? null : const PaymentStillConfirmingFailure();
+      case CheckoutPaymentPhase.failed:
+      case CheckoutPaymentPhase.cancelled:
+      case CheckoutPaymentPhase.unavailable:
+        break;
+    }
+    emit(state.copyWith(leavingPayment: true, clearFailure: true));
+    final result = await _repository.abandonUnpaidOrder(order.id);
+    if (isClosed) return null;
+    return await result.fold(
+      (failure) async {
+        if (failure is PaymentAlreadyPaidFailure) {
+          // The webhook settled while the screen showed a
+          // failure: believe the table and show success
+          // instead of leaving a paid order behind.
+          final payment = await _pollPaymentState(attempts: 1);
+          if (isClosed) return null;
+          if (payment?.status == OrderPaymentStatus.paid) {
+            _settlePayment(payment, outcome: PaymentGatewayOutcome.success);
+            return failure;
+          }
+        }
+        emit(state.copyWith(leavingPayment: false, failure: failure));
+        return failure;
+      },
+      (_) async {
+        // Items are back in the cart server-side; mirror that
+        // in the app-wide cart (badge, tab) before navigating.
+        await _cartCubit.refresh();
+        if (!isClosed) emit(state.copyWith(leavingPayment: false));
+        return null;
+      },
+    );
   }
 
   /// One payment attempt: create the session server-side, open

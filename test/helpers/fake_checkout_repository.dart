@@ -16,6 +16,7 @@ class FakeCheckoutRepository implements CheckoutRepository {
     this.placeFailure,
     this.gate,
     this.paymentFailure,
+    this.abandonFailure,
     List<OrderPayment?>? paymentStates,
   }) : rates = rates ?? sampleRates,
        paymentStates = paymentStates ?? [];
@@ -45,6 +46,11 @@ class FakeCheckoutRepository implements CheckoutRepository {
   int saveCalls = 0;
   int placeCalls = 0;
   int createSessionCalls = 0;
+  int abandonCalls = 0;
+  String? lastAbandonedOrderId;
+
+  /// When set, abandoning an unpaid order fails with this.
+  Failure? abandonFailure;
   int fetchPaymentStateCalls = 0;
   CheckoutPaymentMethod? lastPlacedMethod;
   String? lastSessionOrderId;
@@ -184,5 +190,17 @@ class FakeCheckoutRepository implements CheckoutRepository {
         ? paymentStates[index]
         : paymentStates.last;
     return Right(state);
+  }
+
+  @override
+  Future<Either<Failure, bool>> abandonUnpaidOrder(String orderId) async {
+    abandonCalls++;
+    lastAbandonedOrderId = orderId;
+    final gate = this.gate;
+    if (gate != null) await gate;
+    if (!configured) return const Left(ConfigurationFailure());
+    final failure = abandonFailure ?? this.failure;
+    if (failure != null) return Left(failure);
+    return const Right(true);
   }
 }

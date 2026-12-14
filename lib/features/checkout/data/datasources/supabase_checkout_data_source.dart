@@ -170,6 +170,21 @@ class SupabaseCheckoutDataSource implements CheckoutRemoteDataSource {
     return row == null ? null : orderPaymentFromRow(row);
   }
 
+  @override
+  Future<bool> abandonUnpaidOrder(String orderId) async {
+    _userId;
+    try {
+      return await _client.rpc<bool>(
+        'abandon_unpaid_order',
+        params: {'p_order_id': orderId},
+      );
+    } on supabase.PostgrestException catch (error) {
+      final code = _placeOrderCode(error);
+      if (code != null) throw PlaceOrderException(code);
+      rethrow;
+    }
+  }
+
   /// The stable `error` code the Edge Function answered with,
   /// or a generic provider code when it sent none.
   String _functionErrorCode(supabase.FunctionException error) {

@@ -33,13 +33,29 @@ integration IDs for live ones.
    stays honestly "still confirming", with a check-again
    action before any retry.
 
-Retries: a failed/cancelled/unconfirmed attempt can be paid
-again from the result screen. That creates a new intention
-and a new `payments` row for the same order — stock and the
-cart are never touched twice. Attempt history stays in
-`payments`; `provider_reference` (the Paymob transaction id)
-is unique per provider, which makes webhook retries
-idempotent.
+Retries: a failed/cancelled/unavailable attempt can be paid
+again from the result screen ("Try again"). That creates a
+new intention and a new `payments` row for the same order —
+stock and the cart are never touched twice. Attempt history
+stays in `payments`; `provider_reference` (the Paymob
+transaction id) is unique per provider, which makes webhook
+retries idempotent.
+
+Leaving instead of retrying gives the cart back. Continue
+shopping, back-to-home and the system back button all run
+the same leave rule: for a definitively unpaid attempt
+(failed, cancelled, unavailable) the app calls the
+`abandon_unpaid_order` RPC, which in one transaction cancels
+the pending order, restores stock and the promo count, and
+merges the order's items back into the cart — exactly once,
+anchored by `orders.cart_restored_at`, however often it is
+called. If a paid payment row already exists (the webhook
+settled while the screen showed a failure) the RPC refuses
+with `order_already_paid` and the app shows success instead.
+A still-confirming payment is never cancelled by leaving:
+the screen warns first, and leaving anyway keeps the order
+pending for the webhook, cart untouched. A paid order's
+cart stays empty, as it should.
 
 ## Where secrets live
 
@@ -76,8 +92,10 @@ For a fresh project, redo all of it:
 
 1. Apply the migration
    `supabase/migrations/20261213230001_paymob_payments.sql`
+   and `20261214020001_abandon_unpaid_order.sql`
    (dashboard SQL editor, or `supabase db push` when linked),
-   then run `supabase/tests/verify_s12.sql` — every row
+   then run `supabase/tests/verify_s12.sql` and
+   `supabase/tests/verify_s12_abandon.sql` — every row
    should say `pass`, and it rolls back.
 2. Set the five secrets above: Supabase dashboard → Edge
    Functions → Secrets. Paste values there only.

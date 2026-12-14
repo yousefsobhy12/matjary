@@ -51,4 +51,12 @@ abstract class CheckoutRepository {
   /// null when none exists yet. This read — settled by the
   /// webhook — is how the app learns an order was paid.
   Future<Either<Failure, OrderPayment?>> fetchPaymentState(String orderId);
+
+  /// Abandons an unpaid online order the customer is leaving
+  /// behind: one atomic RPC cancels it, restores stock and
+  /// returns its items to the cart (merged with whatever is
+  /// already there), exactly once however often it is called.
+  /// Returns whether this call did the restore. A paid order
+  /// fails with [PaymentAlreadyPaidFailure] instead.
+  Future<Either<Failure, bool>> abandonUnpaidOrder(String orderId);
 }

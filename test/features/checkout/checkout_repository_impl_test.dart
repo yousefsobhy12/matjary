@@ -13,6 +13,8 @@ class _FakeCheckoutDataSource implements CheckoutRemoteDataSource {
   String? lastPromoCode;
   CheckoutPaymentMethod? lastMethod;
   String? paymentCode;
+  String? abandonCode;
+  String? lastAbandonedOrderId;
 
   static const rate = ShippingRate(
     governorateCode: 'cairo',
@@ -84,6 +86,15 @@ class _FakeCheckoutDataSource implements CheckoutRemoteDataSource {
       method: CheckoutPaymentMethod.card,
       amount: 100,
     );
+  }
+
+  @override
+  Future<bool> abandonUnpaidOrder(String orderId) async {
+    _throwIfNeeded();
+    lastAbandonedOrderId = orderId;
+    final code = abandonCode;
+    if (code != null) throw PlaceOrderException(code);
+    return true;
   }
 
   void _throwIfNeeded() {
@@ -228,6 +239,25 @@ void main() {
           );
         }
       });
+    });
+    test('abandon passes through and maps already-paid', () async {
+      expect(
+        await repository.abandonUnpaidOrder('order-1'),
+        const Right<Failure, bool>(true),
+      );
+      expect(dataSource.lastAbandonedOrderId, 'order-1');
+
+      dataSource.abandonCode = 'order_already_paid';
+      expect(
+        await repository.abandonUnpaidOrder('order-1'),
+        const Left<Failure, bool>(PaymentAlreadyPaidFailure()),
+      );
+
+      dataSource.abandonCode = 'order_not_found';
+      expect(
+        await repository.abandonUnpaidOrder('order-1'),
+        const Left<Failure, bool>(NotFoundFailure()),
+      );
     });
   });
 }

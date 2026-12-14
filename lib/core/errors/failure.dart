@@ -121,3 +121,18 @@ final class AddressNotFoundFailure extends Failure {
 final class PaymentUnavailableFailure extends Failure {
   const new();
 }
+
+/// The order was already paid (the webhook settled it while
+/// the result screen showed a failure), so it cannot be
+/// abandoned or have its cart restored. The app re-reads the
+/// payment and shows success instead.
+final class PaymentAlreadyPaidFailure extends Failure {
+  const new();
+}
+
+/// The payment is still being confirmed, so leaving must not
+/// cancel the order or restore the cart yet — the webhook may
+/// still settle it.
+final class PaymentStillConfirmingFailure extends Failure {
+  const new();
+}
