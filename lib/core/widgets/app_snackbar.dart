@@ -265,7 +265,6 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
                         ),
                         minimumSize: const Size(48, 48),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
                       ),
                       onPressed: () {
                         _dismiss();
@@ -277,11 +276,10 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
                     tooltip: l10n.close,
                     icon: const Icon(Icons.close, size: 18),
                     color: colors.textSecondary,
-                    visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: _dismiss,
                   ),

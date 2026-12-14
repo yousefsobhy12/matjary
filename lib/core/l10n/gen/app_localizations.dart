@@ -1044,7 +1044,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{label}, {count}'**
-  String navTabWithCount(Object count, Object label);
+  String navTabWithCount(String label, int count);
 
   /// No description provided for @navCatalog.
   ///
@@ -1092,7 +1092,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{label}, out of stock'**
-  String variantOutOfStockSemantics(Object label);
+  String variantOutOfStockSemantics(String label);
 
   /// No description provided for @password.
   ///

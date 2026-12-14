@@ -268,6 +268,16 @@
   "languageToggleTooltip": "Switch language",
   "navCart": "Cart",
   "navTabWithCount": "{label}, {count}",
+  "@navTabWithCount": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "navCatalog": "Catalog",
   "navHome": "Home",
   "navProfile": "Profile",
@@ -276,6 +286,13 @@
   "noAccountYet": "New to Matjary?",
   "outOfStock": "Out of stock",
   "variantOutOfStockSemantics": "{label}, out of stock",
+  "@variantOutOfStockSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "password": "Password",
   "passwordHint": "At least 6 characters",
   "phone": "Phone (optional)",

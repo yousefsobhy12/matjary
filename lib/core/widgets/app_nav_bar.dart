@@ -141,7 +141,7 @@ class AppNavBar extends StatelessWidget {
                               label: label,
                               selected: tab == currentTab,
                               badgeCount: tab == AppNavTab.cart ? cartCount : 0,
-                              badgeLabel: cartCount > 0
+                              badgeLabel: tab == AppNavTab.cart && cartCount > 0
                                   ? l10n.navTabWithCount(label, cartCount)
                                   : null,
                               onTap: () => onTabSelected(tab),
@@ -189,76 +189,84 @@ class _NavItem extends StatelessWidget {
     // outside it; the capsule carries the selection, not color.
     final color = selected ? colors.textPrimary : colors.textSecondary;
 
+    // One clean semantics node per tab: without the container
+    // and exclusion, the visible label and badge count merge
+    // into the node and the tab reads as fragments.
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       label: badgeLabel ?? label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                AnimatedScale(
-                  scale: selected ? 1.15 : 1,
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 250),
-                  curve: Curves.easeOutBack,
-                  child: Icon(icon, color: color, size: 24),
-                ),
-                if (badgeCount > 0)
-                  PositionedDirectional(
-                    top: -6,
-                    end: -10,
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        minWidth: 18,
-                        minHeight: 18,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(
-                        color: colors.error,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        border: Border.all(color: colors.surface, width: 1.5),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        badgeCount > 99 ? '99+' : '$badgeCount',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.surface,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 10,
-                          height: 1,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedScale(
+                    scale: selected ? 1.15 : 1,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 250),
+                    curve: Curves.easeOutBack,
+                    child: Icon(icon, color: color, size: 24),
+                  ),
+                  if (badgeCount > 0)
+                    PositionedDirectional(
+                      top: -6,
+                      end: -10,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minWidth: 18,
+                          minHeight: 18,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: colors.error,
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          border: Border.all(color: colors.surface, width: 1.5),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          badgeCount > 99 ? '99+' : '$badgeCount',
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: colors.surface,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 10,
+                                height: 1,
+                              ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            // The label shrinks to its tab instead of ellipsizing
-            // mid-word or bleeding into the next tab at large
-            // text scales: "المفضلة" stays whole, just smaller.
-            SizedBox(
-              width: double.infinity,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: color,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ],
+              ),
+              const SizedBox(height: 2),
+              // The label shrinks to its tab instead of ellipsizing
+              // mid-word or bleeding into the next tab at large
+              // text scales: "المفضلة" stays whole, just smaller.
+              SizedBox(
+                width: double.infinity,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: color,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
