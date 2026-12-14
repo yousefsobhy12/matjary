@@ -30,11 +30,6 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
   }
 
   @override
-  Future<Either<Failure, DeliveryAddress?>> fetchSavedAddress() {
-    return _guard((dataSource) => dataSource.fetchSavedAddress());
-  }
-
-  @override
   Future<Either<Failure, List<DeliveryAddress>>> fetchAddresses() {
     return _guard((dataSource) => dataSource.fetchAddresses());
   }

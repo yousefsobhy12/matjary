@@ -9,9 +9,6 @@ abstract class CheckoutRemoteDataSource {
   /// The active governorate shipping rates.
   Future<List<ShippingRate>> fetchShippingRates();
 
-  /// The account's default (or latest) saved address, if any.
-  Future<DeliveryAddress?> fetchSavedAddress();
-
   /// Every saved address, the default first, then the most
   /// recently updated — the order the address book and the
   /// checkout picker show them in.

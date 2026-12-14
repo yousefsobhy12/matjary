@@ -48,15 +48,12 @@ double productGridCardHeight(
   const gap = AppSpacing.cardGap;
   // At least one column even for a degenerate (zero or
   // negative) width, so the height never divides by zero.
-  final columns = ((availableWidth + gap) / (maxCardWidth + gap))
-      .ceil()
-      .clamp(1, 100);
-  final cardWidth = (availableWidth - (columns - 1) * gap) / columns;
-  return productCardHeight(
-    cardWidth,
-    textScale: textScale,
-    isArabic: isArabic,
+  final columns = ((availableWidth + gap) / (maxCardWidth + gap)).ceil().clamp(
+    1,
+    100,
   );
+  final cardWidth = (availableWidth - (columns - 1) * gap) / columns;
+  return productCardHeight(cardWidth, textScale: textScale, isArabic: isArabic);
 }
 
 /// A product in a list: a big arched photo first, then name, a
@@ -69,12 +66,7 @@ double productGridCardHeight(
 /// simply have no heart, so the same card renders in rails that
 /// stay read-only.
 class ProductCard extends StatelessWidget {
-  const new({
-    required this.product,
-    super.key,
-    this.onTap,
-    this.saveButton,
-  });
+  const new({required this.product, super.key, this.onTap, this.saveButton});
 
   final ProductSummary product;
   final VoidCallback? onTap;

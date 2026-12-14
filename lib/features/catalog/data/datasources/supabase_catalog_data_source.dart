@@ -141,9 +141,8 @@ class SupabaseCatalogDataSource implements CatalogRemoteDataSource {
   /// normalized the stored names, then strips the characters
   /// that carry PostgREST/LIKE syntax meaning.
   static String _searchTerm(String searchText) {
-    return normalizeSearchText(
-      searchText.trim(),
-    ).replaceAll(RegExp(r'[%_,()*\\:]'), '');
+    return normalizeSearchText(searchText.trim())
+        .replaceAll(RegExp(r'[%_,()*\\:]'), '');
   }
 
   List<ProductSummary> _products(List<Map<String, dynamic>> rows) {

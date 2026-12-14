@@ -289,8 +289,7 @@ class _CatalogPageState extends State<CatalogPage> {
     final textTheme = Theme.of(context).textTheme;
     // OutlinedButton.icon: icon + gap + label + horizontal
     // padding + border.
-    final sortWidth =
-        measure(sort, textTheme.labelMedium) + 16 + 8 + 16 + 2;
+    final sortWidth = measure(sort, textTheme.labelMedium) + 16 + 8 + 16 + 2;
     final filtersWidth =
         measure(filters, textTheme.labelMedium) + 16 + 8 + 16 + 2;
     final countWidth = measure(count, textTheme.bodyMedium);
@@ -363,11 +362,7 @@ class _CatalogPageState extends State<CatalogPage> {
             style: toolbarStyle,
             onPressed: () => unawaited(_openSortSheet(state)),
             icon: const Icon(Icons.swap_vert, size: 16),
-            label: Text(
-              sortText,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            label: Text(sortText, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ),
         OutlinedButton.icon(
@@ -568,8 +563,7 @@ class _CatalogLoading extends StatelessWidget {
             mainAxisExtent: productGridCardHeight(
               MediaQuery.sizeOf(context).width - AppSpacing.screen * 2,
               textScale: MediaQuery.textScalerOf(context).scale(1),
-              isArabic:
-                  Localizations.localeOf(context).languageCode == 'ar',
+              isArabic: Localizations.localeOf(context).languageCode == 'ar',
             ),
             crossAxisSpacing: AppSpacing.cardGap,
             mainAxisSpacing: AppSpacing.cardGap,

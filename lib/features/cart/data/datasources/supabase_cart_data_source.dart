@@ -114,10 +114,7 @@ class SupabaseCartDataSource implements CartRemoteDataSource {
   }
 
   @override
-  Future<PromoValidation> validatePromo(
-    String code,
-    double subtotal,
-  ) async {
+  Future<PromoValidation> validatePromo(String code, double subtotal) async {
     final normalized = code.trim().toUpperCase();
     // The RPC itself raises for guests (`matjary:not_authenticated`);
     // check the session first so the repository maps it to a
@@ -146,9 +143,7 @@ class SupabaseCartDataSource implements CartRemoteDataSource {
     final discount = row['discount_amount'];
     return PromoValidation(
       code: normalized,
-      discountAmount: isValid && discount is num
-          ? discount.toDouble()
-          : 0,
+      discountAmount: isValid && discount is num ? discount.toDouble() : 0,
       isValid: isValid,
     );
   }

@@ -68,8 +68,7 @@ class _CartPageState extends State<CartPage> {
                         state.failure?.localized(l10n) ??
                         l10n.failureUnexpected,
                     actionLabel: l10n.retry,
-                    onAction: () =>
-                        unawaited(context.read<CartCubit>().load()),
+                    onAction: () => unawaited(context.read<CartCubit>().load()),
                   ),
                   CartStatus.empty => _CartMessage(
                     icon: Icons.shopping_bag_outlined,
@@ -114,12 +113,11 @@ class _CartHeader extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.cartTitle,
-                  style: Theme.of(context).textTheme.headlineLarge
-                      ?.copyWith(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                      ),
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -128,11 +126,10 @@ class _CartHeader extends StatelessWidget {
                 builder: (context, count) {
                   if (count == 0) return const SizedBox.shrink();
                   return Container(
-                    padding:
-                        const EdgeInsetsDirectional.symmetric(
-                          horizontal: AppSpacing.s12,
-                          vertical: AppSpacing.s8,
-                        ),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: AppSpacing.s12,
+                      vertical: AppSpacing.s8,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.surfaceMuted,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -140,11 +137,10 @@ class _CartHeader extends StatelessWidget {
                     child: Text(
                       l10n.cartItemsCount(count),
                       softWrap: false,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   );
                 },
@@ -333,11 +329,10 @@ class _CartLineRow extends StatelessWidget {
                           ),
                         if (discount != null)
                           Container(
-                            padding:
-                                const EdgeInsetsDirectional.symmetric(
-                                  horizontal: AppSpacing.s8,
-                                  vertical: 2,
-                                ),
+                            padding: const EdgeInsetsDirectional.symmetric(
+                              horizontal: AppSpacing.s8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: colors.accent,
                               borderRadius: BorderRadius.circular(
@@ -435,9 +430,10 @@ class _QuantityStepper extends StatelessWidget {
                   await onRemove();
                   return;
                 }
-                final failure = await context
-                    .read<CartCubit>()
-                    .updateQuantity(line.id, line.quantity - 1);
+                final failure = await context.read<CartCubit>().updateQuantity(
+                  line.id,
+                  line.quantity - 1,
+                );
                 onFailure(failure);
               },
             ),
@@ -446,9 +442,8 @@ class _QuantityStepper extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 '${line.quantity}',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             _StepperButton(
@@ -456,9 +451,10 @@ class _QuantityStepper extends StatelessWidget {
               tooltip: context.l10n.cartQuantityIncrease,
               enabled: !busy && !atMax,
               onPressed: () async {
-                final failure = await context
-                    .read<CartCubit>()
-                    .updateQuantity(line.id, line.quantity + 1);
+                final failure = await context.read<CartCubit>().updateQuantity(
+                  line.id,
+                  line.quantity + 1,
+                );
                 onFailure(failure);
               },
             ),
@@ -495,9 +491,7 @@ class _StepperButton extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             padding: EdgeInsets.zero,
             shape: const CircleBorder(),
-            side: BorderSide(
-              color: colors.outline.withValues(alpha: 0.3),
-            ),
+            side: BorderSide(color: colors.outline.withValues(alpha: 0.3)),
           ),
           child: Icon(icon, size: 18),
         ),
@@ -638,8 +632,7 @@ class _CartSummaryState extends State<_CartSummary> {
                 ),
                 const SizedBox(width: AppSpacing.s8),
                 TextButton.icon(
-                  onPressed: () =>
-                      context.read<CartCubit>().removePromo(),
+                  onPressed: () => context.read<CartCubit>().removePromo(),
                   icon: const Icon(Icons.close, size: 18),
                   label: Text(l10n.cartPromoRemove),
                 ),
@@ -827,24 +820,19 @@ class _CartMessage extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: AppSpacing.s8),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colors.textSecondary,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.textSecondary),
             ),
             if (actionLabel != null) ...[
               const SizedBox(height: AppSpacing.s20),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel)),
             ],
           ],
         ),

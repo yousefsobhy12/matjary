@@ -117,7 +117,6 @@ class PromoValidation extends Equatable {
     required this.isValid,
   });
 
-
   /// The code as the user typed it, trimmed and upper-cased:
   /// the backend matches case-insensitively, so the cart shows
   /// one canonical form.

@@ -10,9 +10,10 @@ import 'package:matjary/features/checkout/domain/services/payment_gateway.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_state.dart';
 
 /// The checkout form's logic: load the governorate rates and
-/// the saved address, track the picked governorate and map
-/// pin, then save the address and place the cash-on-delivery
-/// order through the `place_order` RPC.
+/// the saved addresses (the default pre-selected), track the
+/// picked address or new-address form, its governorate and map
+/// pin, then save the address and place the order through the
+/// `place_order` RPC.
 ///
 /// The cart itself stays owned by the app-wide [CartCubit]:
 /// checkout reads its lines, totals and applied promo, and
@@ -51,7 +52,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   /// instead of starting a second one.
   Future<Failure?>? _leaving;
 
-  /// Loads the cart, then the rates and saved address together.
+  /// Loads the cart, then the rates and saved addresses together.
   /// An empty cart is its own state — there is nothing to
   /// order — and the rates are not fetched for it.
   Future<void> load() async {
@@ -75,7 +76,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
     final (ratesResult, addressResult) = await (
       _repository.fetchShippingRates(),
-      _repository.fetchSavedAddress(),
+      _repository.fetchAddresses(),
     ).wait;
     if (isClosed) return;
     final rates = ratesResult.fold((_) => null, (value) => value);
@@ -96,34 +97,74 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       );
       return;
     }
-    final saved = addressResult.fold((_) => null, (value) => value);
+    final addresses = addressResult.fold((_) => null, (value) => value);
     final addressFailure = addressResult.fold((value) => value, (_) => null);
-    if (addressFailure != null) {
+    if (addressFailure != null || addresses == null) {
       emit(
-        state.copyWith(status: CheckoutStatus.error, failure: addressFailure),
+        state.copyWith(
+          status: CheckoutStatus.error,
+          failure: addressFailure ?? const UnexpectedFailure(),
+        ),
       );
       return;
     }
 
-    // Pre-select the saved governorate when it is still
-    // deliverable, else the cheapest rate (Cairo/Giza first).
-    final savedCode = saved?.governorateCode;
+    // Pre-select the default address (the list is default
+    // first) and its governorate when still deliverable, else
+    // the cheapest rate (Cairo/Giza first) for a new address.
+    final selected = addresses.isEmpty ? null : addresses.first;
+    final selectedCode = selected?.governorateCode;
     final governorateCode =
-        rates.any((rate) => rate.governorateCode == savedCode)
-        ? savedCode
+        rates.any((rate) => rate.governorateCode == selectedCode)
+        ? selectedCode
         : rates.first.governorateCode;
     emit(
       state.copyWith(
         status: CheckoutStatus.ready,
         rates: rates,
-        savedAddress: saved,
+        addresses: addresses,
+        selectedAddressId: selected?.id,
+        addingNewAddress: false,
         governorateCode: governorateCode,
-        latitude: saved?.latitude,
-        longitude: saved?.longitude,
-        pinDropped: saved?.hasPin ?? false,
+        latitude: selected?.latitude,
+        longitude: selected?.longitude,
+        pinDropped: selected?.hasPin ?? false,
         clearFailure: true,
       ),
     );
+  }
+
+  /// Picks a saved address for this order: its governorate
+  /// drives the shipping fee and its pin counts as dropped.
+  void selectAddress(String addressId) {
+    if (state.placing) return;
+    DeliveryAddress? picked;
+    for (final address in state.addresses) {
+      if (address.id == addressId) picked = address;
+    }
+    if (picked == null) return;
+    emit(
+      state.copyWith(
+        selectedAddressId: picked.id,
+        addingNewAddress: false,
+        governorateCode:
+            state.rates.any(
+              (rate) => rate.governorateCode == picked!.governorateCode,
+            )
+            ? picked.governorateCode
+            : state.governorateCode,
+        latitude: picked.latitude,
+        longitude: picked.longitude,
+        pinDropped: picked.hasPin,
+      ),
+    );
+  }
+
+  /// Switches to the new-address form. Placing then inserts a
+  /// new saved row; no existing address is overwritten.
+  void startNewAddress() {
+    if (state.placing || state.addingNewAddress) return;
+    emit(state.copyWith(addingNewAddress: true, pinDropped: false));
   }
 
   /// Picks the delivery governorate; the shipping fee and the
@@ -180,8 +221,23 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       return failure;
     }
     // Keep the saved row in state: if placing fails, the retry
-    // updates this address instead of inserting another.
-    emit(state.copyWith(savedAddress: saved));
+    // reuses this address instead of inserting another, and a
+    // new address joins the picker as the selected one.
+    emit(
+      state.copyWith(
+        addresses: [
+          for (final address in state.addresses)
+            if (address.id != saved.id)
+              if (saved.isDefault)
+                address.copyWith(isDefault: false)
+              else
+                address,
+          saved,
+        ]..sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0)),
+        selectedAddressId: saved.id,
+        addingNewAddress: false,
+      ),
+    );
 
     final promoCode = _cartCubit.state.promo?.code;
     final payable = state.totalsFor(_cartCubit.state.totals).total;

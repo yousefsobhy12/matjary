@@ -20,11 +20,6 @@ abstract class CheckoutRepository {
   /// picker shows them. Public read, like the catalog.
   Future<Either<Failure, List<ShippingRate>>> fetchShippingRates();
 
-  /// The account's saved delivery address — the default one, or
-  /// the most recently updated — or null when the account has
-  /// never checked out. The form pre-fills from it.
-  Future<Either<Failure, DeliveryAddress?>> fetchSavedAddress();
-
   /// Every saved address, default first. The profile address
   /// book lists them and checkout pre-selects the default.
   Future<Either<Failure, List<DeliveryAddress>>> fetchAddresses();

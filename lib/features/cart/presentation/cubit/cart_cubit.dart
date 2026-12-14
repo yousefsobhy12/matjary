@@ -149,8 +149,7 @@ class CartCubit extends Cubit<CartState> {
       return const SessionExpiredFailure();
     }
     final existing = state.lineFor(productId, variantId);
-    if (existing != null &&
-        existing.quantity + quantity > existing.maxStock) {
+    if (existing != null && existing.quantity + quantity > existing.maxStock) {
       return const StockLimitFailure();
     }
     final result = await _repository.addToCart(
@@ -188,11 +187,7 @@ class CartCubit extends Cubit<CartState> {
   }
 
   Future<Failure?> _applyQuantity(CartLine line, int quantity) async {
-    emit(
-      state.copyWith(
-        updatingIds: {...state.updatingIds, line.id},
-      ),
-    );
+    emit(state.copyWith(updatingIds: {...state.updatingIds, line.id}));
     final result = await _repository.updateQuantity(line.id, quantity);
     if (isClosed) return null;
     emit(
@@ -252,20 +247,18 @@ class CartCubit extends Cubit<CartState> {
         },
       ),
     );
-    return await result.fold((failure) {
-      final restored = [...state.lines];
-      restored.insert(index.clamp(0, restored.length), removed);
-      emit(
-        state.copyWith(
-          lines: restored,
-          status: CartStatus.loaded,
-        ),
-      );
-      return failure;
-    }, (_) async {
-      await _revalidatePromo();
-      return null;
-    });
+    return await result.fold(
+      (failure) {
+        final restored = [...state.lines];
+        restored.insert(index.clamp(0, restored.length), removed);
+        emit(state.copyWith(lines: restored, status: CartStatus.loaded));
+        return failure;
+      },
+      (_) async {
+        await _revalidatePromo();
+        return null;
+      },
+    );
   }
 
   /// Validates [code] against the current subtotal. An invalid
@@ -287,12 +280,7 @@ class CartCubit extends Cubit<CartState> {
     if (isClosed) return;
     result.fold(
       (failure) {
-        emit(
-          state.copyWith(
-            promoApplying: false,
-            failure: failure,
-          ),
-        );
+        emit(state.copyWith(promoApplying: false, failure: failure));
       },
       (validation) {
         if (validation.isValid) {

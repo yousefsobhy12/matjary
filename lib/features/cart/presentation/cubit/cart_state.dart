@@ -54,8 +54,7 @@ class CartState extends Equatable {
   final Set<String> updatingIds;
 
   /// The totals for the lines on screen, with the applied promo.
-  CartTotals get totals =>
-      const CalculateCartTotals()(lines, promo: promo);
+  CartTotals get totals => const CalculateCartTotals()(lines, promo: promo);
 
   /// Units across all lines — the nav badge number.
   int get totalQuantity => totals.totalQuantity;

@@ -32,10 +32,7 @@ abstract class CartRepository {
 
   /// Sets a line's quantity. A quantity of zero or less removes
   /// the line, so the stepper's lowest step is a delete.
-  Future<Either<Failure, Unit>> updateQuantity(
-    String lineId,
-    int quantity,
-  );
+  Future<Either<Failure, Unit>> updateQuantity(String lineId, int quantity);
 
   /// Removes a line. Removing one that is already gone is a
   /// no-op, so a double tap cannot fail the screen.

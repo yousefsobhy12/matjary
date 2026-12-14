@@ -30,10 +30,7 @@ class EntranceAnimation extends StatelessWidget {
           opacity: value,
           child: Transform.translate(
             offset: Offset(0, 16 * (1 - value)),
-            child: Transform.scale(
-              scale: 0.97 + 0.03 * value,
-              child: child,
-            ),
+            child: Transform.scale(scale: 0.97 + 0.03 * value, child: child),
           ),
         );
       },

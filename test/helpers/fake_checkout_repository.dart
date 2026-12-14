@@ -131,11 +131,6 @@ class FakeCheckoutRepository implements CheckoutRepository {
   }
 
   @override
-  Future<Either<Failure, DeliveryAddress?>> fetchSavedAddress() {
-    return _result(savedAddress);
-  }
-
-  @override
   Future<Either<Failure, List<DeliveryAddress>>> fetchAddresses() {
     return _result(List.of(addresses));
   }

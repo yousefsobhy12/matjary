@@ -14,23 +14,28 @@ import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_state.dart';
 import 'package:matjary/features/checkout/data/services/geolocator_current_location_service.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
 import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
-import 'package:matjary/features/checkout/presentation/checkout_validators.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_state.dart';
+import 'package:matjary/features/checkout/presentation/widgets/address_card.dart';
+import 'package:matjary/features/checkout/presentation/widgets/address_form.dart';
 import 'package:matjary/features/checkout/presentation/widgets/address_map_picker.dart';
 
 /// The checkout screen, outside the shell like product details:
-/// delivery address with a map pin, the governorate shipping
-/// fee, cash on delivery, and the order summary. Confirming
-/// saves the address and places the order through the
-/// `place_order` RPC, which recomputes every amount
-/// server-side — the totals here are display only.
+/// a saved delivery address to pick (the default pre-selected)
+/// or a new one to add with a map pin, the governorate
+/// shipping fee, payment, and the order summary. Confirming
+/// saves a new address as its own row — never overwriting a
+/// saved one — and places the order through the `place_order`
+/// RPC, which recomputes every amount server-side; the totals
+/// here are display only. The profile stays the source of
+/// truth for the recipient name and phone: a new address
+/// pre-fills from it, and a saved address is shown and ordered
+/// with the account's current name and phone.
 ///
 /// Guests never reach this screen (the router sends them to
 /// sign-in with a return location), and an empty cart gets its
@@ -59,22 +64,8 @@ class CheckoutPage extends StatefulWidget {
 }
 
 class _CheckoutPageState extends State<CheckoutPage> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _cityController = TextEditingController();
-  final TextEditingController _streetController = TextEditingController();
-  final TextEditingController _buildingController = TextEditingController();
-  final TextEditingController _floorController = TextEditingController();
-  final TextEditingController _apartmentController = TextEditingController();
-  final TextEditingController _notesController = TextEditingController();
-  bool _prefilled = false;
-
-  /// The name/phone the form was pre-filled with, so a profile
-  /// that finishes loading (or is edited) after the pre-fill can
-  /// refresh fields the customer has not typed over.
-  String _prefilledName = '';
-  String _prefilledPhone = '';
+  final GlobalKey<AddressFormState> _addressFormKey =
+      GlobalKey<AddressFormState>();
 
   @override
   void initState() {
@@ -85,92 +76,45 @@ class _CheckoutPageState extends State<CheckoutPage> {
     });
   }
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _phoneController.dispose();
-    _cityController.dispose();
-    _streetController.dispose();
-    _buildingController.dispose();
-    _floorController.dispose();
-    _apartmentController.dispose();
-    _notesController.dispose();
-    super.dispose();
-  }
-
-  /// Fills the form once. The profile is the source of truth
-  /// for the recipient name and phone — editing the account
-  /// name must show up here, not the name an old saved address
-  /// was stored with. The saved address fills the location
-  /// fields, and its name/phone only when the profile has none.
-  /// Both fields stay editable, so ordering for someone else
-  /// is still one edit away.
-  void _prefill(CheckoutState state) {
-    if (_prefilled || state.status != CheckoutStatus.ready) return;
-    _prefilled = true;
-    final saved = state.savedAddress;
-    final profile = context.read<AuthCubit>().state.profile;
-    _prefilledName = _firstNonEmpty(profile?.fullName, saved?.recipientName);
-    _prefilledPhone = _firstNonEmpty(profile?.phone, saved?.phone);
-    _nameController.text = _prefilledName;
-    _phoneController.text = _prefilledPhone;
-    _cityController.text = saved?.city ?? '';
-    _streetController.text = saved?.street ?? '';
-    _buildingController.text = saved?.building ?? '';
-    _floorController.text = saved?.floor ?? '';
-    _apartmentController.text = saved?.apartment ?? '';
-    _notesController.text = saved?.notes ?? '';
-  }
-
-  static String _firstNonEmpty(String? preferred, String? fallback) {
-    final value = preferred?.trim() ?? '';
-    return value.isNotEmpty ? value : (fallback?.trim() ?? '');
-  }
-
-  /// A profile load/edit landing after the pre-fill refreshes
-  /// the name/phone, unless the customer already typed over
-  /// them for this order.
-  void _onProfileChanged(AuthState state) {
-    if (!_prefilled) return;
-    final profile = state.profile;
-    if (profile == null) return;
-    final name = profile.fullName?.trim() ?? '';
-    if (name.isNotEmpty && _nameController.text == _prefilledName) {
-      _prefilledName = name;
-      _nameController.text = name;
-    }
-    final phone = profile.phone?.trim() ?? '';
-    if (phone.isNotEmpty && _phoneController.text == _prefilledPhone) {
-      _prefilledPhone = phone;
-      _phoneController.text = phone;
-    }
-  }
-
   Future<void> _placeOrder(CheckoutState state) async {
     final l10n = context.l10n;
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (!state.pinDropped) {
-      showAppSnackBar(
-        context,
-        message: l10n.checkoutMapPinRequired,
-        kind: AppSnackBarKind.error,
+    final DeliveryAddress address;
+    if (state.usingNewAddress) {
+      final form = _addressFormKey.currentState;
+      if (form == null || !form.validate()) return;
+      if (!form.pinDropped) {
+        showAppSnackBar(
+          context,
+          message: l10n.checkoutMapPinRequired,
+          kind: AppSnackBarKind.error,
+        );
+        return;
+      }
+      address = form.buildAddress();
+    } else {
+      final selected = state.selectedAddress;
+      if (selected == null) return;
+      if (!state.pinDropped) {
+        // A saved address without a pin: the map below asks
+        // for one before the order can go through.
+        showAppSnackBar(
+          context,
+          message: l10n.checkoutMapPinRequired,
+          kind: AppSnackBarKind.error,
+        );
+        return;
+      }
+      final profile = context.read<AuthCubit>().state.profile;
+      address = selected.copyWith(
+        recipientName: _firstNonEmpty(
+          profile?.fullName,
+          selected.recipientName,
+        ),
+        phone: _firstNonEmpty(profile?.phone, selected.phone),
+        latitude: state.latitude,
+        longitude: state.longitude,
       );
-      return;
     }
-    final address = DeliveryAddress(
-      id: state.savedAddress?.id,
-      recipientName: _nameController.text,
-      phone: _phoneController.text,
-      governorateCode: state.governorateCode ?? '',
-      city: _cityController.text,
-      street: _streetController.text,
-      building: _buildingController.text,
-      floor: _floorController.text,
-      apartment: _apartmentController.text,
-      notes: _notesController.text,
-      latitude: state.latitude,
-      longitude: state.longitude,
-    );
     final failure = await context.read<CheckoutCubit>().placeOrder(address);
     if (!mounted || failure == null) return;
     // An empty cart swaps the whole screen to its empty state;
@@ -183,6 +127,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
       message: failure.localized(l10n),
       kind: AppSnackBarKind.error,
     );
+  }
+
+  static String _firstNonEmpty(String? preferred, String fallback) {
+    final value = preferred?.trim() ?? '';
+    return value.isNotEmpty ? value : fallback;
   }
 
   /// Leaving the payment result screen. A still-confirming
@@ -260,64 +209,50 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.checkoutTitle)),
-      body: BlocListener<AuthCubit, AuthState>(
-        listenWhen: (previous, current) => previous.profile != current.profile,
-        listener: (context, state) => _onProfileChanged(state),
-        child: BlocConsumer<CheckoutCubit, CheckoutState>(
-          listenWhen: (previous, current) => previous.status != current.status,
-          listener: (context, state) => _prefill(state),
-          builder: (context, state) {
-            final body = switch (state.status) {
-              CheckoutStatus.loading => const _CheckoutLoading(),
-              CheckoutStatus.error => _CheckoutMessage(
-                icon: Icons.cloud_off_outlined,
-                title: l10n.checkoutLoadErrorTitle,
-                body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
-                actionLabel: l10n.retry,
-                onAction: () => unawaited(context.read<CheckoutCubit>().load()),
-              ),
-              CheckoutStatus.empty => _CheckoutMessage(
-                icon: Icons.shopping_bag_outlined,
-                title: l10n.checkoutEmptyTitle,
-                body: l10n.checkoutEmptyBody,
-                actionLabel: l10n.cartBrowseProducts,
-                onAction: () => context.go(AppRoutes.catalog),
-              ),
-              CheckoutStatus.payment => _CheckoutPayment(
-                state: state,
-                onLeave: (route) => unawaited(_leavePayment(route)),
-              ),
-              CheckoutStatus.success => _CheckoutSuccess(state: state),
-              CheckoutStatus.ready => _CheckoutForm(
-                state: state,
-                formKey: _formKey,
-                nameController: _nameController,
-                phoneController: _phoneController,
-                cityController: _cityController,
-                streetController: _streetController,
-                buildingController: _buildingController,
-                floorController: _floorController,
-                apartmentController: _apartmentController,
-                notesController: _notesController,
-                mapPickerBuilder: widget.mapPickerBuilder,
-                locationService: widget.locationService,
-                onPlaceOrder: () => unawaited(_placeOrder(state)),
-              ),
-            };
-            // Back from the payment result follows the same
-            // rule as continue/home: restore the cart first
-            // (or warn while still confirming), never just pop
-            // away from an unpaid order.
-            if (state.status != CheckoutStatus.payment) return body;
-            return PopScope(
-              canPop: false,
-              onPopInvokedWithResult: (didPop, _) {
-                if (!didPop) unawaited(_leavePayment(AppRoutes.cart));
-              },
-              child: body,
-            );
-          },
-        ),
+      body: BlocBuilder<CheckoutCubit, CheckoutState>(
+        builder: (context, state) {
+          final body = switch (state.status) {
+            CheckoutStatus.loading => const _CheckoutLoading(),
+            CheckoutStatus.error => _CheckoutMessage(
+              icon: Icons.cloud_off_outlined,
+              title: l10n.checkoutLoadErrorTitle,
+              body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
+              actionLabel: l10n.retry,
+              onAction: () => unawaited(context.read<CheckoutCubit>().load()),
+            ),
+            CheckoutStatus.empty => _CheckoutMessage(
+              icon: Icons.shopping_bag_outlined,
+              title: l10n.checkoutEmptyTitle,
+              body: l10n.checkoutEmptyBody,
+              actionLabel: l10n.cartBrowseProducts,
+              onAction: () => context.go(AppRoutes.catalog),
+            ),
+            CheckoutStatus.payment => _CheckoutPayment(
+              state: state,
+              onLeave: (route) => unawaited(_leavePayment(route)),
+            ),
+            CheckoutStatus.success => _CheckoutSuccess(state: state),
+            CheckoutStatus.ready => _CheckoutForm(
+              state: state,
+              addressFormKey: _addressFormKey,
+              mapPickerBuilder: widget.mapPickerBuilder,
+              locationService: widget.locationService,
+              onPlaceOrder: () => unawaited(_placeOrder(state)),
+            ),
+          };
+          // Back from the payment result follows the same
+          // rule as continue/home: restore the cart first
+          // (or warn while still confirming), never just pop
+          // away from an unpaid order.
+          if (state.status != CheckoutStatus.payment) return body;
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) unawaited(_leavePayment(AppRoutes.cart));
+            },
+            child: body,
+          );
+        },
       ),
     );
   }
@@ -329,30 +264,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
 class _CheckoutForm extends StatelessWidget {
   const new({
     required this.state,
-    required this.formKey,
-    required this.nameController,
-    required this.phoneController,
-    required this.cityController,
-    required this.streetController,
-    required this.buildingController,
-    required this.floorController,
-    required this.apartmentController,
-    required this.notesController,
+    required this.addressFormKey,
     required this.mapPickerBuilder,
     required this.locationService,
     required this.onPlaceOrder,
   });
 
   final CheckoutState state;
-  final GlobalKey<FormState> formKey;
-  final TextEditingController nameController;
-  final TextEditingController phoneController;
-  final TextEditingController cityController;
-  final TextEditingController streetController;
-  final TextEditingController buildingController;
-  final TextEditingController floorController;
-  final TextEditingController apartmentController;
-  final TextEditingController notesController;
+  final GlobalKey<AddressFormState> addressFormKey;
   final AddressMapPickerBuilder mapPickerBuilder;
   final CurrentLocationService locationService;
   final VoidCallback onPlaceOrder;
@@ -361,295 +280,124 @@ class _CheckoutForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final rate = state.selectedRate;
     return BlocBuilder<CartCubit, CartState>(
       builder: (context, cart) {
         final totals = state.totalsFor(cart.totals);
         return Column(
           children: [
             Expanded(
-              child: Form(
-                key: formKey,
-                child: ListView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.screen,
-                    AppSpacing.s8,
-                    AppSpacing.screen,
-                    AppSpacing.s24,
-                  ),
-                  children: [
-                    _SectionTitle(l10n.checkoutAddressTitle),
-                    const SizedBox(height: AppSpacing.s12),
-                    TextFormField(
-                      controller: nameController,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.name],
-                      decoration: InputDecoration(
-                        labelText: l10n.checkoutRecipientName,
-                        hintText: l10n.fullNameHint,
-                      ),
-                      validator: (value) =>
-                          CheckoutValidators.recipientName(l10n, value),
-                    ),
-                    const SizedBox(height: AppSpacing.s12),
-                    TextFormField(
-                      controller: phoneController,
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.telephoneNumber],
-                      decoration: InputDecoration(
-                        labelText: l10n.checkoutPhone,
-                        hintText: l10n.phoneHint,
-                      ),
-                      validator: (value) =>
-                          CheckoutValidators.phone(l10n, value),
-                    ),
-                    const SizedBox(height: AppSpacing.s12),
-                    DropdownButtonFormField<String>(
-                      initialValue: state.governorateCode,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: l10n.checkoutGovernorate,
-                      ),
-                      items: [
-                        for (final option in state.rates)
-                          DropdownMenuItem(
-                            value: option.governorateCode,
-                            child: Text(
-                              '${option.nameFor(isArabic: isArabic)} · '
-                              '${formatEgpPrice(option.fee, l10n)}',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged: state.placing
-                          ? null
-                          : (value) {
-                              if (value == null) return;
-                              context.read<CheckoutCubit>().selectGovernorate(
-                                value,
-                              );
-                            },
-                      validator: (value) =>
-                          CheckoutValidators.governorate(l10n, value),
-                    ),
-                    if (rate != null) ...[
-                      const SizedBox(height: AppSpacing.s8),
-                      Text(
-                        l10n.checkoutDeliveryDays(
-                          rate.minDeliveryDays,
-                          rate.maxDeliveryDays,
-                        ),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: context.colors.textSecondary),
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.s12),
-                    TextFormField(
-                      controller: cityController,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: l10n.checkoutCity,
-                        hintText: l10n.checkoutCityHint,
-                      ),
-                      validator: (value) =>
-                          CheckoutValidators.city(l10n, value),
-                    ),
-                    const SizedBox(height: AppSpacing.s12),
-                    TextFormField(
-                      controller: streetController,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: l10n.checkoutStreet,
-                        hintText: l10n.checkoutStreetHint,
-                      ),
-                      validator: (value) =>
-                          CheckoutValidators.street(l10n, value),
-                    ),
-                    const SizedBox(height: AppSpacing.s12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: buildingController,
-                            textInputAction: TextInputAction.next,
-                            decoration: InputDecoration(
-                              labelText: l10n.checkoutBuilding,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.s12),
-                        Expanded(
-                          child: TextFormField(
-                            controller: floorController,
-                            textInputAction: TextInputAction.next,
-                            decoration: InputDecoration(
-                              labelText: l10n.checkoutFloor,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.s12),
-                        Expanded(
-                          child: TextFormField(
-                            controller: apartmentController,
-                            textInputAction: TextInputAction.next,
-                            decoration: InputDecoration(
-                              labelText: l10n.checkoutApartment,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.s24),
-                    _SectionTitle(l10n.checkoutMapTitle),
-                    const SizedBox(height: AppSpacing.s8),
-                    Text(
-                      l10n.checkoutMapHint,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: context.colors.textSecondary),
-                    ),
-                    const SizedBox(height: AppSpacing.s12),
-                    mapPickerBuilder(
-                      context,
-                      initialPin: state.savedAddress?.hasPin ?? false
-                          ? MapPin(
-                              latitude: state.savedAddress!.latitude!,
-                              longitude: state.savedAddress!.longitude!,
-                            )
-                          : null,
-                      onPinMoved: (pin) => context
-                          .read<CheckoutCubit>()
-                          .pinMoved(pin.latitude, pin.longitude),
-                      locationService: locationService,
-                    ),
-                    if (state.pinDropped &&
-                        state.latitude != null &&
-                        state.longitude != null) ...[
-                      const SizedBox(height: AppSpacing.s8),
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          '${state.latitude!.toStringAsFixed(5)}, '
-                          '${state.longitude!.toStringAsFixed(5)}',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: context.colors.textSecondary),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.s12),
-                    TextFormField(
-                      controller: notesController,
-                      textInputAction: TextInputAction.done,
-                      maxLines: 2,
-                      decoration: InputDecoration(
-                        labelText: l10n.checkoutNotes,
-                        hintText: l10n.checkoutNotesHint,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.s24),
-                    _SectionTitle(l10n.checkoutPaymentTitle),
-                    const SizedBox(height: AppSpacing.s12),
-                    _PaymentMethodCard(
-                      icon: Icons.payments_outlined,
-                      title: l10n.checkoutCashOnDelivery,
-                      body: l10n.checkoutCashOnDeliveryBody,
-                      selected:
-                          state.paymentMethod ==
-                          CheckoutPaymentMethod.cashOnDelivery,
-                      onTap: state.placing
-                          ? null
-                          : () => context
-                                .read<CheckoutCubit>()
-                                .selectPaymentMethod(
-                                  CheckoutPaymentMethod.cashOnDelivery,
-                                ),
-                    ),
-                    const SizedBox(height: AppSpacing.s12),
-                    _PaymentMethodCard(
-                      icon: Icons.credit_card_outlined,
-                      title: l10n.checkoutPayCard,
-                      body: l10n.checkoutPayCardBody,
-                      selected:
-                          state.paymentMethod == CheckoutPaymentMethod.card,
-                      onTap: state.placing
-                          ? null
-                          : () => context
-                                .read<CheckoutCubit>()
-                                .selectPaymentMethod(
-                                  CheckoutPaymentMethod.card,
-                                ),
-                    ),
-                    const SizedBox(height: AppSpacing.s12),
-                    _PaymentMethodCard(
-                      icon: Icons.account_balance_wallet_outlined,
-                      title: l10n.checkoutPayWallet,
-                      body: l10n.checkoutPayWalletBody,
-                      selected:
-                          state.paymentMethod == CheckoutPaymentMethod.wallet,
-                      onTap: state.placing
-                          ? null
-                          : () => context
-                                .read<CheckoutCubit>()
-                                .selectPaymentMethod(
-                                  CheckoutPaymentMethod.wallet,
-                                ),
-                    ),
-                    const SizedBox(height: AppSpacing.s24),
-                    _SectionTitle(l10n.checkoutItemsTitle),
-                    const SizedBox(height: AppSpacing.s12),
-                    for (final line in cart.lines)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          bottom: AppSpacing.s8,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '${line.product.nameFor(isArabic: isArabic)}'
-                                ' × ${line.quantity}',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodyLarge,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.s12),
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: Text(
-                                  formatEgpPrice(line.lineTotal, l10n),
-                                  softWrap: false,
-                                  style: Theme.of(context).textTheme.bodyLarge
-                                      ?.copyWith(fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    const SizedBox(height: AppSpacing.s16),
-                    _SectionTitle(l10n.checkoutSummaryTitle),
-                    const SizedBox(height: AppSpacing.s4),
-                    _SummaryRow(
-                      label: l10n.cartSubtotal,
-                      value: formatEgpPrice(totals.subtotal, l10n),
-                    ),
-                    if (cart.promo != null)
-                      _SummaryRow(
-                        label: '${l10n.cartDiscount} (${cart.promo!.code})',
-                        value:
-                            '- ${formatEgpPrice(totals.discountAmount, l10n)}',
-                        valueColor: context.colors.textAccent,
-                      ),
-                    _SummaryRow(
-                      label: l10n.checkoutShipping,
-                      value: formatEgpPrice(totals.shippingFee, l10n),
-                    ),
-                  ],
+              child: ListView(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.screen,
+                  AppSpacing.s8,
+                  AppSpacing.screen,
+                  AppSpacing.s24,
                 ),
+                children: [
+                  _SectionTitle(l10n.checkoutAddressTitle),
+                  const SizedBox(height: AppSpacing.s12),
+                  _AddressSection(
+                    state: state,
+                    addressFormKey: addressFormKey,
+                    mapPickerBuilder: mapPickerBuilder,
+                    locationService: locationService,
+                  ),
+                  const SizedBox(height: AppSpacing.s24),
+                  _SectionTitle(l10n.checkoutPaymentTitle),
+                  const SizedBox(height: AppSpacing.s12),
+                  _PaymentMethodCard(
+                    icon: Icons.payments_outlined,
+                    title: l10n.checkoutCashOnDelivery,
+                    body: l10n.checkoutCashOnDeliveryBody,
+                    selected:
+                        state.paymentMethod ==
+                        CheckoutPaymentMethod.cashOnDelivery,
+                    onTap: state.placing
+                        ? null
+                        : () =>
+                              context.read<CheckoutCubit>().selectPaymentMethod(
+                                CheckoutPaymentMethod.cashOnDelivery,
+                              ),
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  _PaymentMethodCard(
+                    icon: Icons.credit_card_outlined,
+                    title: l10n.checkoutPayCard,
+                    body: l10n.checkoutPayCardBody,
+                    selected: state.paymentMethod == CheckoutPaymentMethod.card,
+                    onTap: state.placing
+                        ? null
+                        : () => context
+                              .read<CheckoutCubit>()
+                              .selectPaymentMethod(CheckoutPaymentMethod.card),
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  _PaymentMethodCard(
+                    icon: Icons.account_balance_wallet_outlined,
+                    title: l10n.checkoutPayWallet,
+                    body: l10n.checkoutPayWalletBody,
+                    selected:
+                        state.paymentMethod == CheckoutPaymentMethod.wallet,
+                    onTap: state.placing
+                        ? null
+                        : () =>
+                              context.read<CheckoutCubit>().selectPaymentMethod(
+                                CheckoutPaymentMethod.wallet,
+                              ),
+                  ),
+                  const SizedBox(height: AppSpacing.s24),
+                  _SectionTitle(l10n.checkoutItemsTitle),
+                  const SizedBox(height: AppSpacing.s12),
+                  for (final line in cart.lines)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        bottom: AppSpacing.s8,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${line.product.nameFor(isArabic: isArabic)}'
+                              ' × ${line.quantity}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.s12),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: Text(
+                                formatEgpPrice(line.lineTotal, l10n),
+                                softWrap: false,
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.s16),
+                  _SectionTitle(l10n.checkoutSummaryTitle),
+                  const SizedBox(height: AppSpacing.s4),
+                  _SummaryRow(
+                    label: l10n.cartSubtotal,
+                    value: formatEgpPrice(totals.subtotal, l10n),
+                  ),
+                  if (cart.promo != null)
+                    _SummaryRow(
+                      label: '${l10n.cartDiscount} (${cart.promo!.code})',
+                      value: '- ${formatEgpPrice(totals.discountAmount, l10n)}',
+                      valueColor: context.colors.textAccent,
+                    ),
+                  _SummaryRow(
+                    label: l10n.checkoutShipping,
+                    value: formatEgpPrice(totals.shippingFee, l10n),
+                  ),
+                ],
               ),
             ),
             _PlaceOrderBar(
@@ -661,6 +409,135 @@ class _CheckoutForm extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// The address choice: saved addresses as selectable cards
+/// (default pre-selected) plus "add a new address", which
+/// opens the shared address form pre-filled with the account's
+/// name and phone. A saved address without a pin asks for one
+/// on the map before the order can be placed.
+class _AddressSection extends StatelessWidget {
+  const new({
+    required this.state,
+    required this.addressFormKey,
+    required this.mapPickerBuilder,
+    required this.locationService,
+  });
+
+  final CheckoutState state;
+  final GlobalKey<AddressFormState> addressFormKey;
+  final AddressMapPickerBuilder mapPickerBuilder;
+  final CurrentLocationService locationService;
+
+  String _governorateName(BuildContext context, DeliveryAddress address) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    for (final rate in state.rates) {
+      if (rate.governorateCode == address.governorateCode) {
+        return rate.nameFor(isArabic: isArabic);
+      }
+    }
+    return address.governorateCode;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final profile = context.watch<AuthCubit>().state.profile;
+    final profileName = profile?.fullName?.trim() ?? '';
+    final profilePhone = profile?.phone?.trim() ?? '';
+    final selected = state.selectedAddress;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.addresses.isNotEmpty) ...[
+          Text(
+            l10n.checkoutSavedAddresses,
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          for (final address in state.addresses) ...[
+            AddressCard(
+              address: address,
+              governorateName: _governorateName(context, address),
+              selected:
+                  !state.addingNewAddress &&
+                  address.id == state.selectedAddressId,
+              recipientName: profileName.isEmpty ? null : profileName,
+              phone: profilePhone.isEmpty ? null : profilePhone,
+              onTap: state.placing || address.id == null
+                  ? null
+                  : () => context.read<CheckoutCubit>().selectAddress(
+                      address.id!,
+                    ),
+            ),
+            const SizedBox(height: AppSpacing.s12),
+          ],
+          if (profileName.isNotEmpty || profilePhone.isNotEmpty) ...[
+            Text(
+              l10n.checkoutAddressFromProfile,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.s12),
+          ],
+          _PaymentMethodCard(
+            icon: Icons.add_location_alt_outlined,
+            title: l10n.checkoutUseNewAddress,
+            body: '',
+            selected: state.addingNewAddress,
+            onTap: state.placing
+                ? null
+                : () => context.read<CheckoutCubit>().startNewAddress(),
+          ),
+          const SizedBox(height: AppSpacing.s16),
+        ],
+        if (state.usingNewAddress)
+          AddressForm(
+            key: addressFormKey,
+            rates: state.rates,
+            initialName: profileName,
+            initialPhone: profilePhone,
+            initialGovernorateCode: state.governorateCode,
+            showDefaultToggle: state.addresses.isNotEmpty,
+            enabled: !state.placing,
+            mapPickerBuilder: mapPickerBuilder,
+            locationService: locationService,
+            onGovernorateChanged: (code) =>
+                context.read<CheckoutCubit>().selectGovernorate(code),
+            onPinMoved: (pin) => context.read<CheckoutCubit>().pinMoved(
+              pin.latitude,
+              pin.longitude,
+            ),
+          )
+        else if (selected != null && !selected.hasPin) ...[
+          Text(
+            l10n.checkoutMapTitle,
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            l10n.checkoutMapHint,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: colors.textSecondary),
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          mapPickerBuilder(
+            context,
+            initialPin: null,
+            onPinMoved: (pin) => context.read<CheckoutCubit>().pinMoved(
+              pin.latitude,
+              pin.longitude,
+            ),
+            locationService: locationService,
+          ),
+        ],
+      ],
     );
   }
 }

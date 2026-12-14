@@ -178,45 +178,48 @@ class WishlistCubit extends Cubit<WishlistState> {
         },
       ),
     );
-    final toggleFailure = result.fold((failure) {
-      // Roll the optimistic change back: the heart and the tab
-      // must show what the backend actually has.
-      final rolledBackIds = {...state.savedIds};
-      if (wasSaved) {
-        rolledBackIds.add(productId);
-      } else {
-        rolledBackIds.remove(productId);
-      }
-      if (wasSaved && removedProduct != null) {
-        final restored = [...state.products];
-        restored.insert(
-          removedIndex.clamp(0, restored.length),
-          removedProduct,
-        );
-        emit(
-          state.copyWith(
-            savedIds: rolledBackIds,
-            products: restored,
-            status: WishlistStatus.loaded,
-          ),
-        );
-      } else {
-        emit(state.copyWith(savedIds: rolledBackIds));
-      }
-      return failure;
-    }, (_) {
-      // A save from home, catalog or details must show up in
-      // the tab without a hot reload: the tab only refreshes on
-      // its own load, and the optimistic toggle touches the ids
-      // but not the product list. A removal needs no reload —
-      // the card is already dropped above.
-      if (!wasSaved &&
-          (state.status == WishlistStatus.loaded ||
-              state.status == WishlistStatus.empty)) {
-        unawaited(load());
-      }
-      return null;
-    });
+    final toggleFailure = result.fold(
+      (failure) {
+        // Roll the optimistic change back: the heart and the tab
+        // must show what the backend actually has.
+        final rolledBackIds = {...state.savedIds};
+        if (wasSaved) {
+          rolledBackIds.add(productId);
+        } else {
+          rolledBackIds.remove(productId);
+        }
+        if (wasSaved && removedProduct != null) {
+          final restored = [...state.products];
+          restored.insert(
+            removedIndex.clamp(0, restored.length),
+            removedProduct,
+          );
+          emit(
+            state.copyWith(
+              savedIds: rolledBackIds,
+              products: restored,
+              status: WishlistStatus.loaded,
+            ),
+          );
+        } else {
+          emit(state.copyWith(savedIds: rolledBackIds));
+        }
+        return failure;
+      },
+      (_) {
+        // A save from home, catalog or details must show up in
+        // the tab without a hot reload: the tab only refreshes on
+        // its own load, and the optimistic toggle touches the ids
+        // but not the product list. A removal needs no reload —
+        // the card is already dropped above.
+        if (!wasSaved &&
+            (state.status == WishlistStatus.loaded ||
+                state.status == WishlistStatus.empty)) {
+          unawaited(load());
+        }
+        return null;
+      },
+    );
     return toggleFailure;
   }
 

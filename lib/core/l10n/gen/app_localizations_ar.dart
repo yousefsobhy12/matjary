@@ -1058,4 +1058,78 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get failureSimulationUnavailable =>
       'محاكاة التوصيل مش متاحة للطلب ده دلوقتي.';
+
+  @override
+  String get profileAddresses => 'عناويني';
+
+  @override
+  String get profileAddressesBody => 'عناوين التوصيل المحفوظة بتاعتك';
+
+  @override
+  String get addressesEmptyTitle => 'لسه مفيش عناوين محفوظة';
+
+  @override
+  String get addressesEmptyBody =>
+      'ضيف أول عنوان توصيل، وإتمام الطلب هيبقى أسرع المرة الجاية.';
+
+  @override
+  String get addressesAdd => 'إضافة عنوان';
+
+  @override
+  String get addressesEdit => 'تعديل العنوان';
+
+  @override
+  String get addressesDelete => 'حذف العنوان';
+
+  @override
+  String get addressesDeleteConfirmTitle => 'تحذف العنوان ده؟';
+
+  @override
+  String get addressesDeleteConfirmBody =>
+      'العنوان ده هيتشال من حسابك. الطلبات القديمة هتفضل ببيانات توصيلها زي ما هي.';
+
+  @override
+  String get addressesDefault => 'الافتراضي';
+
+  @override
+  String get addressesSetDefault => 'تعيين كافتراضي';
+
+  @override
+  String get addressesMakeDefault => 'خليه العنوان الافتراضي';
+
+  @override
+  String get addressesSaved => 'اتحفظ العنوان.';
+
+  @override
+  String get addressesDeleted => 'اتحذف العنوان.';
+
+  @override
+  String get addressesDefaultUpdated => 'اتحدّث العنوان الافتراضي.';
+
+  @override
+  String get addressesLoadErrorTitle => 'مقدرناش نحمّل عناوينك';
+
+  @override
+  String get addressLabel => 'اسم العنوان (اختياري)';
+
+  @override
+  String get addressLabelHint => 'مثال: البيت، الشغل';
+
+  @override
+  String get checkoutSavedAddresses => 'العناوين المحفوظة';
+
+  @override
+  String get checkoutUseNewAddress => 'إضافة عنوان جديد';
+
+  @override
+  String get checkoutAddressFromProfile => 'الاسم والتليفون من بيانات حسابك.';
+
+  @override
+  String get profileEmailHint => 'الإيميل مبيتغيرش من هنا.';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get delete => 'حذف';
 }

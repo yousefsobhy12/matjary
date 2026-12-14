@@ -1939,6 +1939,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The delivery simulation is not available for this order right now.'**
   String get failureSimulationUnavailable;
+
+  /// No description provided for @profileAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'My addresses'**
+  String get profileAddresses;
+
+  /// No description provided for @profileAddressesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved delivery addresses'**
+  String get profileAddressesBody;
+
+  /// No description provided for @addressesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved addresses yet'**
+  String get addressesEmptyTitle;
+
+  /// No description provided for @addressesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first delivery address and checkout will be faster next time.'**
+  String get addressesEmptyBody;
+
+  /// No description provided for @addressesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get addressesAdd;
+
+  /// No description provided for @addressesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit address'**
+  String get addressesEdit;
+
+  /// No description provided for @addressesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete address'**
+  String get addressesDelete;
+
+  /// No description provided for @addressesDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this address?'**
+  String get addressesDeleteConfirmTitle;
+
+  /// No description provided for @addressesDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This address will be removed from your account. Past orders keep their delivery details.'**
+  String get addressesDeleteConfirmBody;
+
+  /// No description provided for @addressesDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get addressesDefault;
+
+  /// No description provided for @addressesSetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get addressesSetDefault;
+
+  /// No description provided for @addressesMakeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this my default address'**
+  String get addressesMakeDefault;
+
+  /// No description provided for @addressesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Address saved.'**
+  String get addressesSaved;
+
+  /// No description provided for @addressesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Address deleted.'**
+  String get addressesDeleted;
+
+  /// No description provided for @addressesDefaultUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Default address updated.'**
+  String get addressesDefaultUpdated;
+
+  /// No description provided for @addressesLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your addresses'**
+  String get addressesLoadErrorTitle;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address label (optional)'**
+  String get addressLabel;
+
+  /// No description provided for @addressLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Home, Work'**
+  String get addressLabelHint;
+
+  /// No description provided for @checkoutSavedAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved addresses'**
+  String get checkoutSavedAddresses;
+
+  /// No description provided for @checkoutUseNewAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new address'**
+  String get checkoutUseNewAddress;
+
+  /// No description provided for @checkoutAddressFromProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and phone come from your account details.'**
+  String get checkoutAddressFromProfile;
+
+  /// No description provided for @profileEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email cannot be changed here.'**
+  String get profileEmailHint;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
 }
 
 class _AppLocalizationsDelegate

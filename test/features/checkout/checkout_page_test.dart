@@ -294,14 +294,22 @@ void main() {
     expect(find.text('تأكيد الطلب'), findsOneWidget);
   });
 
-  testWidgets('saved address pre-fills the form and pin', (tester) async {
+  testWidgets('saved address is pre-selected as a card', (tester) async {
     await setUpSignedIn(savedAddress: FakeCheckoutRepository.sampleAddress);
     await pumpPage(tester);
 
-    expect(find.text('Smouha'), findsOneWidget);
-    expect(find.text('Victor Emmanuel'), findsOneWidget);
-    await scrollTo(tester, find.text('31.21560, 29.95530'));
-    expect(find.text('31.21560, 29.95530'), findsOneWidget);
+    // The default saved address is the picked card; no form
+    // fields show until "add a new address" is chosen.
+    expect(find.text('Saved addresses'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Default'), findsOneWidget);
+    expect(find.textContaining('Smouha'), findsOneWidget);
+    expect(find.textContaining('Victor Emmanuel'), findsOneWidget);
+    expect(find.text('Add a new address'), findsOneWidget);
+    expect(
+      find.widgetWithText(TextFormField, 'Recipient name'),
+      findsNothing,
+    );
     // Alexandria shipping: 55,000 + 65.
     expect(find.text('55,065 EGP'), findsWidgets);
   });
@@ -329,12 +337,13 @@ void main() {
     );
     await pumpPage(tester);
 
-    expect(find.text('Yousef Sobhy'), findsOneWidget);
-    expect(find.text('Matjary Demo'), findsNothing);
-    expect(find.text('01098765432'), findsOneWidget);
-    // The saved address still fills the location fields.
-    expect(find.text('Smouha'), findsOneWidget);
-    expect(find.text('Victor Emmanuel'), findsOneWidget);
+    // The card shows the account's current name and phone,
+    // not the recipient the address was stored with.
+    expect(find.textContaining('Yousef Sobhy'), findsWidgets);
+    expect(find.textContaining('Matjary Demo'), findsNothing);
+    expect(find.textContaining('01098765432'), findsOneWidget);
+    expect(find.textContaining('Smouha'), findsOneWidget);
+    expect(find.textContaining('Victor Emmanuel'), findsOneWidget);
   });
 
   testWidgets('my location drops the pin at the current coordinates', (
@@ -391,10 +400,23 @@ void main() {
     expect(find.text('Enter your name.'), findsOneWidget);
     expect(checkoutRepository.placeCalls, 0);
 
-    await fillForm(tester);
-    // Undo the pin drop by reloading: the pin is required.
-    await checkoutCubit.load();
-    await tester.pumpAndSettle();
+    // Fill every field but never drop the pin: it is required.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Recipient name'),
+      'Demo Customer',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone number'),
+      '01012345678',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'City / area'),
+      'Nasr City',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Street address'),
+      'Abbas El Akkad',
+    );
     await tester.tap(find.text('Place order'));
     // Not pumpAndSettle: that would wait the snackbar out.
     await tester.pump();

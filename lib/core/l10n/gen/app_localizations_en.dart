@@ -1051,4 +1051,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get failureSimulationUnavailable =>
       'The delivery simulation is not available for this order right now.';
+
+  @override
+  String get profileAddresses => 'My addresses';
+
+  @override
+  String get profileAddressesBody => 'Your saved delivery addresses';
+
+  @override
+  String get addressesEmptyTitle => 'No saved addresses yet';
+
+  @override
+  String get addressesEmptyBody =>
+      'Add your first delivery address and checkout will be faster next time.';
+
+  @override
+  String get addressesAdd => 'Add address';
+
+  @override
+  String get addressesEdit => 'Edit address';
+
+  @override
+  String get addressesDelete => 'Delete address';
+
+  @override
+  String get addressesDeleteConfirmTitle => 'Delete this address?';
+
+  @override
+  String get addressesDeleteConfirmBody =>
+      'This address will be removed from your account. Past orders keep their delivery details.';
+
+  @override
+  String get addressesDefault => 'Default';
+
+  @override
+  String get addressesSetDefault => 'Set as default';
+
+  @override
+  String get addressesMakeDefault => 'Make this my default address';
+
+  @override
+  String get addressesSaved => 'Address saved.';
+
+  @override
+  String get addressesDeleted => 'Address deleted.';
+
+  @override
+  String get addressesDefaultUpdated => 'Default address updated.';
+
+  @override
+  String get addressesLoadErrorTitle => 'We could not load your addresses';
+
+  @override
+  String get addressLabel => 'Address label (optional)';
+
+  @override
+  String get addressLabelHint => 'e.g. Home, Work';
+
+  @override
+  String get checkoutSavedAddresses => 'Saved addresses';
+
+  @override
+  String get checkoutUseNewAddress => 'Add a new address';
+
+  @override
+  String get checkoutAddressFromProfile =>
+      'Name and phone come from your account details.';
+
+  @override
+  String get profileEmailHint => 'Your email cannot be changed here.';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
 }

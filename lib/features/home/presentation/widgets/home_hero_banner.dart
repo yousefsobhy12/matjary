@@ -19,8 +19,7 @@ double homeHeroBannerHeight(double textScale, {bool isArabic = false}) {
   final eyebrowHeight = 13 * scale * lineHeight + 8;
   final nameHeight = 2 * 18 * scale * 1.3;
   final priceHeight = 18 * scale * lineHeight;
-  final textHeight =
-      24 + eyebrowHeight + 8 + nameHeight + 8 + priceHeight;
+  final textHeight = 24 + eyebrowHeight + 8 + nameHeight + 8 + priceHeight;
   return textHeight + 12 > 148 ? textHeight + 12 : 148;
 }
 
@@ -107,9 +106,7 @@ class HomeHeroBanner extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.22),
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.pill,
-                            ),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.35),
                             ),
@@ -231,9 +228,7 @@ class HomeHeroBanner extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF2A93B),
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.pill,
-                            ),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.2),

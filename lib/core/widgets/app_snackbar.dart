@@ -143,12 +143,11 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
   @override
   void initState() {
     super.initState();
-    _countdown =
-        AnimationController(vsync: this, duration: widget.duration)
-          ..addStatusListener((status) {
-            if (status == AnimationStatus.completed) _dismiss();
-          })
-          ..forward();
+    _countdown = AnimationController(vsync: this, duration: widget.duration)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) _dismiss();
+      })
+      ..forward();
   }
 
   @override
@@ -176,27 +175,31 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
     final l10n = context.l10n;
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
-    final (icon, iconColor, iconBackground, progressColor) =
-        switch (widget.kind) {
-          AppSnackBarKind.success => (
-            Icons.check_circle_outline,
-            colors.textAccent,
-            colors.primary.withValues(alpha: 0.12),
-            colors.primary,
-          ),
-          AppSnackBarKind.error => (
-            Icons.error_outline,
-            colors.error,
-            colors.error.withValues(alpha: 0.12),
-            colors.error,
-          ),
-          AppSnackBarKind.info => (
-            Icons.info_outline,
-            colors.textSecondary,
-            colors.surfaceMuted,
-            colors.primary,
-          ),
-        };
+    final (
+      icon,
+      iconColor,
+      iconBackground,
+      progressColor,
+    ) = switch (widget.kind) {
+      AppSnackBarKind.success => (
+        Icons.check_circle_outline,
+        colors.textAccent,
+        colors.primary.withValues(alpha: 0.12),
+        colors.primary,
+      ),
+      AppSnackBarKind.error => (
+        Icons.error_outline,
+        colors.error,
+        colors.error.withValues(alpha: 0.12),
+        colors.error,
+      ),
+      AppSnackBarKind.info => (
+        Icons.info_outline,
+        colors.textSecondary,
+        colors.surfaceMuted,
+        colors.primary,
+      ),
+    };
     final actionLabel = widget.actionLabel;
 
     return GestureDetector(
@@ -210,9 +213,7 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(
-            color: colors.outline.withValues(alpha: 0.16),
-          ),
+          border: Border.all(color: colors.outline.withValues(alpha: 0.16)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.18),

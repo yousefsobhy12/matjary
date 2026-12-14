@@ -121,9 +121,7 @@ class AppNavBar extends StatelessWidget {
                           color: dark
                               ? Colors.white.withValues(alpha: 0.16)
                               : Colors.white.withValues(alpha: 0.65),
-                          borderRadius: BorderRadius.circular(
-                            AppRadius.pill,
-                          ),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                           border: Border.all(
                             color: dark
                                 ? Colors.white.withValues(alpha: 0.22)
@@ -140,9 +138,7 @@ class AppNavBar extends StatelessWidget {
                               icon: tab == currentTab ? selectedIcon : icon,
                               label: label,
                               selected: tab == currentTab,
-                              badgeCount: tab == AppNavTab.cart
-                                  ? cartCount
-                                  : 0,
+                              badgeCount: tab == AppNavTab.cart ? cartCount : 0,
                               onTap: () => onTabSelected(tab),
                             ),
                           ),
@@ -215,21 +211,17 @@ class _NavItem extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: colors.error,
                         borderRadius: BorderRadius.circular(AppRadius.pill),
-                        border: Border.all(
-                          color: colors.surface,
-                          width: 1.5,
-                        ),
+                        border: Border.all(color: colors.surface, width: 1.5),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         badgeCount > 99 ? '99+' : '$badgeCount',
-                        style: Theme.of(context).textTheme.labelSmall
-                            ?.copyWith(
-                              color: colors.surface,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
-                              height: 1,
-                            ),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: colors.surface,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 10,
+                          height: 1,
+                        ),
                       ),
                     ),
                   ),

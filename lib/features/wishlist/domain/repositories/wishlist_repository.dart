@@ -11,7 +11,7 @@ import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 /// buttons send them to sign-in first.
 abstract class WishlistRepository {
   /// Whether the Supabase defines were provided at run time.
-/// Without them every call reports [ConfigurationFailure] and
+  /// Without them every call reports [ConfigurationFailure] and
   /// the screens show it with a retry instead of crashing.
   bool get isConfigured;
 

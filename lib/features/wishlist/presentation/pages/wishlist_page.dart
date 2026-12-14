@@ -111,12 +111,11 @@ class _WishlistHeader extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.wishlistTitle,
-                  style: Theme.of(context).textTheme.headlineLarge
-                      ?.copyWith(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                      ),
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -125,11 +124,10 @@ class _WishlistHeader extends StatelessWidget {
                 builder: (context, count) {
                   if (count == 0) return const SizedBox.shrink();
                   return Container(
-                    padding:
-                        const EdgeInsetsDirectional.symmetric(
-                          horizontal: AppSpacing.s12,
-                          vertical: AppSpacing.s8,
-                        ),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: AppSpacing.s12,
+                      vertical: AppSpacing.s8,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.surfaceMuted,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -137,11 +135,10 @@ class _WishlistHeader extends StatelessWidget {
                     child: Text(
                       l10n.wishlistCount(count),
                       softWrap: false,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   );
                 },
@@ -321,24 +318,19 @@ class _WishlistMessage extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: AppSpacing.s8),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colors.textSecondary,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.textSecondary),
             ),
             if (actionLabel != null) ...[
               const SizedBox(height: AppSpacing.s20),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel)),
             ],
           ],
         ),

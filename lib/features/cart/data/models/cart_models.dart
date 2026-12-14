@@ -52,14 +52,11 @@ CartLine cartLineFromRow(
     quantity: _int(row, 'quantity'),
     product: product,
     unitPrice: unitPrice.toDouble(),
-    maxStock: variantRow == null
-        ? product.stock
-        : _int(variantRow, 'stock'),
+    maxStock: variantRow == null ? product.stock : _int(variantRow, 'stock'),
     variantId: row['variant_id'] as String?,
     variantLabelAr: _variantLabel(variantRow, isArabic: true),
     variantLabelEn: _variantLabel(variantRow, isArabic: false),
-    compareAtPrice:
-        unitCompareAt != null && unitCompareAt > unitPrice
+    compareAtPrice: unitCompareAt != null && unitCompareAt > unitPrice
         ? unitCompareAt.toDouble()
         : null,
   );

@@ -56,12 +56,6 @@ class SupabaseCheckoutDataSource implements CheckoutRemoteDataSource {
   }
 
   @override
-  Future<DeliveryAddress?> fetchSavedAddress() async {
-    final addresses = await fetchAddresses();
-    return addresses.isEmpty ? null : addresses.first;
-  }
-
-  @override
   Future<List<DeliveryAddress>> fetchAddresses() async {
     final userId = _userId;
     final rows = await _client

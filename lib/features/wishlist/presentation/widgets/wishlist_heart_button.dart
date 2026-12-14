@@ -36,11 +36,13 @@ class WishlistHeartButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
-    return BlocSelector<WishlistCubit, WishlistState, ({bool saved, bool busy})>(
-      selector: (state) => (
-        saved: state.isSaved(productId),
-        busy: state.isToggling(productId),
-      ),
+    return BlocSelector<
+      WishlistCubit,
+      WishlistState,
+      ({bool saved, bool busy})
+    >(
+      selector: (state) =>
+          (saved: state.isSaved(productId), busy: state.isToggling(productId)),
       builder: (context, selection) {
         final saved = selection.saved;
         return Semantics(
@@ -52,9 +54,7 @@ class WishlistHeartButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.surface.withValues(alpha: 0.85),
               shape: BoxShape.circle,
-              border: Border.all(
-                color: colors.outline.withValues(alpha: 0.25),
-              ),
+              border: Border.all(color: colors.outline.withValues(alpha: 0.25)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.10),
@@ -85,9 +85,7 @@ class WishlistHeartButton extends StatelessWidget {
     final authCubit = context.read<AuthCubit>();
     if (!authCubit.state.isSignedIn) {
       context.go(
-        AppRoutes.loginLocation(
-          returnTo: GoRouterState.of(context).uri.path,
-        ),
+        AppRoutes.loginLocation(returnTo: GoRouterState.of(context).uri.path),
       );
       return;
     }

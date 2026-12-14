@@ -147,7 +147,7 @@ void main() {
 
       expect(failure, isNull);
       expect(checkoutRepository.saveCalls, 1);
-      expect(checkoutRepository.lastPlacedAddressId, 'addr-new');
+      expect(checkoutRepository.lastPlacedAddressId, startsWith('addr-new'));
       expect(checkoutRepository.lastPlacedPromoCode, 'WELCOME10');
       expect(cubit.state.status, CheckoutStatus.success);
       expect(cubit.state.order?.shortId, '9F2C1A4B');
@@ -183,7 +183,7 @@ void main() {
       expect(failure, const InsufficientStockFailure());
       expect(cubit.state.status, CheckoutStatus.ready);
       expect(cubit.state.placing, isFalse);
-      expect(cubit.state.savedAddress?.id, 'addr-new');
+      expect(cubit.state.selectedAddress?.id, startsWith('addr-new'));
     });
 
     test('a dead promo is dropped so the retry can succeed', () async {

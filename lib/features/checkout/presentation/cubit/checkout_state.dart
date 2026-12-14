@@ -31,7 +31,9 @@ class CheckoutState extends Equatable {
   const new({
     this.status = CheckoutStatus.loading,
     this.rates = const [],
-    this.savedAddress,
+    this.addresses = const [],
+    this.selectedAddressId,
+    this.addingNewAddress = false,
     this.governorateCode,
     this.latitude,
     this.longitude,
@@ -51,9 +53,29 @@ class CheckoutState extends Equatable {
   /// The active governorate rates for the picker.
   final List<ShippingRate> rates;
 
-  /// The saved address the form pre-filled from, if any. Its id
-  /// is reused on save so checkout updates the same row.
-  final DeliveryAddress? savedAddress;
+  /// The account's saved addresses, default first.
+  final List<DeliveryAddress> addresses;
+
+  /// The saved address picked for this order. The default is
+  /// pre-selected on load.
+  final String? selectedAddressId;
+
+  /// The customer chose "add a new address" over a saved one:
+  /// the form shows, and placing inserts a new row instead of
+  /// overwriting any saved address.
+  final bool addingNewAddress;
+
+  /// The picked saved address, if any.
+  DeliveryAddress? get selectedAddress {
+    for (final address in addresses) {
+      if (address.id == selectedAddressId) return address;
+    }
+    return null;
+  }
+
+  /// Whether the new-address form is what placing will save:
+  /// chosen explicitly, or the account has no saved address.
+  bool get usingNewAddress => addingNewAddress || addresses.isEmpty;
 
   /// The picked governorate; drives the shipping fee shown.
   final String? governorateCode;
@@ -115,7 +137,9 @@ class CheckoutState extends Equatable {
   CheckoutState copyWith({
     CheckoutStatus? status,
     List<ShippingRate>? rates,
-    DeliveryAddress? savedAddress,
+    List<DeliveryAddress>? addresses,
+    String? selectedAddressId,
+    bool? addingNewAddress,
     String? governorateCode,
     double? latitude,
     double? longitude,
@@ -133,7 +157,9 @@ class CheckoutState extends Equatable {
     return CheckoutState(
       status: status ?? this.status,
       rates: rates ?? this.rates,
-      savedAddress: savedAddress ?? this.savedAddress,
+      addresses: addresses ?? this.addresses,
+      selectedAddressId: selectedAddressId ?? this.selectedAddressId,
+      addingNewAddress: addingNewAddress ?? this.addingNewAddress,
       governorateCode: governorateCode ?? this.governorateCode,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
@@ -153,7 +179,9 @@ class CheckoutState extends Equatable {
   List<Object?> get props => [
     status,
     rates,
-    savedAddress,
+    addresses,
+    selectedAddressId,
+    addingNewAddress,
     governorateCode,
     latitude,
     longitude,

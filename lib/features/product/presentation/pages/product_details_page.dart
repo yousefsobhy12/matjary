@@ -281,9 +281,7 @@ class _BuyBarState extends State<_BuyBar> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.shopping_bag_outlined, size: 18),
-                label: Text(
-                  available ? l10n.cartAddToCart : l10n.outOfStock,
-                ),
+                label: Text(available ? l10n.cartAddToCart : l10n.outOfStock),
               ),
             ],
           ),
@@ -297,9 +295,7 @@ class _BuyBarState extends State<_BuyBar> {
     final variant = widget.state.selectedVariant;
     if (!context.read<AuthCubit>().state.isSignedIn) {
       context.go(
-        AppRoutes.loginLocation(
-          returnTo: GoRouterState.of(context).uri.path,
-        ),
+        AppRoutes.loginLocation(returnTo: GoRouterState.of(context).uri.path),
       );
       return;
     }

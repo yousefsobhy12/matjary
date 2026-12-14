@@ -41,12 +41,6 @@ class _FakeCheckoutDataSource implements CheckoutRemoteDataSource {
   }
 
   @override
-  Future<DeliveryAddress?> fetchSavedAddress() async {
-    _throwIfNeeded();
-    return address;
-  }
-
-  @override
   Future<List<DeliveryAddress>> fetchAddresses() async {
     _throwIfNeeded();
     return const [address];
@@ -159,8 +153,10 @@ void main() {
         ]),
       );
       expect(
-        await repository.fetchSavedAddress(),
-        const Right<Failure, DeliveryAddress?>(_FakeCheckoutDataSource.address),
+        await repository.fetchAddresses(),
+        const Right<Failure, List<DeliveryAddress>>([
+          _FakeCheckoutDataSource.address,
+        ]),
       );
 
       final placed = await repository.placeOrder(
@@ -181,8 +177,8 @@ void main() {
       dataSource.signedIn = false;
 
       expect(
-        await repository.fetchSavedAddress(),
-        const Left<Failure, DeliveryAddress?>(SessionExpiredFailure()),
+        await repository.fetchAddresses(),
+        const Left<Failure, List<DeliveryAddress>>(SessionExpiredFailure()),
       );
     });
 
