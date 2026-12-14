@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/errors/failure_message.dart';
 import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/theme/app_colors.dart';
+import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/glass_sheet.dart';
@@ -124,9 +125,7 @@ class _AddressesPageState extends State<AddressesPage> {
         },
         builder: (context, state) {
           return switch (state.status) {
-            AddressesStatus.loading => const Center(
-              child: CircularProgressIndicator(),
-            ),
+            AddressesStatus.loading => const _AddressesLoading(),
             AddressesStatus.error => _AddressesMessage(
               icon: Icons.cloud_off_outlined,
               title: l10n.addressesLoadErrorTitle,
@@ -307,6 +306,40 @@ class _AddressesMessage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.s20),
             FilledButton(onPressed: onAction, child: Text(actionLabel)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Skeleton cards in the shape of the address list, so the
+/// layout does not jump when the addresses arrive — the same
+/// loading language as orders and the cart.
+class _AddressesLoading extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      label: context.l10n.addressesLoading,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsetsDirectional.all(AppSpacing.screen),
+          children: [
+            for (var i = 0; i < 3; i++) ...[
+              Container(
+                height: 120,
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s12),
+            ],
           ],
         ),
       ),

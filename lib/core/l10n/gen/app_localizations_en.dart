@@ -654,6 +654,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLoadError => 'We could not load your profile.';
 
   @override
+  String get profileLoading => 'Loading your profile';
+
+  @override
   String get profileSaved => 'Profile saved.';
 
   @override
@@ -1070,6 +1073,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressesEmptyTitle => 'No saved addresses yet';
+
+  @override
+  String get addressesLoading => 'Loading your addresses';
 
   @override
   String get addressesEmptyBody =>

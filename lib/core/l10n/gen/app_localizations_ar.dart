@@ -658,6 +658,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileLoadError => 'مقدرناش نحمّل بياناتك.';
 
   @override
+  String get profileLoading => 'جاري تحميل بياناتك';
+
+  @override
   String get profileSaved => 'تم حفظ البيانات.';
 
   @override
@@ -1077,6 +1080,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addressesEmptyTitle => 'لسه مفيش عناوين محفوظة';
+
+  @override
+  String get addressesLoading => 'جاري تحميل عناوينك';
 
   @override
   String get addressesEmptyBody =>

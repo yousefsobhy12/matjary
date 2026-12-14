@@ -1220,6 +1220,12 @@ abstract class AppLocalizations {
   /// **'We could not load your profile.'**
   String get profileLoadError;
 
+  /// No description provided for @profileLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your profile'**
+  String get profileLoading;
+
   /// No description provided for @profileSaved.
   ///
   /// In en, this message translates to:
@@ -1969,6 +1975,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No saved addresses yet'**
   String get addressesEmptyTitle;
+
+  /// No description provided for @addressesLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your addresses'**
+  String get addressesLoading;
 
   /// No description provided for @addressesEmptyBody.
   ///

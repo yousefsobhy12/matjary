@@ -9,6 +9,7 @@ import 'package:matjary/core/preferences/presentation/cubit/preferences_cubit.da
 import 'package:matjary/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
+import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/glass_sheet.dart';
@@ -334,9 +335,18 @@ class _AccountSectionState extends State<_AccountSection> {
         ),
         const SizedBox(height: AppSpacing.s16),
         if (profile == null && state.profileStatus == ProfileStatus.loading)
-          const Padding(
-            padding: EdgeInsetsDirectional.all(AppSpacing.s24),
-            child: Center(child: CircularProgressIndicator()),
+          Semantics(
+            label: l10n.profileLoading,
+            liveRegion: true,
+            child: ExcludeSemantics(
+              child: Container(
+                height: 280,
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
+              ),
+            ),
           )
         else if (profile == null && state.profileStatus == ProfileStatus.error)
           Card(
