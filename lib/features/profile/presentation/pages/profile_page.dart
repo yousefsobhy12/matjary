@@ -119,50 +119,52 @@ class _ProfileEntryCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colors = context.colors;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
+    return MergeSemantics(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: colors.textAccent),
                 ),
-                child: Icon(icon, color: colors.textAccent),
-              ),
-              const SizedBox(width: AppSpacing.s16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                const SizedBox(width: AppSpacing.s16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.s4),
-                    Text(
-                      body,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colors.textSecondary,
+                      const SizedBox(height: AppSpacing.s4),
+                      Text(
+                        body,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                color: colors.textSecondary,
-                textDirection: Directionality.of(context),
-              ),
-            ],
+                Icon(
+                  Icons.chevron_right,
+                  color: colors.textSecondary,
+                  textDirection: Directionality.of(context),
+                ),
+              ],
+            ),
           ),
         ),
       ),

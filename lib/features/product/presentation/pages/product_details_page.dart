@@ -1006,8 +1006,8 @@ class _Thumbnail extends StatelessWidget {
                 ? Duration.zero
                 : const Duration(milliseconds: 240),
             curve: Curves.easeOut,
-            width: 46,
-            height: 46,
+            width: 48,
+            height: 48,
             margin: const EdgeInsetsDirectional.symmetric(horizontal: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -1466,7 +1466,7 @@ class _VariantPill extends StatelessWidget {
       button: true,
       selected: selected,
       enabled: available,
-      label: available ? label : '$label، ${l10n.outOfStock}',
+      label: available ? label : l10n.variantOutOfStockSemantics(label),
       onTap: available ? select : null,
       child: ExcludeSemantics(
         child: Opacity(

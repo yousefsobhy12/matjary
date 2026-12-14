@@ -113,6 +113,7 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
         leading: Navigator.of(context).canPop()
             ? null
             : IconButton(
+                tooltip: l10n.back,
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => context.go(AppRoutes.orders),
               ),

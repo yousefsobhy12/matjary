@@ -1040,6 +1040,12 @@ abstract class AppLocalizations {
   /// **'Cart'**
   String get navCart;
 
+  /// No description provided for @navTabWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {count}'**
+  String navTabWithCount(Object count, Object label);
+
   /// No description provided for @navCatalog.
   ///
   /// In en, this message translates to:
@@ -1081,6 +1087,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Out of stock'**
   String get outOfStock;
+
+  /// No description provided for @variantOutOfStockSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, out of stock'**
+  String variantOutOfStockSemantics(Object label);
 
   /// No description provided for @password.
   ///

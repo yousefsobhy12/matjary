@@ -226,11 +226,13 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
+              // No vertical padding: the 48dp close/action
+              // targets set the bar height on their own.
               padding: const EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.s12,
+                0,
                 AppSpacing.s4,
-                AppSpacing.s4,
-                AppSpacing.s4,
+                0,
               ),
               child: Row(
                 children: [
@@ -261,7 +263,7 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
                         padding: const EdgeInsetsDirectional.symmetric(
                           horizontal: AppSpacing.s8,
                         ),
-                        minimumSize: const Size(0, 36),
+                        minimumSize: const Size(48, 48),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: VisualDensity.compact,
                       ),
@@ -278,8 +280,8 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(
-                      minWidth: 36,
-                      minHeight: 36,
+                      minWidth: 48,
+                      minHeight: 48,
                     ),
                     onPressed: _dismiss,
                   ),

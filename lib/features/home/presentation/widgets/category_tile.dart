@@ -29,41 +29,43 @@ class CategoryTile extends StatelessWidget {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return SizedBox(
       width: 88,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.s20),
-        child: Column(
-          children: [
-            Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: colors.surface,
-                border: Border.all(
-                  color: colors.outline.withValues(alpha: 0.35),
+      child: MergeSemantics(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.s20),
+          child: Column(
+            children: [
+              Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.surface,
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.35),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
+                  child: CatalogImage(
+                    imageUrl: category.imageUrl,
+                    fit: BoxFit.contain,
+                    memCacheWidth: 240,
+                  ),
                 ),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
-                child: CatalogImage(
-                  imageUrl: category.imageUrl,
-                  fit: BoxFit.contain,
-                  memCacheWidth: 240,
-                ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                category.nameFor(isArabic: isArabic),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
               ),
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            Text(
-              category.nameFor(isArabic: isArabic),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.labelLarge
-                  ?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

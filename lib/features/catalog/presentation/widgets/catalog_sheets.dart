@@ -69,20 +69,24 @@ Future<CatalogSort?> showCatalogSortSheet(
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 for (final sort in CatalogSort.values)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(AppSpacing.s12),
-                    onTap: () => Navigator.of(sheetContext).pop(sort),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        vertical: AppSpacing.s12,
-                        horizontal: AppSpacing.s8,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(child: Text(sortLabel(l10n, sort))),
-                          if (sort == current)
-                            Icon(Icons.check, color: colors.textAccent),
-                        ],
+                  Semantics(
+                    button: true,
+                    selected: sort == current,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppSpacing.s12),
+                      onTap: () => Navigator.of(sheetContext).pop(sort),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          vertical: AppSpacing.s12,
+                          horizontal: AppSpacing.s8,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(sortLabel(l10n, sort))),
+                            if (sort == current)
+                              Icon(Icons.check, color: colors.textAccent),
+                          ],
+                        ),
                       ),
                     ),
                   ),

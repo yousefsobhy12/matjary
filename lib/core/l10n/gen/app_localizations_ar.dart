@@ -541,6 +541,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navCart => 'السلة';
 
   @override
+  String navTabWithCount(Object count, Object label) {
+    return '$label، $count';
+  }
+
+  @override
   String get navCatalog => 'المنتجات';
 
   @override
@@ -560,6 +565,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get outOfStock => 'غير متوفر';
+
+  @override
+  String variantOutOfStockSemantics(Object label) {
+    return '$label، غير متوفر';
+  }
 
   @override
   String get password => 'كلمة السر';

@@ -221,7 +221,7 @@ class _ZoomButton extends StatelessWidget {
         icon: Icon(icon, size: 20),
         tooltip: tooltip,
         onPressed: onPressed,
-        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         padding: EdgeInsets.zero,
       ),
     );
@@ -323,7 +323,7 @@ class _MyLocationButtonState extends State<MyLocationButton> {
             : const Icon(Icons.my_location, size: 20),
         tooltip: context.l10n.checkoutMapMyLocation,
         onPressed: _locating ? null : _locate,
-        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         padding: EdgeInsets.zero,
       ),
     );

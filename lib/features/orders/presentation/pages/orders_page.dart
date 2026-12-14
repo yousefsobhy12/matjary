@@ -56,6 +56,7 @@ class _OrdersPageState extends State<OrdersPage> {
         leading: Navigator.of(context).canPop()
             ? null
             : IconButton(
+                tooltip: l10n.back,
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => context.go(AppRoutes.profile),
               ),
@@ -125,102 +126,104 @@ class _OrderCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final paymentStatus = order.paymentStatus;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push(AppRoutes.orderLocation(order.id)),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.checkoutOrderNumber(order.shortId),
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+    return MergeSemantics(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(AppRoutes.orderLocation(order.id)),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.checkoutOrderNumber(order.shortId),
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: AppSpacing.s4),
-                        Text(
-                          l10n.orderPlacedOn(
-                            formatOrderDate(order.placedAt, l10n),
+                          const SizedBox(height: AppSpacing.s4),
+                          Text(
+                            l10n.orderPlacedOn(
+                              formatOrderDate(order.placedAt, l10n),
+                            ),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.s12),
-                  Flexible(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: OrderStatusChip(status: order.status),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.s12),
-              Row(
-                children: [
-                  _Thumbnails(urls: order.thumbnailUrls),
-                  const SizedBox(width: AppSpacing.s12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.cartItemsCount(order.itemCount),
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: AppSpacing.s4),
-                        Text(
-                          paymentStatus == null
-                              ? paymentMethodLabel(order.paymentMethod, l10n)
-                              : '${paymentMethodLabel(order.paymentMethod, l10n)}'
-                                    ' · '
-                                    '${paymentStatusLabel(paymentStatus, l10n)}',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.s12),
-                  Flexible(
-                    child: Text(
-                      formatEgpPrice(order.total, l10n),
-                      textAlign: TextAlign.end,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: colors.textAccent,
-                        fontWeight: FontWeight.w800,
+                        ],
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    const SizedBox(width: AppSpacing.s12),
+                    Flexible(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: OrderStatusChip(status: order.status),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                Row(
+                  children: [
+                    _Thumbnails(urls: order.thumbnailUrls),
+                    const SizedBox(width: AppSpacing.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.cartItemsCount(order.itemCount),
+                            style: textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.s4),
+                          Text(
+                            paymentStatus == null
+                                ? paymentMethodLabel(order.paymentMethod, l10n)
+                                : '${paymentMethodLabel(order.paymentMethod, l10n)}'
+                                      ' · '
+                                      '${paymentStatusLabel(paymentStatus, l10n)}',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s12),
+                    Flexible(
+                      child: Text(
+                        formatEgpPrice(order.total, l10n),
+                        textAlign: TextAlign.end,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: colors.textAccent,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

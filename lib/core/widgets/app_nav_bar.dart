@@ -139,6 +139,9 @@ class AppNavBar extends StatelessWidget {
                               label: label,
                               selected: tab == currentTab,
                               badgeCount: tab == AppNavTab.cart ? cartCount : 0,
+                              badgeLabel: cartCount > 0
+                                  ? l10n.navTabWithCount(label, cartCount)
+                                  : null,
                               onTap: () => onTabSelected(tab),
                             ),
                           ),
@@ -162,6 +165,7 @@ class _NavItem extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.badgeCount = 0,
+    this.badgeLabel,
   });
 
   final IconData icon;
@@ -171,6 +175,10 @@ class _NavItem extends StatelessWidget {
 
   /// A count badge over the icon (the cart units). Zero hides it.
   final int badgeCount;
+
+  /// Screen-reader label including the badge count, localized
+  /// by the caller; null when there is no badge.
+  final String? badgeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +190,7 @@ class _NavItem extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: badgeCount > 0 ? '$label، $badgeCount' : label,
+      label: badgeLabel ?? label,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.pill),

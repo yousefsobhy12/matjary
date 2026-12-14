@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/features/catalog/domain/entities/product_summary.dart';
 import 'package:matjary/features/home/presentation/widgets/home_hero_banner.dart';
 
@@ -128,15 +130,34 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
                     padding: const EdgeInsetsDirectional.only(
                       end: AppSpacing.s12,
                     ),
-                    child: GestureDetector(
+                    child: Semantics(
+                      button: widget.onProductTap != null,
+                      label: context.l10n.productCardSemantics(
+                        products[index % products.length].nameFor(
+                          isArabic: isArabic,
+                        ),
+                        formatEgpPrice(
+                          products[index % products.length].price,
+                          context.l10n,
+                        ),
+                      ),
                       onTap: widget.onProductTap == null
                           ? null
                           : () => widget.onProductTap!(
                               products[index % products.length],
                             ),
-                      child: HomeHeroBanner(
-                        product: products[index % products.length],
-                        colorIndex: index % products.length,
+                      child: ExcludeSemantics(
+                        child: GestureDetector(
+                          onTap: widget.onProductTap == null
+                              ? null
+                              : () => widget.onProductTap!(
+                                  products[index % products.length],
+                                ),
+                          child: HomeHeroBanner(
+                            product: products[index % products.length],
+                            colorIndex: index % products.length,
+                          ),
+                        ),
                       ),
                     ),
                   ),

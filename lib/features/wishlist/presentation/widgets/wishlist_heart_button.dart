@@ -48,32 +48,49 @@ class WishlistHeartButton extends StatelessWidget {
         return Semantics(
           button: true,
           label: saved ? l10n.wishlistRemove : l10n.wishlistSave,
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: colors.surface.withValues(alpha: 0.85),
-              shape: BoxShape.circle,
-              border: Border.all(color: colors.outline.withValues(alpha: 0.25)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.10),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+          // The visual circle stays 34dp; the button around it
+          // is a full 48dp touch target.
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: colors.surface.withValues(alpha: 0.85),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: colors.outline.withValues(alpha: 0.25),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.10),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: saved ? l10n.wishlistRemove : l10n.wishlistSave,
+                  padding: EdgeInsets.zero,
+                  iconSize: 19,
+                  icon: _PoppingHeart(
+                    saved: saved,
+                    color: saved ? colors.error : colors.textSecondary,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  onPressed: selection.busy
+                      ? null
+                      : () => unawaited(_onPressed(context)),
                 ),
               ],
-            ),
-            child: IconButton(
-              tooltip: saved ? l10n.wishlistRemove : l10n.wishlistSave,
-              padding: EdgeInsets.zero,
-              iconSize: 19,
-              icon: _PoppingHeart(
-                saved: saved,
-                color: saved ? colors.error : colors.textSecondary,
-              ),
-              onPressed: selection.busy
-                  ? null
-                  : () => unawaited(_onPressed(context)),
             ),
           ),
         );

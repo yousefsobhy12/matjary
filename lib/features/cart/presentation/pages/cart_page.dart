@@ -481,19 +481,48 @@ class _StepperButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return SizedBox(
-      width: 36,
-      height: 36,
-      child: Tooltip(
-        message: tooltip,
-        child: OutlinedButton(
-          onPressed: enabled ? onPressed : null,
-          style: OutlinedButton.styleFrom(
-            padding: EdgeInsets.zero,
+    // 48dp touch target around the same 36dp visual circle:
+    // the outlined button would grow its circle to the target,
+    // so the ring is drawn inside a full-size ink response.
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: tooltip,
+      onTap: enabled ? onPressed : null,
+      child: ExcludeSemantics(
+        child: Tooltip(
+          message: tooltip,
+          child: Material(
+            color: Colors.transparent,
             shape: const CircleBorder(),
-            side: BorderSide(color: colors.outline.withValues(alpha: 0.3)),
+            child: InkWell(
+              onTap: enabled ? onPressed : null,
+              customBorder: const CircleBorder(),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: colors.outline.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 18,
+                      color: enabled
+                          ? colors.textAccent
+                          : colors.textSecondary.withValues(alpha: 0.5),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-          child: Icon(icon, size: 18),
         ),
       ),
     );
