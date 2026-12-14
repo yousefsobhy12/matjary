@@ -126,7 +126,7 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Demo Customer'), findsWidgets);
-    expect(find.text('demo@matjary.app'), findsOneWidget);
+    expect(find.text('demo@matjary.app'), findsWidgets);
 
     await tester.enterText(field('Full name'), 'Renamed Customer');
     await tester.scrollUntilVisible(

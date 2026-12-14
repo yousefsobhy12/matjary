@@ -18,8 +18,9 @@ picker (price and stock follow the chosen variant), rating, and
 similar products, plus an account-saved wishlist with hearts on
 every product card, an account-saved cart with quantities, a
 promo code validated by the backend, and a floating buy bar on the
-product page, and checkout: a delivery address form pre-filled
-from the account's saved address, a map pin on OpenStreetMap
+product page, and checkout: pick one of the account's saved
+delivery addresses (the default is pre-selected) or add a new
+one with a map pin on OpenStreetMap
 (with a my-location button that asks for location permission
 only when tapped; the pin can always be dropped manually),
 shipping fees by governorate, cash on delivery, and order
@@ -36,7 +37,13 @@ Supabase Realtime without a manual refresh, with cancelling
 while an order is still pending. The courier feed is a
 clearly labelled demo simulation (there is no courier app
 yet) that steps the order through the backend RPC — see
-`docs/order-tracking.md`, including the production warning.
+`docs/order-tracking.md`, including the production warning,
+and the full profile: editable name and Egyptian phone saved
+to the account (the profile is the source of truth checkout
+pre-fills from), a read-only email, an address book with
+several saved addresses (add/edit/delete, one default, the
+same form and map pin as checkout), and language/theme
+settings that persist across restarts.
 
 ## Tech stack
 

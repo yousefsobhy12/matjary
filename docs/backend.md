@@ -82,6 +82,15 @@ Consequences worth remembering:
   only inside the security-definer RPCs.
 - `service_role` bypasses RLS by design. That key is for local scripts and
   the dashboard only — never in the app, the repo, or chat.
+- Addresses (S14): the profile address book and checkout share the
+  `addresses` rows. The app keeps exactly one default per account —
+  setting a new default clears the old one first (the partial unique
+  index is the backstop), the first address becomes default
+  automatically, and deleting the default promotes the most recently
+  updated remaining address. A new address at checkout is always a
+  new row, never an overwrite of the default. No S14 migration was
+  needed; `supabase/tests/verify_s14.sql` proves the columns, index,
+  policy and grants the UI relies on (7/7 live, 2026-12-14).
 
 ## RPC contracts
 

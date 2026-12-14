@@ -64,6 +64,7 @@ void main() {
   Future<void> setUpSignedIn({
     bool emptyCart = false,
     DeliveryAddress? savedAddress,
+    List<DeliveryAddress>? addresses,
     Failure? checkoutFailure,
     Failure? placeFailure,
     Future<void>? gate,
@@ -83,6 +84,7 @@ void main() {
     cartCubit = CartCubit(cartRepository, authCubit);
     checkoutRepository = FakeCheckoutRepository(
       savedAddress: savedAddress,
+      addresses: addresses,
       failure: checkoutFailure,
       placeFailure: placeFailure,
       gate: gate,
@@ -306,10 +308,7 @@ void main() {
     expect(find.textContaining('Smouha'), findsOneWidget);
     expect(find.textContaining('Victor Emmanuel'), findsOneWidget);
     expect(find.text('Add a new address'), findsOneWidget);
-    expect(
-      find.widgetWithText(TextFormField, 'Recipient name'),
-      findsNothing,
-    );
+    expect(find.widgetWithText(TextFormField, 'Recipient name'), findsNothing);
     // Alexandria shipping: 55,000 + 65.
     expect(find.text('55,065 EGP'), findsWidgets);
   });
@@ -344,6 +343,80 @@ void main() {
     expect(find.textContaining('01098765432'), findsOneWidget);
     expect(find.textContaining('Smouha'), findsOneWidget);
     expect(find.textContaining('Victor Emmanuel'), findsOneWidget);
+  });
+
+  testWidgets('picking another saved address moves the shipping fee', (
+    tester,
+  ) async {
+    await setUpSignedIn(
+      addresses: const [
+        DeliveryAddress(
+          id: 'addr-home',
+          label: 'Home',
+          isDefault: true,
+          recipientName: 'Demo Customer',
+          phone: '01012345678',
+          governorateCode: 'cairo',
+          city: 'Nasr City',
+          street: 'Abbas El Akkad',
+          latitude: 30.0511,
+          longitude: 31.3656,
+        ),
+        DeliveryAddress(
+          id: 'addr-alex',
+          label: 'Parents',
+          recipientName: 'Demo Customer',
+          phone: '01012345678',
+          governorateCode: 'alexandria',
+          city: 'Smouha',
+          street: 'Victor Emmanuel',
+          latitude: 31.2156,
+          longitude: 29.9553,
+        ),
+      ],
+    );
+    await pumpPage(tester);
+
+    // Default (Cairo) pre-selected: 55,000 + 50.
+    expect(find.text('55,050 EGP'), findsWidgets);
+
+    await tester.tap(find.text('Parents'));
+    await tester.pumpAndSettle();
+
+    // Alexandria shipping: 55,000 + 65, and no form opened.
+    expect(find.text('55,065 EGP'), findsWidgets);
+    expect(find.widgetWithText(TextFormField, 'Recipient name'), findsNothing);
+
+    await tester.tap(find.text('Place order'));
+    await tester.pumpAndSettle();
+    expect(find.text('Order placed'), findsOneWidget);
+    expect(checkoutRepository.lastPlacedAddressId, 'addr-alex');
+  });
+
+  testWidgets('adding a new address at checkout keeps the saved ones', (
+    tester,
+  ) async {
+    await setUpSignedIn(savedAddress: FakeCheckoutRepository.sampleAddress);
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Add a new address'));
+    await tester.pumpAndSettle();
+    // The form pre-fills name and phone from the profile.
+    expect(find.text('Demo Customer'), findsWidgets);
+
+    await fillForm(tester);
+    await tester.tap(find.text('Place order'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Order placed'), findsOneWidget);
+    // A new row was inserted; the saved default was not
+    // overwritten in place.
+    expect(checkoutRepository.addresses, hasLength(2));
+    expect(
+      checkoutRepository.addresses.where((a) => a.id == 'addr-1').single.city,
+      'Smouha',
+    );
+    expect(checkoutRepository.lastPlacedAddressId, startsWith('addr-new'));
   });
 
   testWidgets('my location drops the pin at the current coordinates', (
