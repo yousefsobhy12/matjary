@@ -11,7 +11,7 @@ import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
-import 'package:matjary/core/widgets/glass_surface.dart';
+import 'package:matjary/core/widgets/glass_sheet.dart';
 import 'package:matjary/features/auth/presentation/auth_validators.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
@@ -262,44 +262,14 @@ class _AccountSectionState extends State<_AccountSection> {
   Future<void> _confirmSignOut() async {
     final l10n = context.l10n;
     final cubit = context.read<AuthCubit>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      barrierColor: modalGlassBarrierColor,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: GlassSurface(
-          tintAlpha: modalGlassTintAlpha,
-          padding: const EdgeInsetsDirectional.all(AppSpacing.s24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.signOutConfirmTitle,
-                style: Theme.of(dialogContext).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                l10n.signOutConfirmBody,
-                style: Theme.of(dialogContext).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.s24),
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(l10n.signOut),
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(l10n.cancel),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final confirmed = await showGlassConfirmDialog(
+      context,
+      title: l10n.signOutConfirmTitle,
+      body: l10n.signOutConfirmBody,
+      confirmLabel: l10n.signOut,
+      dismissLabel: l10n.cancel,
     );
-    if (confirmed ?? false) await cubit.signOut();
+    if (confirmed) await cubit.signOut();
   }
 
   @override

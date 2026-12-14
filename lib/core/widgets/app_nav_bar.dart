@@ -110,7 +110,9 @@ class AppNavBar extends StatelessWidget {
                     // The selection capsule slides to the tapped
                     // tab instead of jumping.
                     AnimatedPositionedDirectional(
-                      duration: const Duration(milliseconds: 350),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 350),
                       curve: Curves.easeOutCubic,
                       start: selectedIndex * itemWidth + 4,
                       top: 4,
@@ -202,7 +204,9 @@ class _NavItem extends StatelessWidget {
               children: [
                 AnimatedScale(
                   scale: selected ? 1.15 : 1,
-                  duration: const Duration(milliseconds: 250),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 250),
                   curve: Curves.easeOutBack,
                   child: Icon(icon, color: color, size: 24),
                 ),

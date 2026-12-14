@@ -133,7 +133,10 @@ class ProductCard extends StatelessWidget {
                               start: AppSpacing.s8,
                               child: TweenAnimationBuilder<double>(
                                 tween: Tween(begin: 0, end: 1),
-                                duration: const Duration(milliseconds: 450),
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 450),
                                 curve: Curves.easeOutBack,
                                 builder: (context, value, child) =>
                                     Transform.scale(scale: value, child: child),

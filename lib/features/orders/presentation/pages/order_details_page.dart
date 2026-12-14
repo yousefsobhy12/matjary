@@ -12,7 +12,7 @@ import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
-import 'package:matjary/core/widgets/glass_surface.dart';
+import 'package:matjary/core/widgets/glass_sheet.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 import 'package:matjary/features/orders/domain/entities/order.dart';
 import 'package:matjary/features/orders/presentation/cubit/order_details_cubit.dart';
@@ -54,44 +54,14 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
   Future<void> _confirmCancel(OrderDetails details) async {
     final l10n = context.l10n;
     final cubit = context.read<OrderDetailsCubit>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      barrierColor: modalGlassBarrierColor,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: GlassSurface(
-          tintAlpha: modalGlassTintAlpha,
-          padding: const EdgeInsetsDirectional.all(AppSpacing.s24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.orderCancelConfirmTitle,
-                style: Theme.of(dialogContext).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                l10n.orderCancelConfirmBody,
-                style: Theme.of(dialogContext).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.s24),
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(l10n.orderCancelButton),
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(l10n.orderKeepButton),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final confirmed = await showGlassConfirmDialog(
+      context,
+      title: l10n.orderCancelConfirmTitle,
+      body: l10n.orderCancelConfirmBody,
+      confirmLabel: l10n.orderCancelButton,
+      dismissLabel: l10n.orderKeepButton,
     );
-    if (!(confirmed ?? false) || !mounted) return;
+    if (!confirmed || !mounted) return;
     final failure = await cubit.cancelOrder();
     if (!mounted) return;
     showAppSnackBar(

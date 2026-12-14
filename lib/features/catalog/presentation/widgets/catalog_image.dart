@@ -34,7 +34,9 @@ class CatalogImage extends StatelessWidget {
       imageUrl: url,
       fit: fit,
       memCacheWidth: memCacheWidth,
-      fadeInDuration: const Duration(milliseconds: 200),
+      fadeInDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
       placeholder: (context, url) =>
           const _ImagePlaceholder(icon: Icons.image_outlined),
       errorWidget: (context, url, error) =>

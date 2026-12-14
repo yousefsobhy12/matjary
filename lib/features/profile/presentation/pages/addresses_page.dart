@@ -7,7 +7,7 @@ import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
-import 'package:matjary/core/widgets/glass_surface.dart';
+import 'package:matjary/core/widgets/glass_sheet.dart';
 import 'package:matjary/features/checkout/data/services/geolocator_current_location_service.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
 import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
@@ -68,44 +68,14 @@ class _AddressesPageState extends State<AddressesPage> {
   Future<void> _confirmDelete(DeliveryAddress address) async {
     final l10n = context.l10n;
     final cubit = context.read<AddressesCubit>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      barrierColor: modalGlassBarrierColor,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: GlassSurface(
-          tintAlpha: modalGlassTintAlpha,
-          padding: const EdgeInsetsDirectional.all(AppSpacing.s24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.addressesDeleteConfirmTitle,
-                style: Theme.of(dialogContext).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                l10n.addressesDeleteConfirmBody,
-                style: Theme.of(dialogContext).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.s24),
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(l10n.delete),
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(l10n.cancel),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final confirmed = await showGlassConfirmDialog(
+      context,
+      title: l10n.addressesDeleteConfirmTitle,
+      body: l10n.addressesDeleteConfirmBody,
+      confirmLabel: l10n.delete,
+      dismissLabel: l10n.cancel,
     );
-    if ((confirmed ?? false) && address.id != null) {
+    if (confirmed && address.id != null) {
       await cubit.deleteAddress(address.id!);
     }
   }

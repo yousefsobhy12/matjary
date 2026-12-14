@@ -293,8 +293,12 @@ class _AppSnackBarContentState extends State<_AppSnackBarContent>
               builder: (context, child) {
                 return LinearProgressIndicator(
                   // Depletes like a countdown: what is left of
-                  // the bar is the time left on screen.
-                  value: 1 - _countdown.value,
+                  // the bar is the time left on screen. Under
+                  // reduced motion the bar stays full instead of
+                  // draining; the dismiss timing is unchanged.
+                  value: MediaQuery.disableAnimationsOf(context)
+                      ? 1
+                      : 1 - _countdown.value,
                   minHeight: 3,
                   backgroundColor: colors.surfaceMuted,
                   valueColor: AlwaysStoppedAnimation(progressColor),

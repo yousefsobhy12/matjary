@@ -174,7 +174,9 @@ class _HomeHeroCarouselState extends State<HomeHeroCarousel> {
               children: [
                 for (var i = 0; i < products.length; i++)
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 250),
                     curve: Curves.easeOut,
                     margin: const EdgeInsetsDirectional.symmetric(
                       horizontal: 3,

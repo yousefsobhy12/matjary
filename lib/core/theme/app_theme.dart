@@ -55,6 +55,30 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      // Android-first: the stock zoom transition on every
+      // platform, skipped under reduced motion (see builder).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: _MotionAwarePageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+          TargetPlatform.iOS: _MotionAwarePageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+          TargetPlatform.macOS: _MotionAwarePageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+          TargetPlatform.windows: _MotionAwarePageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+          TargetPlatform.linux: _MotionAwarePageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+          TargetPlatform.fuchsia: _MotionAwarePageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+        },
+      ),
       brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colors.background,
@@ -188,6 +212,33 @@ abstract final class AppTheme {
       focusedBorder: border(colors.textAccent, 2),
       errorBorder: border(colors.error),
       focusedErrorBorder: border(colors.error, 2),
+    );
+  }
+}
+
+/// The platform page transition, skipped entirely when the
+/// system asks for reduced motion: route changes land
+/// instantly instead of zooming or sliding.
+class _MotionAwarePageTransitionsBuilder extends PageTransitionsBuilder {
+  const new(this._delegate);
+
+  final PageTransitionsBuilder _delegate;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return _delegate.buildTransitions(
+      route,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
     );
   }
 }

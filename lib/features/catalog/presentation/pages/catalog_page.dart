@@ -326,7 +326,9 @@ class _CatalogPageState extends State<CatalogPage> {
 
     final count = showCount
         ? AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 250),
             transitionBuilder: (child, animation) => FadeTransition(
               opacity: animation,
               child: SlideTransition(

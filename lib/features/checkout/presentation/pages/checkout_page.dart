@@ -12,7 +12,7 @@ import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
-import 'package:matjary/core/widgets/glass_surface.dart';
+import 'package:matjary/core/widgets/glass_sheet.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_state.dart';
@@ -145,45 +145,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
     var forcePendingLeave = false;
     if (cubit.state.paymentPhase == CheckoutPaymentPhase.pending) {
       final l10n = context.l10n;
-      forcePendingLeave =
-          await showDialog<bool>(
-            context: context,
-            barrierColor: modalGlassBarrierColor,
-            builder: (dialogContext) => Dialog(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              child: GlassSurface(
-                tintAlpha: modalGlassTintAlpha,
-                padding: const EdgeInsetsDirectional.all(AppSpacing.s24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.paymentLeavePendingTitle,
-                      style: Theme.of(dialogContext).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: AppSpacing.s8),
-                    Text(
-                      l10n.paymentLeavePendingBody,
-                      style: Theme.of(dialogContext).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.s24),
-                    FilledButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(false),
-                      child: Text(l10n.paymentStay),
-                    ),
-                    const SizedBox(height: AppSpacing.s8),
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(true),
-                      child: Text(l10n.paymentLeaveAnyway),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ) ??
-          false;
+      forcePendingLeave = await showGlassConfirmDialog(
+        context,
+        title: l10n.paymentLeavePendingTitle,
+        body: l10n.paymentLeavePendingBody,
+        confirmLabel: l10n.paymentLeaveAnyway,
+        dismissLabel: l10n.paymentStay,
+        confirmIsPrimary: false,
+      );
       if (!forcePendingLeave || !mounted) return;
     }
     final failure = await cubit.leavePayment(
