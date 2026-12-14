@@ -76,7 +76,10 @@ Deno.serve(async (request: Request) => {
     .maybeSingle();
   if (orderError) {
     console.error(`order lookup failed: ${orderError.code ?? "unknown"}`);
-    return errorJson("provider_error", 502, { step: "order_lookup" });
+    return errorJson("provider_error", 502, {
+      step: "order_lookup",
+      db_code: orderError.code ?? "unknown",
+    });
   }
   const row = order as OrderRow | null;
   if (!row || row.user_id !== user.id) {
@@ -146,7 +149,10 @@ Deno.serve(async (request: Request) => {
       console.error(
         `payment insert failed: ${insertError?.code ?? "unknown"}`,
       );
-      return errorJson("provider_error", 502, { step: "payment_insert" });
+      return errorJson("provider_error", 502, {
+        step: "payment_insert",
+        db_code: insertError?.code ?? "unknown",
+      });
     }
     paymentId = inserted.id;
   }

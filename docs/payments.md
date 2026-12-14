@@ -106,8 +106,13 @@ full app rebuild (step 5).
 For a fresh project, redo all of it:
 
 1. Apply the migration
-   `supabase/migrations/20261213230001_paymob_payments.sql`
-   and `20261214020001_abandon_unpaid_order.sql`
+   `supabase/migrations/20261213230001_paymob_payments.sql`,
+   `20261214020001_abandon_unpaid_order.sql` and
+   `20261214040001_service_role_payment_grants.sql` (the last
+   one grants `service_role` the table privileges the two
+   functions need — automatic API grants are off on this
+   project, and without it intention creation fails before
+   Paymob is ever called)
    (dashboard SQL editor, or `supabase db push` when linked),
    then run `supabase/tests/verify_s12.sql` and
    `supabase/tests/verify_s12_abandon.sql` — every row
