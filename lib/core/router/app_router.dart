@@ -25,6 +25,8 @@ import 'package:matjary/features/orders/presentation/pages/order_details_page.da
 import 'package:matjary/features/orders/presentation/pages/orders_page.dart';
 import 'package:matjary/features/product/presentation/cubit/product_cubit.dart';
 import 'package:matjary/features/product/presentation/pages/product_details_page.dart';
+import 'package:matjary/features/profile/presentation/cubit/addresses_cubit.dart';
+import 'package:matjary/features/profile/presentation/pages/addresses_page.dart';
 import 'package:matjary/features/profile/presentation/pages/profile_page.dart';
 import 'package:matjary/features/wishlist/presentation/pages/wishlist_page.dart';
 
@@ -38,6 +40,7 @@ GoRouter createAppRouter(
   required ProductCubit Function(String productId) createProductCubit,
   required CheckoutCubit Function() createCheckoutCubit,
   required OrdersCubit Function() createOrdersCubit,
+  required AddressesCubit Function() createAddressesCubit,
   required OrderDetailsCubit Function(String orderId) createOrderDetailsCubit,
   CurrentLocationService? currentLocationService,
 }) {
@@ -86,6 +89,15 @@ GoRouter createAppRouter(
         builder: (context, state) => BlocProvider(
           create: (context) => createOrdersCubit(),
           child: const OrdersPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.addresses,
+        builder: (context, state) => BlocProvider(
+          create: (context) => createAddressesCubit(),
+          child: currentLocationService == null
+              ? const AddressesPage()
+              : AddressesPage(locationService: currentLocationService),
         ),
       ),
       GoRoute(

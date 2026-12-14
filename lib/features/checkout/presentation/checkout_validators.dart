@@ -28,6 +28,13 @@ abstract final class CheckoutValidators {
     return null;
   }
 
+  /// For the profile phone, which may stay empty: an entered
+  /// number must still be a valid Egyptian mobile.
+  static String? phoneOptional(AppLocalizations l10n, String? value) {
+    if ((value ?? '').trim().isEmpty) return null;
+    return phone(l10n, value);
+  }
+
   static String? governorate(AppLocalizations l10n, String? value) {
     if (value == null || value.isEmpty) {
       return l10n.validationGovernorateRequired;

@@ -36,6 +36,7 @@ import 'package:matjary/features/product/data/datasources/supabase_product_data_
 import 'package:matjary/features/product/data/repositories/product_repository_impl.dart';
 import 'package:matjary/features/product/domain/repositories/product_repository.dart';
 import 'package:matjary/features/product/presentation/cubit/product_cubit.dart';
+import 'package:matjary/features/profile/presentation/cubit/addresses_cubit.dart';
 import 'package:matjary/features/wishlist/data/datasources/supabase_wishlist_data_source.dart';
 import 'package:matjary/features/wishlist/data/repositories/wishlist_repository_impl.dart';
 import 'package:matjary/features/wishlist/domain/repositories/wishlist_repository.dart';
@@ -189,6 +190,11 @@ Future<void> configureDependencies({
     ..registerFactoryParam<OrderDetailsCubit, String, void>(
       (orderId, _) => OrderDetailsCubit(getIt<OrdersRepository>(), orderId),
     )
+    // A factory per address-book visit, over the same
+    // repository checkout picks addresses from.
+    ..registerFactory<AddressesCubit>(
+      () => AddressesCubit(getIt<CheckoutRepository>()),
+    )
     // A factory per product visit, so variant selection never
     // leaks between products.
     ..registerFactoryParam<ProductCubit, String, void>(
@@ -206,6 +212,7 @@ Future<void> configureDependencies({
             getIt<ProductCubit>(param1: productId),
         createCheckoutCubit: getIt.call,
         createOrdersCubit: getIt.call,
+        createAddressesCubit: getIt.call,
         createOrderDetailsCubit: (orderId) =>
             getIt<OrderDetailsCubit>(param1: orderId),
         currentLocationService: getIt<CurrentLocationService>(),

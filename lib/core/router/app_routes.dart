@@ -21,6 +21,10 @@ abstract final class AppRoutes {
   // pushed from the profile tab or the checkout success
   // screen, with back returning to wherever they came from.
   static const orders = '/orders';
+
+  // The address book lives outside the shell like orders,
+  // pushed from the profile tab.
+  static const addresses = '/profile/addresses';
   static const orderDetails = '/orders/:id';
 
   /// The details (and live tracking) location for one order.
@@ -41,7 +45,13 @@ abstract final class AppRoutes {
   /// stay open to guests (profile shows the sign-in prompt there).
   /// Checkout is protected like the cart it orders from, and so
   /// are orders and tracking.
-  static const Set<String> protectedPaths = {wishlist, cart, checkout, orders};
+  static const Set<String> protectedPaths = {
+    wishlist,
+    cart,
+    checkout,
+    orders,
+    addresses,
+  };
 
   /// Whether [path] needs a signed-in account, including the
   /// order details pattern under [orders].

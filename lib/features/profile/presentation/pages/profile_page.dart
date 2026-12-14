@@ -16,6 +16,7 @@ import 'package:matjary/features/auth/presentation/auth_validators.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary/features/auth/presentation/failure_message.dart';
+import 'package:matjary/features/checkout/presentation/checkout_validators.dart';
 
 /// The profile tab: the account section (guest prompt, or the signed-in
 /// profile with basic editing and sign-out) above the device settings,
@@ -66,7 +67,27 @@ class ProfilePage extends StatelessWidget {
               else
                 const _GuestSection(),
               const SizedBox(height: AppSpacing.s16),
-              _OrdersSection(isSignedIn: authState.isSignedIn),
+              _ProfileEntryCard(
+                icon: Icons.location_on_outlined,
+                title: l10n.profileAddresses,
+                body: l10n.profileAddressesBody,
+                onTap: () => context.push(
+                  authState.isSignedIn
+                      ? AppRoutes.addresses
+                      : AppRoutes.loginLocation(returnTo: AppRoutes.addresses),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              _ProfileEntryCard(
+                icon: Icons.receipt_long_outlined,
+                title: l10n.profileOrders,
+                body: l10n.profileOrdersBody,
+                onTap: () => context.push(
+                  authState.isSignedIn
+                      ? AppRoutes.orders
+                      : AppRoutes.loginLocation(returnTo: AppRoutes.orders),
+                ),
+              ),
               const SizedBox(height: AppSpacing.s24),
               const _SettingsSection(),
             ],
@@ -77,28 +98,31 @@ class ProfilePage extends StatelessWidget {
   }
 }
 
-/// The way into order history and live tracking. Guests are
-/// sent to sign in first (and return to their orders after),
-/// so the entry point is never a dead button.
-class _OrdersSection extends StatelessWidget {
-  const new({required this.isSignedIn});
+/// A way into an account area (address book, order history).
+/// Guests are sent to sign in first and return after, so the
+/// entry point is never a dead button.
+class _ProfileEntryCard extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.onTap,
+  });
 
-  final bool isSignedIn;
+  final IconData icon;
+  final String title;
+  final String body;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colors = context.colors;
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(
-          isSignedIn
-              ? AppRoutes.orders
-              : AppRoutes.loginLocation(returnTo: AppRoutes.orders),
-        ),
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
           child: Row(
@@ -110,10 +134,7 @@ class _OrdersSection extends StatelessWidget {
                   color: colors.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.receipt_long_outlined,
-                  color: colors.textAccent,
-                ),
+                child: Icon(icon, color: colors.textAccent),
               ),
               const SizedBox(width: AppSpacing.s16),
               Expanded(
@@ -121,14 +142,14 @@ class _OrdersSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.profileOrders,
+                      title,
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.s4),
                     Text(
-                      l10n.profileOrdersBody,
+                      body,
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -393,9 +414,22 @@ class _AccountSectionState extends State<_AccountSection> {
                       keyboardType: TextInputType.phone,
                       textInputAction: TextInputAction.done,
                       autofillHints: const [AutofillHints.telephoneNumber],
+                      validator: (value) =>
+                          CheckoutValidators.phoneOptional(l10n, value),
                       decoration: InputDecoration(
                         labelText: l10n.phone,
                         hintText: l10n.phoneHint,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    TextFormField(
+                      initialValue: email,
+                      enabled: false,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        labelText: l10n.email,
+                        helperText: l10n.profileEmailHint,
+                        suffixIcon: const Icon(Icons.lock_outline),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.s16),
