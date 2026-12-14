@@ -219,8 +219,9 @@ class _DetailsBody extends StatelessWidget {
                           style: textTheme.bodySmall?.copyWith(
                             color: colors.textSecondary,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          // No maxLines/ellipsis: the full date
+                          // wraps onto a second line instead of
+                          // being cut next to the status chip.
                         ),
                       ],
                     ),
@@ -581,6 +582,7 @@ class _SummaryCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.s12),
             _SummaryRow(
               label: l10n.checkoutPaymentTitle,
+              stacked: true,
               value: paymentStatus == null
                   ? paymentMethodLabel(details.paymentMethod, l10n)
                   : '${paymentMethodLabel(details.paymentMethod, l10n)}'
@@ -599,11 +601,18 @@ class _SummaryRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.emphasized = false,
+    this.stacked = false,
   });
 
   final String label;
   final String value;
   final bool emphasized;
+
+  /// Long values (the payment method + status line) sit
+  /// under their label at full width, start-aligned, so the
+  /// Arabic text reads right-to-left from the card's start
+  /// edge instead of wrapping inside a half-width end box.
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
@@ -612,32 +621,41 @@ class _SummaryRow extends StatelessWidget {
     final style = emphasized
         ? textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)
         : textTheme.bodyMedium;
+    final labelText = Text(
+      label,
+      style: style?.copyWith(
+        color: emphasized ? colors.textPrimary : colors.textSecondary,
+      ),
+    );
+    final valueStyle = style?.copyWith(
+      color: emphasized ? colors.textAccent : colors.textPrimary,
+      fontWeight: emphasized ? FontWeight.w800 : FontWeight.w600,
+    );
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.s4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: style?.copyWith(
-                color: emphasized ? colors.textPrimary : colors.textSecondary,
-              ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                labelText,
+                const SizedBox(height: AppSpacing.s4),
+                Text(value, textAlign: TextAlign.start, style: valueStyle),
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The label keeps its intrinsic width (wrapping
+                // only if it must); the value is pinned to the
+                // card's far edge. An Expanded label used to
+                // split the row 50/50 and left the money values
+                // floating mid-card.
+                Flexible(child: labelText),
+                const SizedBox(width: AppSpacing.s12),
+                const Spacer(),
+                Text(value, textAlign: TextAlign.end, style: valueStyle),
+              ],
             ),
-          ),
-          const SizedBox(width: AppSpacing.s12),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: style?.copyWith(
-                color: emphasized ? colors.textAccent : colors.textPrimary,
-                fontWeight: emphasized ? FontWeight.w800 : FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

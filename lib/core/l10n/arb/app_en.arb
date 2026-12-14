@@ -405,7 +405,7 @@
   "orderDeliveryNotes": "Delivery notes: {notes}",
   "@orderDeliveryNotes": {"placeholders": {"notes": {"type": "String"}}},
   "orderCancelledBanner": "This order was cancelled and its items went back to stock.",
-  "orderDeliveredBanner": "Your order arrived. Enjoy!",
+  "orderDeliveredBanner": "Your order arrived. Enjoy your purchase!",
   "orderCancelButton": "Cancel order",
   "orderCancelConfirmTitle": "Cancel this order?",
   "orderCancelConfirmBody": "The order is not confirmed yet, so cancelling returns its items to stock and you will not be charged.",

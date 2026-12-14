@@ -1811,7 +1811,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderDeliveredBanner.
   ///
   /// In en, this message translates to:
-  /// **'Your order arrived. Enjoy!'**
+  /// **'Your order arrived. Enjoy your purchase!'**
   String get orderDeliveredBanner;
 
   /// No description provided for @orderCancelButton.

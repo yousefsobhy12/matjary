@@ -975,7 +975,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This order was cancelled and its items went back to stock.';
 
   @override
-  String get orderDeliveredBanner => 'Your order arrived. Enjoy!';
+  String get orderDeliveredBanner => 'Your order arrived. Enjoy your purchase!';
 
   @override
   String get orderCancelButton => 'Cancel order';

@@ -307,7 +307,10 @@ void main() {
       // Back to the top, where the delivered banner lives.
       await tester.drag(find.byType(ListView), const Offset(0, 2000));
       await tester.pumpAndSettle();
-      expect(find.text('Your order arrived. Enjoy!'), findsOneWidget);
+      expect(
+        find.text('Your order arrived. Enjoy your purchase!'),
+        findsOneWidget,
+      );
       expect(find.text('Try the delivery simulation'), findsNothing);
       expect(find.text('Cancel order'), findsNothing);
     });
@@ -374,6 +377,58 @@ void main() {
       await tester.scrollUntilVisible(find.text('إلغاء الطلب'), 300);
       await tester.pumpAndSettle();
 
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Arabic delivered banner is product-neutral', (tester) async {
+      await pumpDetails(tester, orderId: 'order-2', locale: const Locale('ar'));
+
+      expect(find.text('طلبك وصل. استمتع بمشترياتك!'), findsOneWidget);
+      expect(find.textContaining('بالهنا'), findsNothing);
+    });
+
+    testWidgets('Arabic payment row reads RTL under its label and '
+        'money values sit at the far edge', (tester) async {
+      await pumpDetails(tester, locale: const Locale('ar'));
+
+      const paymentValue = 'الدفع عند الاستلام · الدفع قيد الانتظار';
+      await tester.scrollUntilVisible(find.text(paymentValue), 200);
+      await tester.pumpAndSettle();
+
+      final value = tester.widget<Text>(find.text(paymentValue));
+      expect(value.textAlign, TextAlign.start);
+      // Stacked under the «الدفع» label, sharing its start
+      // (right, in RTL) edge instead of a half-width end box.
+      final labelRect = tester.getRect(find.text('الدفع'));
+      final valueRect = tester.getRect(find.text(paymentValue));
+      expect(valueRect.top, greaterThanOrEqualTo(labelRect.bottom));
+      expect(valueRect.right, closeTo(labelRect.right, 1));
+
+      // The total hugs the card's far (left, in RTL) edge:
+      // screen padding + card padding, not mid-card.
+      final totalRect = tester.getRect(find.textContaining('950'));
+      expect(totalRect.left, closeTo(36, 2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('order date wraps in full instead of truncating '
+        'at text scale 1.3', (tester) async {
+      await pumpDetails(
+        tester,
+        locale: const Locale('ar'),
+        textScale: 1.3,
+        nestedScaffold: true,
+      );
+
+      final dateFinder = find.textContaining('طلبته');
+      expect(dateFinder, findsOneWidget);
+      expect(find.textContaining('ديسمبر 2026'), findsOneWidget);
+      final date = tester.widget<Text>(dateFinder);
+      expect(date.maxLines, isNull);
+      expect(date.overflow, isNull);
+      // Two lines tall at this scale, so nothing is cut off
+      // next to the status chip.
+      expect(tester.getSize(dateFinder).height, greaterThan(30));
       expect(tester.takeException(), isNull);
     });
 

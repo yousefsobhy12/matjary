@@ -329,7 +329,7 @@
   "orderDeliveryNotes": "ملاحظات التوصيل: {notes}",
   "@orderDeliveryNotes": {"placeholders": {"notes": {"type": "String"}}},
   "orderCancelledBanner": "الطلب ده اتلغى، والمنتجات رجعت للمخزون.",
-  "orderDeliveredBanner": "طلبك وصل. بالهنا والشفا!",
+  "orderDeliveredBanner": "طلبك وصل. استمتع بمشترياتك!",
   "orderCancelButton": "إلغاء الطلب",
   "orderCancelConfirmTitle": "تلغي الطلب ده؟",
   "orderCancelConfirmBody": "الطلب لسه متأكدش، فإلغاؤه هيرجّع المنتجات للمخزون ومش هتتحاسب على حاجة.",

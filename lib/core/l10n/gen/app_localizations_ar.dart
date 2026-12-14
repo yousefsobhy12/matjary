@@ -982,7 +982,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderCancelledBanner => 'الطلب ده اتلغى، والمنتجات رجعت للمخزون.';
 
   @override
-  String get orderDeliveredBanner => 'طلبك وصل. بالهنا والشفا!';
+  String get orderDeliveredBanner => 'طلبك وصل. استمتع بمشترياتك!';
 
   @override
   String get orderCancelButton => 'إلغاء الطلب';
