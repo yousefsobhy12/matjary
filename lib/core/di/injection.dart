@@ -27,6 +27,11 @@ import 'package:matjary/features/checkout/domain/services/payment_gateway.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/home/domain/usecases/get_home_content.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
+import 'package:matjary/features/orders/data/datasources/supabase_orders_data_source.dart';
+import 'package:matjary/features/orders/data/repositories/orders_repository_impl.dart';
+import 'package:matjary/features/orders/domain/repositories/orders_repository.dart';
+import 'package:matjary/features/orders/presentation/cubit/order_details_cubit.dart';
+import 'package:matjary/features/orders/presentation/cubit/orders_cubit.dart';
 import 'package:matjary/features/product/data/datasources/supabase_product_data_source.dart';
 import 'package:matjary/features/product/data/repositories/product_repository_impl.dart';
 import 'package:matjary/features/product/domain/repositories/product_repository.dart';
@@ -58,6 +63,7 @@ Future<void> configureDependencies({
   WishlistRepository? wishlistRepository,
   CartRepository? cartRepository,
   CheckoutRepository? checkoutRepository,
+  OrdersRepository? ordersRepository,
   CurrentLocationService? currentLocationService,
   PaymentGateway? paymentGateway,
   bool supabaseInitialized = false,
@@ -168,6 +174,21 @@ Future<void> configureDependencies({
         paymentGateway: getIt<PaymentGateway>(),
       ),
     )
+    ..registerLazySingleton<OrdersRepository>(
+      () =>
+          ordersRepository ??
+          OrdersRepositoryImpl(
+            supabaseInitialized
+                ? SupabaseOrdersDataSource(Supabase.instance.client)
+                : null,
+          ),
+    )
+    // Factories per visit: leaving orders or tracking closes
+    // the cubit and cancels its realtime subscription.
+    ..registerFactory<OrdersCubit>(() => OrdersCubit(getIt<OrdersRepository>()))
+    ..registerFactoryParam<OrderDetailsCubit, String, void>(
+      (orderId, _) => OrderDetailsCubit(getIt<OrdersRepository>(), orderId),
+    )
     // A factory per product visit, so variant selection never
     // leaks between products.
     ..registerFactoryParam<ProductCubit, String, void>(
@@ -184,6 +205,9 @@ Future<void> configureDependencies({
         createProductCubit: (productId) =>
             getIt<ProductCubit>(param1: productId),
         createCheckoutCubit: getIt.call,
+        createOrdersCubit: getIt.call,
+        createOrderDetailsCubit: (orderId) =>
+            getIt<OrderDetailsCubit>(param1: orderId),
         currentLocationService: getIt<CurrentLocationService>(),
       ),
     );

@@ -19,6 +19,10 @@ import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart
 import 'package:matjary/features/checkout/presentation/pages/checkout_page.dart';
 import 'package:matjary/features/home/presentation/cubit/home_cubit.dart';
 import 'package:matjary/features/home/presentation/pages/home_page.dart';
+import 'package:matjary/features/orders/presentation/cubit/order_details_cubit.dart';
+import 'package:matjary/features/orders/presentation/cubit/orders_cubit.dart';
+import 'package:matjary/features/orders/presentation/pages/order_details_page.dart';
+import 'package:matjary/features/orders/presentation/pages/orders_page.dart';
 import 'package:matjary/features/product/presentation/cubit/product_cubit.dart';
 import 'package:matjary/features/product/presentation/pages/product_details_page.dart';
 import 'package:matjary/features/profile/presentation/pages/profile_page.dart';
@@ -33,6 +37,8 @@ GoRouter createAppRouter(
   required HomeCubit Function() createHomeCubit,
   required ProductCubit Function(String productId) createProductCubit,
   required CheckoutCubit Function() createCheckoutCubit,
+  required OrdersCubit Function() createOrdersCubit,
+  required OrderDetailsCubit Function(String orderId) createOrderDetailsCubit,
   CurrentLocationService? currentLocationService,
 }) {
   return GoRouter(
@@ -73,6 +79,21 @@ GoRouter createAppRouter(
           child: currentLocationService == null
               ? const CheckoutPage()
               : CheckoutPage(locationService: currentLocationService),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.orders,
+        builder: (context, state) => BlocProvider(
+          create: (context) => createOrdersCubit(),
+          child: const OrdersPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.orderDetails,
+        builder: (context, state) => BlocProvider(
+          create: (context) =>
+              createOrderDetailsCubit(state.pathParameters['id'] ?? ''),
+          child: const OrderDetailsPage(),
         ),
       ),
       GoRoute(
@@ -170,8 +191,7 @@ String? _redirect(AuthState auth, GoRouterState state) {
     };
   }
 
-  if (AppRoutes.protectedPaths.contains(path) &&
-      auth.status == AuthStatus.guest) {
+  if (AppRoutes.isProtectedPath(path) && auth.status == AuthStatus.guest) {
     return AppRoutes.loginLocation(returnTo: path);
   }
 

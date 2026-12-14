@@ -421,6 +421,8 @@ void main() {
     expect(find.text('Order placed'), findsOneWidget);
     expect(find.text('Order number: 9F2C1A4B'), findsOneWidget);
     expect(find.textContaining('55,050 EGP'), findsOneWidget);
+    // S13: live tracking is the main next step.
+    expect(find.text('Track order'), findsOneWidget);
     expect(find.text('Continue shopping'), findsOneWidget);
   });
 

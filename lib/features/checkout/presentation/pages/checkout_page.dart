@@ -37,8 +37,8 @@ import 'package:matjary/features/checkout/presentation/widgets/address_map_picke
 /// own state instead of a form that cannot be submitted.
 /// Paying online hands over to the payment result screen,
 /// which only calls the order paid once the Paymob webhook
-/// has settled it in the backend. Order tracking is S13, so
-/// it shows no button here that goes nowhere.
+/// has settled it in the backend. The success screen leads
+/// into live order tracking.
 class CheckoutPage extends StatefulWidget {
   const new({
     this.mapPickerBuilder = buildOsmAddressMapPicker,
@@ -905,9 +905,8 @@ class _PlaceOrderBar extends StatelessWidget {
 }
 
 /// The placed order: confirmation, the short order number and
-/// what to pay on delivery, with ways back into the store.
-/// Order history and tracking arrive with S13, so there is no
-/// button here promising them yet.
+/// what to pay on delivery, with live tracking as the main
+/// next step and ways back into the store.
 class _CheckoutSuccess extends StatelessWidget {
   const new({required this.state});
 
@@ -965,7 +964,16 @@ class _CheckoutSuccess extends StatelessWidget {
                   ?.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.s24),
-            FilledButton(
+            if (state.order != null) ...[
+              FilledButton.icon(
+                onPressed: () =>
+                    context.go(AppRoutes.orderLocation(state.order!.id)),
+                icon: const Icon(Icons.delivery_dining_outlined),
+                label: Text(l10n.ordersTrack),
+              ),
+              const SizedBox(height: AppSpacing.s8),
+            ],
+            OutlinedButton(
               onPressed: () => context.go(AppRoutes.catalog),
               child: Text(l10n.checkoutContinueShopping),
             ),

@@ -49,9 +49,7 @@ class ProfilePage extends StatelessWidget {
           showAppSnackBar(
             context,
             message: message,
-            kind: saved
-                ? AppSnackBarKind.success
-                : AppSnackBarKind.error,
+            kind: saved ? AppSnackBarKind.success : AppSnackBarKind.error,
           );
         },
         builder: (context, authState) {
@@ -67,11 +65,85 @@ class ProfilePage extends StatelessWidget {
                 _AccountSection(state: authState)
               else
                 const _GuestSection(),
+              const SizedBox(height: AppSpacing.s16),
+              _OrdersSection(isSignedIn: authState.isSignedIn),
               const SizedBox(height: AppSpacing.s24),
               const _SettingsSection(),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// The way into order history and live tracking. Guests are
+/// sent to sign in first (and return to their orders after),
+/// so the entry point is never a dead button.
+class _OrdersSection extends StatelessWidget {
+  const new({required this.isSignedIn});
+
+  final bool isSignedIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(
+          isSignedIn
+              ? AppRoutes.orders
+              : AppRoutes.loginLocation(returnTo: AppRoutes.orders),
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.receipt_long_outlined,
+                  color: colors.textAccent,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.profileOrders,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s4),
+                    Text(
+                      l10n.profileOrdersBody,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: colors.textSecondary,
+                textDirection: Directionality.of(context),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

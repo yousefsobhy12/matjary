@@ -17,6 +17,16 @@ abstract final class AppRoutes {
   // form pushed from the cart, and back returns to the cart.
   static const checkout = '/checkout';
 
+  // Orders and live tracking also live outside the shell:
+  // pushed from the profile tab or the checkout success
+  // screen, with back returning to wherever they came from.
+  static const orders = '/orders';
+  static const orderDetails = '/orders/:id';
+
+  /// The details (and live tracking) location for one order.
+  static String orderLocation(String orderId) =>
+      '/orders/${Uri.encodeComponent(orderId)}';
+
   /// The details location for one product.
   static String productLocation(String productId) =>
       '/product/${Uri.encodeComponent(productId)}';
@@ -29,8 +39,15 @@ abstract final class AppRoutes {
 
   /// Paths that need a signed-in account. Home, catalog and profile
   /// stay open to guests (profile shows the sign-in prompt there).
-  /// Checkout is protected like the cart it orders from.
-  static const Set<String> protectedPaths = {wishlist, cart, checkout};
+  /// Checkout is protected like the cart it orders from, and so
+  /// are orders and tracking.
+  static const Set<String> protectedPaths = {wishlist, cart, checkout, orders};
+
+  /// Whether [path] needs a signed-in account, including the
+  /// order details pattern under [orders].
+  static bool isProtectedPath(String path) {
+    return protectedPaths.contains(path) || path.startsWith('$orders/');
+  }
 
   static const Set<String> authPaths = {
     login,
