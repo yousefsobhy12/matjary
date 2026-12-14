@@ -130,6 +130,10 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // The orders card pushed settings down; make sure the
+    // chip is fully clear of the floating nav before tapping.
+    await tester.ensureVisible(find.text('العربية'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('العربية'));
     await tester.pumpAndSettle();
 
