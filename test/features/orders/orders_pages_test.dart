@@ -144,6 +144,9 @@ void main() {
       await pumpOrders(tester);
 
       expect(find.text('My orders'), findsOneWidget);
+      // No stack to pop (arrived via go): back falls back to
+      // the profile instead of disappearing.
+      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
       expect(find.textContaining('ORDER-1'), findsNothing);
       expect(find.text('Awaiting confirmation'), findsOneWidget);
       expect(find.text('Delivered'), findsOneWidget);

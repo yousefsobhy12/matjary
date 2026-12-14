@@ -662,11 +662,11 @@ class _AddressCard extends StatelessWidget {
         if (address.floor != null) '${l10n.checkoutFloor} ${address.floor}',
         if (address.apartment != null)
           '${l10n.checkoutApartment} ${address.apartment}',
-      ].join('، '),
+      ].join(isArabic ? '، ' : ', '),
       [
         address.city,
         ?address.governorateNameFor(isArabic: isArabic),
-      ].join('، '),
+      ].join(isArabic ? '، ' : ', '),
     ];
 
     return Card(

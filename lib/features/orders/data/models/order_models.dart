@@ -84,10 +84,14 @@ OrderPaymentStatus? latestPaymentStatus(Object? paymentsValue) {
       if (aAt == null || bAt == null) return 0;
       return bAt.compareTo(aAt);
     });
-  for (final row in sorted) {
-    if (row['status'] == 'paid') return OrderPaymentStatus.paid;
+  final newest = _paymentStatusFromDbValue(sorted.first['status'] as String?);
+  // A stray later attempt row must not hide a settled
+  // payment, but a refund recorded after it is the truth.
+  if (newest != OrderPaymentStatus.refunded &&
+      sorted.any((row) => row['status'] == 'paid')) {
+    return OrderPaymentStatus.paid;
   }
-  return _paymentStatusFromDbValue(sorted.first['status'] as String?);
+  return newest;
 }
 
 /// One `orders` row with nested items/payments, as the list

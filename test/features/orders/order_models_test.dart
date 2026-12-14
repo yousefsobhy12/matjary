@@ -98,6 +98,16 @@ void main() {
       );
     });
 
+    test('a refund after payment is the truth', () {
+      expect(
+        latestPaymentStatus([
+          {'status': 'paid', 'created_at': '2026-12-14T01:00:00Z'},
+          {'status': 'refunded', 'created_at': '2026-12-14T02:00:00Z'},
+        ]),
+        OrderPaymentStatus.refunded,
+      );
+    });
+
     test('no attempts means no payment status yet', () {
       expect(latestPaymentStatus(const []), isNull);
       expect(latestPaymentStatus(null), isNull);

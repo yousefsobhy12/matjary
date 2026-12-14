@@ -48,7 +48,18 @@ class _OrdersPageState extends State<OrdersPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.ordersTitle)),
+      appBar: AppBar(
+        title: Text(l10n.ordersTitle),
+        // Arriving from order details after checkout replaced
+        // the stack, so back falls back to the profile tab
+        // instead of leaving the app.
+        leading: Navigator.of(context).canPop()
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => context.go(AppRoutes.profile),
+              ),
+      ),
       body: BlocBuilder<OrdersCubit, OrdersState>(
         builder: (context, state) {
           return switch (state.status) {
