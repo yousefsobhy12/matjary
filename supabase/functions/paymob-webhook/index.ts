@@ -59,9 +59,13 @@ Deno.serve(async (request: Request) => {
   const verified = await verifyTransactionHmac(obj, receivedHmac, hmacSecret);
   if (!verified) return errorJson("invalid_hmac", 401);
 
-  const orderId = obj.order?.merchant_order_id;
+  // special_reference is the payment attempt row id (unique
+  // per intention, as Paymob requires); intentions created
+  // before that change sent the order id instead, so both
+  // are accepted below.
+  const reference = obj.order?.merchant_order_id;
   const transactionId = obj.id;
-  if (!isUuid(orderId) || transactionId === null || transactionId === undefined) {
+  if (!isUuid(reference) || transactionId === null || transactionId === undefined) {
     return errorJson("invalid_request", 400);
   }
   const providerReference = String(transactionId);
@@ -79,10 +83,17 @@ Deno.serve(async (request: Request) => {
     return json({ ok: true, duplicate: true });
   }
 
+  // Resolve the attempt row first; fall back to treating the
+  // reference as an order id for pre-change intentions.
+  const { data: attempt } = await supabase
+    .from("payments")
+    .select("id, order_id, status, metadata")
+    .eq("id", reference)
+    .maybeSingle();
   const { data: order } = await supabase
     .from("orders")
     .select("id, status, payment_method, total")
-    .eq("id", orderId)
+    .eq("id", attempt?.order_id ?? reference)
     .maybeSingle();
   if (!order) {
     // Unknown order (deleted, or another environment sharing
@@ -115,21 +126,28 @@ Deno.serve(async (request: Request) => {
     is_live: obj.is_live ?? null,
   };
 
-  // Settle the latest pending attempt. If none is pending
-  // (a late callback after cancellation, or a refund of an
-  // already-paid attempt), record a fresh row so the outcome
-  // is never lost. Attempts are separate transactions
-  // seconds apart, so created_at ordering is unambiguous
-  // (id is a random uuid).
-  const { data: pendingRows } = await supabase
-    .from("payments")
-    .select("id, metadata")
-    .eq("order_id", order.id)
-    .eq("provider", "paymob")
-    .eq("status", "pending")
-    .order("created_at", { ascending: false })
-    .limit(1);
-  const pending = pendingRows?.[0];
+  // Settle the attempt the reference names while it is still
+  // pending. Legacy order-id references settle the latest
+  // pending attempt. If none is pending (a late callback
+  // after cancellation, or a refund of an already-paid
+  // attempt), record a fresh row so the outcome is never
+  // lost. Attempts are separate transactions seconds apart,
+  // so created_at ordering is unambiguous (random uuid ids).
+  let pending: { id: string; metadata: Record<string, unknown> | null } |
+    undefined;
+  if (attempt && attempt.status === "pending") {
+    pending = attempt;
+  } else if (!attempt) {
+    const { data: pendingRows } = await supabase
+      .from("payments")
+      .select("id, metadata")
+      .eq("order_id", order.id)
+      .eq("provider", "paymob")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(1);
+    pending = pendingRows?.[0];
+  }
 
   if (pending) {
     const { error } = await supabase

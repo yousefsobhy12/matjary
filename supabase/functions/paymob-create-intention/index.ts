@@ -114,10 +114,18 @@ Deno.serve(async (request: Request) => {
   }
 
   // The attempt row: reuse place_order's pending row for the
-  // first attempt; a retry after a settled failure/cancel
-  // inserts a fresh row so attempts stay as history. Attempts
-  // are separate transactions seconds apart, so created_at
-  // ordering is unambiguous (id is a random uuid).
+  // first attempt; any later attempt inserts a fresh row so
+  // attempts stay as history. A row that was already sent to
+  // Paymob (attempt_reference stamped, or an intention
+  // recorded) is never reused: Paymob requires
+  // special_reference to be unique per intention — reusing
+  // the order id made every retry fail with HTTP 400
+  // "merchant_order_id: An Order with ref ... already
+  // exists" (found live 2026-12-14). Each attempt therefore
+  // sends its own payments.id as special_reference, and the
+  // webhook maps that back to the attempt row and its order.
+  // Attempts are separate transactions seconds apart, so
+  // created_at ordering is unambiguous (id is a random uuid).
   const { data: latestRows } = await supabase
     .from("payments")
     .select("id, status, provider_reference, metadata")
@@ -127,10 +135,13 @@ Deno.serve(async (request: Request) => {
     .limit(1);
   const latest = latestRows?.[0];
   let paymentId: string;
+  const latestMetadata =
+    (latest?.metadata as Record<string, unknown> | null) ?? null;
   if (
     latest && latest.status === "pending" &&
     !latest.provider_reference &&
-    !(latest.metadata as Record<string, unknown> | null)?.intention_id
+    !latestMetadata?.intention_id &&
+    !latestMetadata?.attempt_reference
   ) {
     paymentId = latest.id;
   } else {
@@ -155,6 +166,22 @@ Deno.serve(async (request: Request) => {
       });
     }
     paymentId = inserted.id;
+  }
+
+  // Stamp the attempt before calling Paymob: if the response
+  // is lost after Paymob created the intention, the next
+  // retry must still use a fresh row/reference, not collide
+  // with the reference Paymob already has.
+  const { error: stampError } = await supabase
+    .from("payments")
+    .update({ metadata: { attempt_reference: paymentId } })
+    .eq("id", paymentId);
+  if (stampError) {
+    console.error(`payment stamp failed: ${stampError.code ?? "unknown"}`);
+    return errorJson("provider_error", 502, {
+      step: "payment_stamp",
+      db_code: stampError.code ?? "unknown",
+    });
   }
 
   const address = row.shipping_address ?? {};
@@ -195,8 +222,10 @@ Deno.serve(async (request: Request) => {
           country: "EG",
         },
         // Returned as obj.order.merchant_order_id in the
-        // processed callback: how the webhook finds the order.
-        special_reference: row.id,
+        // processed callback: the attempt row id, unique per
+        // intention as Paymob requires; the webhook maps it
+        // to this attempt and its order.
+        special_reference: paymentId,
         extras: { order_id: row.id, payment_id: paymentId },
         expiration: 3600,
         // Per-intention webhook. redirection_url is deliberately
@@ -248,6 +277,7 @@ Deno.serve(async (request: Request) => {
     .from("payments")
     .update({
       metadata: {
+        attempt_reference: paymentId,
         intention_id: intention.id ?? null,
         intention_order_id: intention.intention_order_id ?? null,
         integration_id: integrationId,

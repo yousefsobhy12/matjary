@@ -36,7 +36,10 @@ integration IDs for live ones.
 Retries: a failed/cancelled/unavailable attempt can be paid
 again from the result screen ("Try again"). That creates a
 new intention and a new `payments` row for the same order —
-stock and the cart are never touched twice. Attempt history
+stock and the cart are never touched twice. Each intention
+sends its attempt row id as Paymob's `special_reference`
+(Paymob rejects a repeated reference with HTTP 400), and the
+webhook maps that reference back to the attempt and order. Attempt history
 stays in `payments`; `provider_reference` (the Paymob
 transaction id) is unique per provider, which makes webhook
 retries idempotent.
