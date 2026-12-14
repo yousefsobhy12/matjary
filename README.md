@@ -29,9 +29,14 @@ payment by card or mobile wallet through Paymob in test mode:
 a Supabase Edge Function creates the payment intention with
 the secret key, the official Paymob SDK opens its payment
 screen, and an HMAC-verified webhook — never the screen's own
-result — settles the order (see `docs/payments.md`). Order
-tracking is planned in a later session and is not implemented
-yet.
+result — settles the order (see `docs/payments.md`), and order
+history with live tracking: "My orders" and an order details
+screen whose status timeline and courier map update through
+Supabase Realtime without a manual refresh, with cancelling
+while an order is still pending. The courier feed is a
+clearly labelled demo simulation (there is no courier app
+yet) that steps the order through the backend RPC — see
+`docs/order-tracking.md`, including the production warning.
 
 ## Tech stack
 
@@ -40,7 +45,8 @@ yet.
 - Dependency injection: `get_it`
 - Navigation: `go_router`
 - Error handling: `fpdart` (`Either<Failure, T>`)
-- Backend: Supabase (Auth, Postgres with RLS, Storage)
+- Backend: Supabase (Auth, Postgres with RLS, Storage,
+  Realtime order tracking)
 - Maps: OpenStreetMap tiles via `flutter_map` (no API key),
   behind a picker abstraction a paid provider can replace;
   current location via `geolocator`, behind a service

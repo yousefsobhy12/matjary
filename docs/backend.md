@@ -24,6 +24,9 @@ Migrations live in `supabase/migrations/` and run in filename order:
 | `20261209190004_storage_realtime.sql` | Public `product-images` bucket + read policy, realtime for `orders` and `delivery_tracking` |
 | `20261210180001_search_normalization.sql` | Arabic/English search normalization columns and indexes |
 | `20261213230001_paymob_payments.sql` | Unique Paymob transaction reference (webhook idempotency) and latest-attempt index |
+| `20261214020001_abandon_unpaid_order.sql` | Leaving an unpaid payment restores the cart exactly once |
+| `20261214040001_service_role_payment_grants.sql` | Payment-table privileges for the Edge Functions' role |
+| `20261214060001_orders_tracking.sql` | Order-item image snapshot (+ `place_order` refresh and backfill) and the demo `simulate_courier_step` RPC |
 
 Enums: `order_status` (`pending`, `confirmed`, `preparing`, `shipped`,
 `delivered`, `cancelled`), `payment_method` (`cash_on_delivery`, `card`,
@@ -47,7 +50,7 @@ Arabic + English pairs):
 | `cart_items` | Cart lines; one line per `(user, product, variant)` including the no-variant case (`unique nulls not distinct`); trigger ensures the variant belongs to the product |
 | `promo_codes` | Discount codes — never exposed to clients (see RLS) |
 | `orders` | Orders with server-computed totals and a `shipping_address` jsonb snapshot |
-| `order_items` | Bought-item snapshots (names, variant labels, `unit_price`); product/variant FKs are `on delete set null` so history survives catalog deletions |
+| `order_items` | Bought-item snapshots (names, variant labels, `unit_price`, `product_image_path` since S13); product/variant FKs are `on delete set null` so history survives catalog deletions |
 | `payments` | One pending payment per order at placement (`cash_on_delivery` or `paymob` provider); online retries add attempt rows, settled only by the Paymob webhook (see `docs/payments.md`) |
 | `delivery_tracking` | One tracking row per order (courier, coordinates, ETA); realtime-enabled |
 
@@ -102,6 +105,7 @@ Failures raise SQLSTATE `P0001` with a stable machine-readable message
 | `matjary:shipping_unavailable` | No active shipping rate for the address governorate |
 | `matjary:order_not_found` | Order missing or not owned by the caller |
 | `matjary:order_not_cancellable` | Order is no longer `pending` |
+| `matjary:simulation_not_available` | Demo courier simulation cannot advance this order (finished, or unpaid online) |
 
 ### `place_order(p_address_id uuid, p_payment_method payment_method, p_promo_code text = null, p_notes text = null) returns uuid`
 
@@ -122,6 +126,16 @@ Only the owner, only while `pending`. Restores variant + product stock from
 the item snapshots, decrements promo `used_count` (floor 0), marks the order
 `cancelled` with `cancelled_at`, cancels the pending payment and the
 delivery tracking row.
+
+### `simulate_courier_step(p_order_id uuid) returns jsonb` (demo only)
+
+Advances the caller's own order one delivery step with a simulated
+courier (pending → confirmed → preparing → shipped with the courier
+closing on the delivery pin → delivered), writing `delivery_tracking`
+so Realtime subscribers see it move. Owner only; unpaid online orders
+and finished orders refuse. This stands in for the store admin and
+courier app that do not exist yet — **drop or admin-gate it before
+production use**. Full story in `docs/order-tracking.md`.
 
 ### `validate_promo_code(p_code text, p_subtotal numeric) returns table(is_valid boolean, discount_amount numeric, message text)`
 
@@ -213,6 +227,9 @@ and email-confirmed by the project owner on the Supabase project —
 if it stops working, recreate it there with these values.
 
 ## Verification
+
+`supabase/tests/verify_s13.sql` covers the S13 image snapshot and demo
+courier simulation the same way (rolled back, every row `pass`).
 
 `supabase/tests/verify_s4.sql` — paste into the dashboard SQL editor after
 migrations + seed and run it as one script. It checks RLS/policy counts,
