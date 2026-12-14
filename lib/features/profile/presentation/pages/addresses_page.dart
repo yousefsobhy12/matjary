@@ -144,16 +144,21 @@ class _AddressesPageState extends State<AddressesPage> {
             AddressesStatus.ready => Column(
               children: [
                 Expanded(
-                  child: ListView(
+                  child: ListView.builder(
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       AppSpacing.screen,
                       AppSpacing.s8,
                       AppSpacing.screen,
                       AppSpacing.s24,
                     ),
-                    children: [
-                      for (final address in state.addresses) ...[
-                        AddressCard(
+                    itemCount: state.addresses.length,
+                    itemBuilder: (context, index) {
+                      final address = state.addresses[index];
+                      return Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          bottom: AppSpacing.s12,
+                        ),
+                        child: AddressCard(
                           address: address,
                           governorateName: _governorateName(state, address),
                           actions: _AddressActions(
@@ -170,9 +175,8 @@ class _AddressesPageState extends State<AddressesPage> {
                                   ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.s12),
-                      ],
-                    ],
+                      );
+                    },
                   ),
                 ),
                 Container(

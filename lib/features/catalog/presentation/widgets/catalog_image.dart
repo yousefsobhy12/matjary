@@ -34,6 +34,7 @@ class CatalogImage extends StatelessWidget {
       imageUrl: url,
       fit: fit,
       memCacheWidth: memCacheWidth,
+      maxWidthDiskCache: memCacheWidth,
       fadeInDuration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 200),
