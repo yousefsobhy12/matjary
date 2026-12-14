@@ -43,7 +43,19 @@ to the account (the profile is the source of truth checkout
 pre-fills from), a read-only email, an address book with
 several saved addresses (add/edit/delete, one default, the
 same form and map pin as checkout), and language/theme
-settings that persist across restarts.
+settings that persist across restarts. A polish pass then
+covered every screen's loading, empty, error and success
+states in Arabic and English (skeleton loading, retry wired
+to the real reload, no dead buttons, no hardcoded strings
+outside the ARB files), accessibility (screen-reader labels
+on every interactive element, including the wishlist heart
+on product cards and the cart badge count, 48dp touch
+targets, contrast-checked tokens, no overflow at 1.3x/1.5x
+text scale), motion that respects the system reduce-motion
+setting everywhere (entrances, the offer carousel, page
+transitions, glass sheets and confirm dialogs), and
+performance (lazy lists and grids, selector-scoped rebuilds,
+product images decoded and disk-cached at card size).
 
 ## Tech stack
 
