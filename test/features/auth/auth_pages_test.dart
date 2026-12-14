@@ -158,6 +158,13 @@ void main() {
     await tester.tap(find.text('Sign out').last);
     await tester.pumpAndSettle();
     expect(authRepository.signOutCalls, 1);
+    // The guest section sits at the top of the list the test
+    // scrolled down; scroll back to it.
+    await tester.scrollUntilVisible(
+      find.text('You are browsing as a guest'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('You are browsing as a guest'), findsOneWidget);
   });
 }
