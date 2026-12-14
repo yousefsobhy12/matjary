@@ -1627,6 +1627,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your payment of {amount} is confirmed. We will prepare your order right away.'**
   String paymentPaidBody(String amount);
+
+  /// No description provided for @ordersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My orders'**
+  String get ordersTitle;
+
+  /// No description provided for @ordersLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your orders'**
+  String get ordersLoading;
+
+  /// No description provided for @ordersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet'**
+  String get ordersEmptyTitle;
+
+  /// No description provided for @ordersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Place your first order and it will show up here, ready to track until it arrives.'**
+  String get ordersEmptyBody;
+
+  /// No description provided for @ordersLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your orders'**
+  String get ordersLoadErrorTitle;
+
+  /// No description provided for @ordersTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track order'**
+  String get ordersTrack;
+
+  /// No description provided for @ordersViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View order details'**
+  String get ordersViewDetails;
+
+  /// No description provided for @orderPlacedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed {date}'**
+  String orderPlacedOn(String date);
+
+  /// No description provided for @orderStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get orderStatusPending;
+
+  /// No description provided for @orderStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get orderStatusConfirmed;
+
+  /// No description provided for @orderStatusPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get orderStatusPreparing;
+
+  /// No description provided for @orderStatusShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get orderStatusShipped;
+
+  /// No description provided for @orderStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get orderStatusDelivered;
+
+  /// No description provided for @orderStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orderStatusCancelled;
+
+  /// No description provided for @orderPaymentCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get orderPaymentCard;
+
+  /// No description provided for @orderPaymentWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile wallet'**
+  String get orderPaymentWallet;
+
+  /// No description provided for @orderPaymentStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending'**
+  String get orderPaymentStatusPending;
+
+  /// No description provided for @orderPaymentStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get orderPaymentStatusPaid;
+
+  /// No description provided for @orderPaymentStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get orderPaymentStatusFailed;
+
+  /// No description provided for @orderPaymentStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled'**
+  String get orderPaymentStatusCancelled;
+
+  /// No description provided for @orderPaymentStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get orderPaymentStatusRefunded;
+
+  /// No description provided for @orderDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order details'**
+  String get orderDetailsTitle;
+
+  /// No description provided for @orderDetailsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading order details'**
+  String get orderDetailsLoading;
+
+  /// No description provided for @orderNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was not found'**
+  String get orderNotFoundTitle;
+
+  /// No description provided for @orderNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It may belong to another account, or the link is wrong. Go back to your orders and pick one from there.'**
+  String get orderNotFoundBody;
+
+  /// No description provided for @orderTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order status'**
+  String get orderTimelineTitle;
+
+  /// No description provided for @orderItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order items'**
+  String get orderItemsTitle;
+
+  /// No description provided for @orderPromoApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code {code}'**
+  String orderPromoApplied(String code);
+
+  /// No description provided for @orderDeliveryNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery notes: {notes}'**
+  String orderDeliveryNotes(String notes);
+
+  /// No description provided for @orderCancelledBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled and its items went back to stock.'**
+  String get orderCancelledBanner;
+
+  /// No description provided for @orderDeliveredBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order arrived. Enjoy!'**
+  String get orderDeliveredBanner;
+
+  /// No description provided for @orderCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get orderCancelButton;
+
+  /// No description provided for @orderCancelConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this order?'**
+  String get orderCancelConfirmTitle;
+
+  /// No description provided for @orderCancelConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The order is not confirmed yet, so cancelling returns its items to stock and you will not be charged.'**
+  String get orderCancelConfirmBody;
+
+  /// No description provided for @orderKeepButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get orderKeepButton;
+
+  /// No description provided for @orderCancelledSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order was cancelled.'**
+  String get orderCancelledSuccess;
+
+  /// No description provided for @orderTrackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery tracking'**
+  String get orderTrackingTitle;
+
+  /// No description provided for @orderCourierName.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier: {name}'**
+  String orderCourierName(String name);
+
+  /// No description provided for @orderCourierPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier phone: {phone}'**
+  String orderCourierPhone(String phone);
+
+  /// No description provided for @orderEta.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected by {time}'**
+  String orderEta(String time);
+
+  /// No description provided for @orderTrackingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'No courier assigned yet. Once the order is being prepared, their location will appear here on the map.'**
+  String get orderTrackingWaiting;
+
+  /// No description provided for @orderTrackingNoPin.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not have a pin for this delivery address, so we cannot draw the map. The order status above still updates live.'**
+  String get orderTrackingNoPin;
+
+  /// No description provided for @orderDeliveryPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery location'**
+  String get orderDeliveryPin;
+
+  /// No description provided for @orderCourierPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier location'**
+  String get orderCourierPin;
+
+  /// No description provided for @orderSimulateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the delivery simulation'**
+  String get orderSimulateButton;
+
+  /// No description provided for @orderSimulateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a demo courier simulation: the order gets confirmed and prepared, and the courier moves on the map until it reaches you.'**
+  String get orderSimulateBody;
+
+  /// No description provided for @orderSimulateStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop simulation'**
+  String get orderSimulateStop;
+
+  /// No description provided for @orderSimulating.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulating… the courier is moving'**
+  String get orderSimulating;
+
+  /// No description provided for @profileOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'My orders'**
+  String get profileOrders;
+
+  /// No description provided for @profileOrdersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your orders and delivery live'**
+  String get profileOrdersBody;
+
+  /// No description provided for @failureOrderNotCancellable.
+  ///
+  /// In en, this message translates to:
+  /// **'This order cannot be cancelled now because it was confirmed or is already being prepared.'**
+  String get failureOrderNotCancellable;
+
+  /// No description provided for @failureSimulationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The delivery simulation is not available for this order right now.'**
+  String get failureSimulationUnavailable;
 }
 
 class _AppLocalizationsDelegate

@@ -136,3 +136,20 @@ final class PaymentAlreadyPaidFailure extends Failure {
 final class PaymentStillConfirmingFailure extends Failure {
   const new();
 }
+
+/// The order can no longer be cancelled from the app: only a
+/// still-pending order can (a paid one is already confirmed
+/// by the webhook). The `cancel_order` RPC reports this as
+/// `matjary:order_not_cancellable`.
+final class OrderNotCancellableFailure extends Failure {
+  const new();
+}
+
+/// The demo courier simulation cannot advance this order: it
+/// is delivered or cancelled already, or it is an unpaid
+/// online order the Paymob webhook has not confirmed yet.
+/// The `simulate_courier_step` RPC reports this as
+/// `matjary:simulation_not_available`.
+final class SimulationUnavailableFailure extends Failure {
+  const new();
+}

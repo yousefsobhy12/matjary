@@ -874,4 +874,181 @@ class AppLocalizationsEn extends AppLocalizations {
   String paymentPaidBody(String amount) {
     return 'Your payment of $amount is confirmed. We will prepare your order right away.';
   }
+
+  @override
+  String get ordersTitle => 'My orders';
+
+  @override
+  String get ordersLoading => 'Loading your orders';
+
+  @override
+  String get ordersEmptyTitle => 'No orders yet';
+
+  @override
+  String get ordersEmptyBody =>
+      'Place your first order and it will show up here, ready to track until it arrives.';
+
+  @override
+  String get ordersLoadErrorTitle => 'We could not load your orders';
+
+  @override
+  String get ordersTrack => 'Track order';
+
+  @override
+  String get ordersViewDetails => 'View order details';
+
+  @override
+  String orderPlacedOn(String date) {
+    return 'Placed $date';
+  }
+
+  @override
+  String get orderStatusPending => 'Awaiting confirmation';
+
+  @override
+  String get orderStatusConfirmed => 'Confirmed';
+
+  @override
+  String get orderStatusPreparing => 'Preparing';
+
+  @override
+  String get orderStatusShipped => 'Out for delivery';
+
+  @override
+  String get orderStatusDelivered => 'Delivered';
+
+  @override
+  String get orderStatusCancelled => 'Cancelled';
+
+  @override
+  String get orderPaymentCard => 'Card';
+
+  @override
+  String get orderPaymentWallet => 'Mobile wallet';
+
+  @override
+  String get orderPaymentStatusPending => 'Payment pending';
+
+  @override
+  String get orderPaymentStatusPaid => 'Paid';
+
+  @override
+  String get orderPaymentStatusFailed => 'Payment failed';
+
+  @override
+  String get orderPaymentStatusCancelled => 'Payment cancelled';
+
+  @override
+  String get orderPaymentStatusRefunded => 'Refunded';
+
+  @override
+  String get orderDetailsTitle => 'Order details';
+
+  @override
+  String get orderDetailsLoading => 'Loading order details';
+
+  @override
+  String get orderNotFoundTitle => 'This order was not found';
+
+  @override
+  String get orderNotFoundBody =>
+      'It may belong to another account, or the link is wrong. Go back to your orders and pick one from there.';
+
+  @override
+  String get orderTimelineTitle => 'Order status';
+
+  @override
+  String get orderItemsTitle => 'Order items';
+
+  @override
+  String orderPromoApplied(String code) {
+    return 'Promo code $code';
+  }
+
+  @override
+  String orderDeliveryNotes(String notes) {
+    return 'Delivery notes: $notes';
+  }
+
+  @override
+  String get orderCancelledBanner =>
+      'This order was cancelled and its items went back to stock.';
+
+  @override
+  String get orderDeliveredBanner => 'Your order arrived. Enjoy!';
+
+  @override
+  String get orderCancelButton => 'Cancel order';
+
+  @override
+  String get orderCancelConfirmTitle => 'Cancel this order?';
+
+  @override
+  String get orderCancelConfirmBody =>
+      'The order is not confirmed yet, so cancelling returns its items to stock and you will not be charged.';
+
+  @override
+  String get orderKeepButton => 'Keep order';
+
+  @override
+  String get orderCancelledSuccess => 'Your order was cancelled.';
+
+  @override
+  String get orderTrackingTitle => 'Delivery tracking';
+
+  @override
+  String orderCourierName(String name) {
+    return 'Courier: $name';
+  }
+
+  @override
+  String orderCourierPhone(String phone) {
+    return 'Courier phone: $phone';
+  }
+
+  @override
+  String orderEta(String time) {
+    return 'Expected by $time';
+  }
+
+  @override
+  String get orderTrackingWaiting =>
+      'No courier assigned yet. Once the order is being prepared, their location will appear here on the map.';
+
+  @override
+  String get orderTrackingNoPin =>
+      'We do not have a pin for this delivery address, so we cannot draw the map. The order status above still updates live.';
+
+  @override
+  String get orderDeliveryPin => 'Delivery location';
+
+  @override
+  String get orderCourierPin => 'Courier location';
+
+  @override
+  String get orderSimulateButton => 'Try the delivery simulation';
+
+  @override
+  String get orderSimulateBody =>
+      'This is a demo courier simulation: the order gets confirmed and prepared, and the courier moves on the map until it reaches you.';
+
+  @override
+  String get orderSimulateStop => 'Stop simulation';
+
+  @override
+  String get orderSimulating => 'Simulating… the courier is moving';
+
+  @override
+  String get profileOrders => 'My orders';
+
+  @override
+  String get profileOrdersBody => 'Track your orders and delivery live';
+
+  @override
+  String get failureOrderNotCancellable =>
+      'This order cannot be cancelled now because it was confirmed or is already being prepared.';
+
+  @override
+  String get failureSimulationUnavailable =>
+      'The delivery simulation is not available for this order right now.';
 }

@@ -27,6 +27,8 @@ extension FailureMessage on Failure {
       PaymentUnavailableFailure() => l10n.failurePaymentUnavailable,
       PaymentAlreadyPaidFailure() => l10n.failurePaymentAlreadyPaid,
       PaymentStillConfirmingFailure() => l10n.failurePaymentStillConfirming,
+      OrderNotCancellableFailure() => l10n.failureOrderNotCancellable,
+      SimulationUnavailableFailure() => l10n.failureSimulationUnavailable,
       UnexpectedFailure() => l10n.failureUnexpected,
     };
   }

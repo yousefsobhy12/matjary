@@ -882,4 +882,180 @@ class AppLocalizationsAr extends AppLocalizations {
   String paymentPaidBody(String amount) {
     return 'دفعك $amount اتأكد. هنجهز طلبك على طول.';
   }
+
+  @override
+  String get ordersTitle => 'طلباتي';
+
+  @override
+  String get ordersLoading => 'جاري تحميل طلباتك';
+
+  @override
+  String get ordersEmptyTitle => 'لسه معملتش أي طلب';
+
+  @override
+  String get ordersEmptyBody =>
+      'اطلب أول حاجة من المتجر وهتلاقي طلبك هنا، وتقدر تتابعه لحد ما يوصلك.';
+
+  @override
+  String get ordersLoadErrorTitle => 'مقدرناش نحمل طلباتك';
+
+  @override
+  String get ordersTrack => 'تتبع الطلب';
+
+  @override
+  String get ordersViewDetails => 'عرض تفاصيل الطلب';
+
+  @override
+  String orderPlacedOn(String date) {
+    return 'طلبته $date';
+  }
+
+  @override
+  String get orderStatusPending => 'بانتظار التأكيد';
+
+  @override
+  String get orderStatusConfirmed => 'اتأكد';
+
+  @override
+  String get orderStatusPreparing => 'بيتحضّر';
+
+  @override
+  String get orderStatusShipped => 'خرج للتوصيل';
+
+  @override
+  String get orderStatusDelivered => 'اتسلّم';
+
+  @override
+  String get orderStatusCancelled => 'اتلغى';
+
+  @override
+  String get orderPaymentCard => 'كارت';
+
+  @override
+  String get orderPaymentWallet => 'محفظة موبايل';
+
+  @override
+  String get orderPaymentStatusPending => 'الدفع قيد الانتظار';
+
+  @override
+  String get orderPaymentStatusPaid => 'مدفوع';
+
+  @override
+  String get orderPaymentStatusFailed => 'الدفع فشل';
+
+  @override
+  String get orderPaymentStatusCancelled => 'الدفع اتلغى';
+
+  @override
+  String get orderPaymentStatusRefunded => 'اتردّ المبلغ';
+
+  @override
+  String get orderDetailsTitle => 'تفاصيل الطلب';
+
+  @override
+  String get orderDetailsLoading => 'جاري تحميل تفاصيل الطلب';
+
+  @override
+  String get orderNotFoundTitle => 'الطلب ده مش موجود';
+
+  @override
+  String get orderNotFoundBody =>
+      'ممكن يكون الطلب ده من حساب تاني أو الرابط مش صح. ارجع لطلباتك واختار طلب من هناك.';
+
+  @override
+  String get orderTimelineTitle => 'حالة الطلب';
+
+  @override
+  String get orderItemsTitle => 'منتجات الطلب';
+
+  @override
+  String orderPromoApplied(String code) {
+    return 'كود الخصم $code';
+  }
+
+  @override
+  String orderDeliveryNotes(String notes) {
+    return 'ملاحظات التوصيل: $notes';
+  }
+
+  @override
+  String get orderCancelledBanner => 'الطلب ده اتلغى، والمنتجات رجعت للمخزون.';
+
+  @override
+  String get orderDeliveredBanner => 'طلبك وصل. بالهنا والشفا!';
+
+  @override
+  String get orderCancelButton => 'إلغاء الطلب';
+
+  @override
+  String get orderCancelConfirmTitle => 'تلغي الطلب ده؟';
+
+  @override
+  String get orderCancelConfirmBody =>
+      'الطلب لسه متأكدش، فإلغاؤه هيرجّع المنتجات للمخزون ومش هتتحاسب على حاجة.';
+
+  @override
+  String get orderKeepButton => 'الاحتفاظ بالطلب';
+
+  @override
+  String get orderCancelledSuccess => 'اتلغى طلبك.';
+
+  @override
+  String get orderTrackingTitle => 'تتبع التوصيل';
+
+  @override
+  String orderCourierName(String name) {
+    return 'المندوب: $name';
+  }
+
+  @override
+  String orderCourierPhone(String phone) {
+    return 'تليفون المندوب: $phone';
+  }
+
+  @override
+  String orderEta(String time) {
+    return 'الوصول المتوقع: $time';
+  }
+
+  @override
+  String get orderTrackingWaiting =>
+      'المندوب لسه متعيّنش. أول ما الطلب يتحضّر هيظهر مكانه هنا على الخريطة.';
+
+  @override
+  String get orderTrackingNoPin =>
+      'معندناش دبوس لعنوان التوصيل ده، فمش هنقدر نرسم الخريطة. حالة الطلب فوق هتتحدث أول بأول.';
+
+  @override
+  String get orderDeliveryPin => 'مكان التوصيل';
+
+  @override
+  String get orderCourierPin => 'مكان المندوب';
+
+  @override
+  String get orderSimulateButton => 'جرّب محاكاة التوصيل';
+
+  @override
+  String get orderSimulateBody =>
+      'دي محاكاة تجريبية للمندوب: الطلب هيتأكد ويتحضّر، والمندوب هيتحرك على الخريطة لحد ما يوصلك.';
+
+  @override
+  String get orderSimulateStop => 'وقّف المحاكاة';
+
+  @override
+  String get orderSimulating => 'المحاكاة شغالة… المندوب بيتحرك';
+
+  @override
+  String get profileOrders => 'طلباتي';
+
+  @override
+  String get profileOrdersBody => 'تابع طلباتك وحالة التوصيل لحظة بلحظة';
+
+  @override
+  String get failureOrderNotCancellable =>
+      'الطلب ده مينفعش يتلغي دلوقتي لأنه اتأكد أو بدأ يتحضّر.';
+
+  @override
+  String get failureSimulationUnavailable =>
+      'محاكاة التوصيل مش متاحة للطلب ده دلوقتي.';
 }
