@@ -6,6 +6,7 @@ import 'package:matjary/core/errors/failure_message.dart';
 import 'package:matjary/core/l10n/l10n.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
+import 'package:matjary/core/widgets/unsaved_changes_scope.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/checkout/data/services/geolocator_current_location_service.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
@@ -43,6 +44,8 @@ class AddressEditPage extends StatefulWidget {
 
 class _AddressEditPageState extends State<AddressEditPage> {
   final GlobalKey<AddressFormState> _formKey = GlobalKey<AddressFormState>();
+  bool _dirty = false;
+  bool _saved = false;
 
   Future<void> _save() async {
     final l10n = context.l10n;
@@ -61,7 +64,12 @@ class _AddressEditPageState extends State<AddressEditPage> {
     );
     if (!mounted) return;
     if (saved) {
-      Navigator.of(context).pop();
+      // Let the unsaved-changes guard stand down, then leave
+      // without its dialog.
+      setState(() => _saved = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).pop();
+      });
     } else {
       final failure = context.read<AddressesCubit>().state.failure;
       if (failure != null) {
@@ -87,56 +95,66 @@ class _AddressEditPageState extends State<AddressEditPage> {
       ),
       body: BlocBuilder<AddressesCubit, AddressesState>(
         builder: (context, state) {
-          return Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.screen,
-                    AppSpacing.s8,
-                    AppSpacing.screen,
-                    AppSpacing.s24,
-                  ),
-                  children: [
-                    AddressForm(
-                      key: _formKey,
-                      rates: state.rates,
-                      initialAddress: widget.address,
-                      initialName: profile?.fullName?.trim() ?? '',
-                      initialPhone: profile?.phone?.trim() ?? '',
-                      initialGovernorateCode: state.rates.isEmpty
-                          ? null
-                          : state.rates.first.governorateCode,
-                      showDefaultToggle: !(widget.address?.isDefault ?? false),
-                      enabled: !state.saving,
-                      mapPickerBuilder: widget.mapPickerBuilder,
-                      locationService: widget.locationService,
+          return UnsavedChangesScope(
+            isDirty: _dirty && !_saved,
+            blockPop: state.saving,
+            child: Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.screen,
+                      AppSpacing.s8,
+                      AppSpacing.screen,
+                      AppSpacing.s24,
                     ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  AppSpacing.screen,
-                  AppSpacing.s16,
-                  AppSpacing.screen,
-                  AppSpacing.s16 + MediaQuery.paddingOf(context).bottom,
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: state.saving ? null : () => unawaited(_save()),
-                    child: state.saving
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.saveChanges),
+                    children: [
+                      AddressForm(
+                        key: _formKey,
+                        rates: state.rates,
+                        initialAddress: widget.address,
+                        initialName: profile?.fullName?.trim() ?? '',
+                        initialPhone: profile?.phone?.trim() ?? '',
+                        initialGovernorateCode: state.rates.isEmpty
+                            ? null
+                            : state.rates.first.governorateCode,
+                        showDefaultToggle:
+                            !(widget.address?.isDefault ?? false),
+                        enabled: !state.saving,
+                        mapPickerBuilder: widget.mapPickerBuilder,
+                        locationService: widget.locationService,
+                        onDirtyChanged: (dirty) {
+                          if (mounted && dirty != _dirty) {
+                            setState(() => _dirty = dirty);
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                Container(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.screen,
+                    AppSpacing.s16,
+                    AppSpacing.screen,
+                    AppSpacing.s16 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: state.saving ? null : () => unawaited(_save()),
+                      child: state.saving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l10n.saveChanges),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),

@@ -1088,6 +1088,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressesEdit => 'Edit address';
 
   @override
+  String get addressDiscardTitle => 'Leave without saving?';
+
+  @override
+  String get addressDiscardBody =>
+      'You have unsaved changes. If you leave now, they will be lost.';
+
+  @override
+  String get addressDiscardConfirm => 'Leave without saving';
+
+  @override
+  String get addressDiscardStay => 'Keep editing';
+
+  @override
   String get addressesDelete => 'Delete address';
 
   @override

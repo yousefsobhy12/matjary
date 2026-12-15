@@ -1095,6 +1095,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addressesEdit => 'تعديل العنوان';
 
   @override
+  String get addressDiscardTitle => 'تخرج من غير حفظ؟';
+
+  @override
+  String get addressDiscardBody =>
+      'في تغييرات لسه متحفظتش، لو خرجت دلوقتي هتضيع.';
+
+  @override
+  String get addressDiscardConfirm => 'اخرج من غير حفظ';
+
+  @override
+  String get addressDiscardStay => 'كمّل تعديل';
+
+  @override
   String get addressesDelete => 'حذف العنوان';
 
   @override

@@ -32,6 +32,7 @@ class AddressForm extends StatefulWidget {
     this.enabled = true,
     this.onGovernorateChanged,
     this.onPinMoved,
+    this.onDirtyChanged,
     super.key,
   });
 
@@ -71,6 +72,12 @@ class AddressForm extends StatefulWidget {
   /// Fires when the pin moves, so checkout can mirror it.
   final ValueChanged<MapPin>? onPinMoved;
 
+  /// Fires when the form starts or stops differing from its
+  /// initial values, so the page can guard leaving with
+  /// unsaved edits. Editing a field back to its initial
+  /// value makes the form clean again.
+  final ValueChanged<bool>? onDirtyChanged;
+
   @override
   State<AddressForm> createState() => AddressFormState();
 }
@@ -92,6 +99,28 @@ class AddressFormState extends State<AddressForm> {
   double? _longitude;
   bool _pinDropped = false;
   bool _makeDefault = false;
+
+  /// The values the form started with, in field order, for
+  /// the dirty check: a field edited back to its initial
+  /// value is not a change.
+  late final List<String> _initialTexts;
+  late final String? _initialGovernorateCode;
+  late final double? _initialLatitude;
+  late final double? _initialLongitude;
+  late final bool _initialMakeDefault;
+  bool _lastDirty = false;
+
+  List<TextEditingController> get _controllers => [
+    _labelController,
+    _nameController,
+    _phoneController,
+    _cityController,
+    _streetController,
+    _buildingController,
+    _floorController,
+    _apartmentController,
+    _notesController,
+  ];
 
   @override
   void initState() {
@@ -118,10 +147,41 @@ class AddressFormState extends State<AddressForm> {
     _longitude = initial?.longitude;
     _pinDropped = initial?.hasPin ?? false;
     _makeDefault = initial?.isDefault ?? false;
+    _initialTexts = [for (final c in _controllers) c.text];
+    _initialGovernorateCode = _governorateCode;
+    _initialLatitude = _latitude;
+    _initialLongitude = _longitude;
+    _initialMakeDefault = _makeDefault;
+    for (final controller in _controllers) {
+      controller.addListener(_notifyDirty);
+    }
+  }
+
+  /// Whether anything differs from the initial values: any
+  /// text field, the governorate, the default switch, or
+  /// the pin position (dropping a first pin counts).
+  bool get isDirty {
+    for (var i = 0; i < _controllers.length; i++) {
+      if (_controllers[i].text != _initialTexts[i]) return true;
+    }
+    return _governorateCode != _initialGovernorateCode ||
+        _makeDefault != _initialMakeDefault ||
+        _latitude != _initialLatitude ||
+        _longitude != _initialLongitude;
+  }
+
+  void _notifyDirty() {
+    final dirty = isDirty;
+    if (dirty == _lastDirty) return;
+    _lastDirty = dirty;
+    widget.onDirtyChanged?.call(dirty);
   }
 
   @override
   void dispose() {
+    for (final controller in _controllers) {
+      controller.removeListener(_notifyDirty);
+    }
     _labelController.dispose();
     _nameController.dispose();
     _phoneController.dispose();
@@ -237,6 +297,7 @@ class AddressFormState extends State<AddressForm> {
                 ? (value) {
                     if (value == null) return;
                     setState(() => _governorateCode = value);
+                    _notifyDirty();
                     widget.onGovernorateChanged?.call(value);
                   }
                 : null,
@@ -336,6 +397,7 @@ class AddressFormState extends State<AddressForm> {
                 _longitude = pin.longitude;
                 _pinDropped = true;
               });
+              _notifyDirty();
               widget.onPinMoved?.call(pin);
             },
             locationService: widget.locationService,
@@ -370,7 +432,10 @@ class AddressFormState extends State<AddressForm> {
               title: Text(l10n.addressesMakeDefault),
               value: _makeDefault,
               onChanged: widget.enabled
-                  ? (value) => setState(() => _makeDefault = value)
+                  ? (value) {
+                      setState(() => _makeDefault = value);
+                      _notifyDirty();
+                    }
                   : null,
             ),
           ],

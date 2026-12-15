@@ -208,6 +208,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save changes'));
     await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('Parents'), findsOneWidget);
@@ -253,6 +254,73 @@ void main() {
     expect(find.text('Work'), findsOneWidget);
     expect(find.text('Default'), findsOneWidget);
     expect(find.text('Address deleted.'), findsOneWidget);
+  });
+
+  testWidgets('leaving the editor with changes asks first', (tester) async {
+    await setUpSignedIn();
+    await pumpPage(tester, nestedShell: true);
+
+    await tester.tap(find.byTooltip('Edit').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit address'), findsOneWidget);
+
+    // Clean back is immediate.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsNothing);
+    expect(find.text('My addresses'), findsWidgets);
+
+    // Change a field: app-bar back asks, "Keep editing"
+    // stays, Android back asks again and leaving discards.
+    await tester.tap(find.byTooltip('Edit').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'City / area'),
+      'Changed City',
+    );
+    // Let the dirty flag reach the route before backing out.
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Changed City'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsOneWidget);
+    await tester.tap(find.text('Leave without saving'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nasr City'), findsOneWidget);
+    expect(find.textContaining('Changed City'), findsNothing);
+    expect(
+      checkoutRepository.addresses
+          .where((a) => a.id == 'addr-home')
+          .single
+          .city,
+      'Nasr City',
+    );
+  });
+
+  testWidgets('leaving a half-filled new address asks first', (tester) async {
+    await setUpSignedIn();
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Add address'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'City / area'),
+      'Smouha',
+    );
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsOneWidget);
+    await tester.tap(find.text('Leave without saving'));
+    await tester.pumpAndSettle();
+    expect(find.text('My addresses'), findsWidgets);
+    expect(checkoutRepository.addresses, hasLength(2));
   });
 
   testWidgets('Arabic list with RTL actions', (tester) async {

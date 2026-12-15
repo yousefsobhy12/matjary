@@ -460,11 +460,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save changes'));
     await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    // Back at checkout: the same row was updated (still the
-    // default, still two addresses), it is the selected one,
-    // and the shipping fee followed the new governorate.
+    // Back at checkout with no unsaved-changes dialog: the
+    // same row was updated (still the default, still two
+    // addresses), it is the selected one, and the shipping
+    // fee followed the new governorate.
+    expect(find.text('Leave without saving?'), findsNothing);
     expect(find.text('Address saved.'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.textContaining('Heliopolis'), findsOneWidget);
@@ -511,21 +514,66 @@ void main() {
     );
     await pumpPage(tester, nestedShell: true);
 
-    // Edit the non-selected address, change it, then leave
-    // without saving: the selection, fee and row stay put.
+    // Edit the non-selected address and change it: leaving
+    // now asks first. "Keep editing" stays with the change
+    // intact, then Android back asks again and "Leave
+    // without saving" backs out — the selection, fee and
+    // row stay put.
     await tester.tap(find.byTooltip('Edit address').last);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'City / area'),
       'Changed City',
     );
+    // Let the dirty flag reach the route before backing out.
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Leave without saving?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit address'), findsOneWidget);
+    expect(find.text('Changed City'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsOneWidget);
+    await tester.tap(find.text('Leave without saving'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Smouha'), findsOneWidget);
     expect(find.textContaining('Changed City'), findsNothing);
     expect(find.text('55,050 EGP'), findsWidgets);
     expect(checkoutCubit.state.selectedAddressId, 'addr-home');
+    expect(checkoutRepository.saveCalls, 0);
+  });
+
+  testWidgets('leaving the editor clean needs no warning', (tester) async {
+    await setUpSignedIn(savedAddress: FakeCheckoutRepository.sampleAddress);
+    await pumpPage(tester, nestedShell: true);
+
+    // No change at all: back is immediate, no dialog.
+    await tester.tap(find.byTooltip('Edit address'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsNothing);
+    expect(find.byTooltip('Edit address'), findsOneWidget);
+
+    // A field edited back to its initial value is clean
+    // again, so back stays immediate.
+    await tester.tap(find.byTooltip('Edit address'));
+    await tester.pumpAndSettle();
+    final city = find.widgetWithText(TextFormField, 'City / area');
+    final initialCity = tester.widget<TextFormField>(city).controller!.text;
+    await tester.enterText(city, 'Somewhere Else');
+    await tester.enterText(city, initialCity);
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsNothing);
+    expect(find.byTooltip('Edit address'), findsOneWidget);
     expect(checkoutRepository.saveCalls, 0);
   });
 

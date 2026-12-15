@@ -2000,6 +2000,30 @@ abstract class AppLocalizations {
   /// **'Edit address'**
   String get addressesEdit;
 
+  /// No description provided for @addressDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get addressDiscardTitle;
+
+  /// No description provided for @addressDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes. If you leave now, they will be lost.'**
+  String get addressDiscardBody;
+
+  /// No description provided for @addressDiscardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving'**
+  String get addressDiscardConfirm;
+
+  /// No description provided for @addressDiscardStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get addressDiscardStay;
+
   /// No description provided for @addressesDelete.
   ///
   /// In en, this message translates to:
