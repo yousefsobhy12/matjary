@@ -31,13 +31,12 @@ development.
 
 The template is a designed, table-based HTML email (Matjary indigo /
 amber identity, Arabic RTL with a short English summary, inline CSS
-for Gmail/Outlook/Apple Mail, dark-mode aware). It deliberately uses
-no external images yet: the header shows a text wordmark
-(«متجري Matjary») with a monogram tile. When the app logo exists,
-replace that header block with a hosted logo image — the exact spot
-and a ready `<img>` snippet are marked by the `LOGO PLACEHOLDER`
-comment in `supabase/templates/confirmation.html` — then re-apply the
-template live.
+for Gmail/Outlook/Apple Mail, dark-mode aware). The header shows
+the Matjary logo (white Fredoka-style M under an amber bag handle
+on indigo) beside the «متجري Matjary» wordmark. The logo image is
+hosted in the public `product-images` Storage bucket at
+`brand/matjary-logo.png` so inboxes can load it; if the logo ever
+changes, replace that object and re-apply the template live.
 
 ### Live sender: Brevo free SMTP (applied 2026-12-15)
 
@@ -59,5 +58,5 @@ Honest limit: without a custom domain, Brevo sends from its shared
 relay identity with the verified Gmail address as the sender, so
 deliverability/branding is interim. A verified custom domain with
 SPF/DKIM is the production upgrade when the store gets a domain.
-When the app logo exists, swap it in at the template's
-`LOGO PLACEHOLDER` marker and re-apply the template live.
+The logo header was applied live on 2026-12-15 with the branding
+round.

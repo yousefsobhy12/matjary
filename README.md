@@ -1,13 +1,17 @@
 # Matjary
 
-Matjary (متجري) is an Arabic/English e-commerce app built with Flutter,
+Matjary (متجري) is an Arabic/English/Spanish e-commerce app built with Flutter,
 backed by Supabase. It is a general store covering fashion, electronics,
 home goods, and personal care.
+
+The Spanish locale covers the full UI. Product and category names
+come from the database in Arabic/English (Spanish falls back to the
+English names), and prices/shipping stay Egyptian (EGP).
 
 ## Status
 
 Early development. Done so far: project setup, design tokens and
-glass surfaces, Arabic/English localization with the app shell, the
+glass surfaces, Arabic/English/Spanish localization with the app shell, the
 Supabase backend (schema, RLS, order RPCs, seed), auth with a basic
 profile, the home screen with live catalog data (hero offer,
 categories, featured products and new arrivals from Supabase, with
