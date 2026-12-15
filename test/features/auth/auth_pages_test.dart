@@ -143,20 +143,60 @@ void main() {
     expect(find.textContaining('demo account'), findsNothing);
   });
 
-  testWidgets('forgot password sends the reset link', (tester) async {
+  testWidgets('forgot password resets with a code, not a link', (tester) async {
     await setUpApp(tester);
     await openLogin(tester);
 
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
     expect(find.text('Forgot password'), findsOneWidget);
+    expect(find.textContaining('6-digit code'), findsOneWidget);
 
     await tester.enterText(field('Email'), 'user@example.com');
-    await tester.tap(find.text('Send reset link'));
+    await tester.tap(find.text('Send reset code'));
     await tester.pumpAndSettle();
 
     expect(authRepository.lastResetEmail, 'user@example.com');
-    expect(find.textContaining('reset link is on its way'), findsOneWidget);
+    expect(find.text('Set a new password'), findsOneWidget);
+    expect(find.textContaining('user@example.com'), findsWidgets);
+    expect(find.textContaining('Resend in'), findsOneWidget);
+
+    await tester.enterText(field('Verification code'), '000000');
+    await tester.enterText(field('New password'), 'new-secret1');
+    await tester.enterText(field('Confirm password'), 'new-secret1');
+    await tester.scrollUntilVisible(
+      find.text('Save new password'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save new password'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('incorrect or expired'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 61));
+    await tester.scrollUntilVisible(
+      find.text('Resend code'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resend code'));
+    await tester.pumpAndSettle();
+    expect(authRepository.resetCalls, 2);
+    expect(find.textContaining('reset code is on its way'), findsOneWidget);
+
+    await tester.enterText(field('Verification code'), '123456');
+    await tester.scrollUntilVisible(
+      find.text('Save new password'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save new password'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.textContaining('Password updated'), findsOneWidget);
   });
 
   testWidgets('signed-in profile edits, saves and signs out', (tester) async {

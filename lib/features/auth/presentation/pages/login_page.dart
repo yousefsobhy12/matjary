@@ -36,7 +36,8 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
       final notice = context.read<AuthCubit>().state.notice;
       if (notice != AuthNotice.emailVerified &&
-          notice != AuthNotice.accountReady) {
+          notice != AuthNotice.accountReady &&
+          notice != AuthNotice.passwordUpdated) {
         context.read<AuthCubit>().clearFeedback();
       }
     });
@@ -88,6 +89,10 @@ class _LoginPageState extends State<LoginPage> {
             ],
             if (state.notice == AuthNotice.accountReady) ...[
               AuthBanner(message: l10n.authAccountReady, isError: false),
+              const SizedBox(height: AppSpacing.s16),
+            ],
+            if (state.notice == AuthNotice.passwordUpdated) ...[
+              AuthBanner(message: l10n.authPasswordUpdated, isError: false),
               const SizedBox(height: AppSpacing.s16),
             ],
             Form(

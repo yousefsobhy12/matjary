@@ -46,6 +46,12 @@ class AuthCubit extends Cubit<AuthState> {
   /// until that session is signed out again.
   bool _holdGuestForSignInFlow = false;
 
+  /// The recovery code was verified, so a recovery session exists
+  /// even though the visible state stays guest. If saving the new
+  /// password fails (weak/same password), a retry must not ask for
+  /// the already-consumed code again.
+  bool _recoveryCodeVerified = false;
+
   void _onAuthChange(AuthChange change) {
     if (isClosed) return;
     switch (change.kind) {
@@ -60,6 +66,7 @@ class AuthCubit extends Cubit<AuthState> {
           ),
         );
       case AuthChangeKind.passwordRecovery:
+        if (_holdGuestForSignInFlow) return;
         emit(
           state.copyWith(
             status: AuthStatus.passwordRecovery,
@@ -217,6 +224,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> requestPasswordReset(String email) {
     return _submit(() async {
+      _recoveryCodeVerified = false;
       final result = await _repository.requestPasswordReset(email);
       result.fold(
         (failure) => emit(state.copyWith(failure: failure)),
@@ -225,19 +233,57 @@ class AuthCubit extends Cubit<AuthState> {
     });
   }
 
-  Future<void> updatePassword(String newPassword) {
+  /// Verifies the emailed recovery code, sets the new password, then
+  /// signs the recovery session out so the user signs in explicitly
+  /// with the new password (same landing as email confirmation).
+  Future<void> resetPasswordWithOtp({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) {
     return _submit(() async {
-      final result = await _repository.updatePassword(newPassword);
-      result.fold((failure) => emit(state.copyWith(failure: failure)), (_) {
-        emit(
-          state.copyWith(
-            status: AuthStatus.signedIn,
-            notice: AuthNotice.passwordUpdated,
-          ),
+      _holdGuestForSignInFlow = true;
+      try {
+        if (!_recoveryCodeVerified) {
+          final verified = await _repository.verifyRecoveryOtp(
+            email: email,
+            token: token,
+          );
+          final failure = verified.fold((failure) => failure, (_) => null);
+          if (failure != null) {
+            emit(state.copyWith(failure: failure));
+            return;
+          }
+          _recoveryCodeVerified = true;
+        }
+        final result = await _repository.updatePassword(newPassword);
+        await result.fold(
+          (failure) async => emit(state.copyWith(failure: failure)),
+          (_) async {
+            _recoveryCodeVerified = false;
+            await _repository.signOut();
+            emit(
+              state.copyWith(
+                status: AuthStatus.guest,
+                notice: AuthNotice.passwordUpdated,
+                clearUser: true,
+                clearProfile: true,
+              ),
+            );
+          },
         );
-        unawaited(loadProfile());
-      });
+      } finally {
+        _holdGuestForSignInFlow = false;
+      }
     });
+  }
+
+  /// Leaves an unfinished reset: drops the recovery session (if the
+  /// code was already verified) so it cannot linger signed in.
+  Future<void> cancelPasswordReset() async {
+    if (!_recoveryCodeVerified) return;
+    _recoveryCodeVerified = false;
+    await _repository.signOut();
   }
 
   /// Loads (or reloads) the profile row. Safe to call repeatedly;

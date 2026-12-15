@@ -55,7 +55,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authForgotSubtitle =>
-      'اكتب إيميل حسابك وهنبعتلك رابط تعيّن منه كلمة سر جديدة.';
+      'اكتب إيميل حسابك وهنبعتلك رمز من 6 أرقام تعيّن بيه كلمة سر جديدة.';
 
   @override
   String get authForgotTitle => 'نسيت كلمة السر';
@@ -67,7 +67,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authLoginTitle => 'أهلاً بعودتك';
 
   @override
-  String get authPasswordUpdated => 'تم تحديث كلمة السر، وانت مسجّل دخولك.';
+  String get authPasswordUpdated =>
+      'تم تحديث كلمة السر. سجّل دخولك بكلمة السر الجديدة.';
 
   @override
   String get authRegisterSubtitle =>
@@ -78,10 +79,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authResetEmailSent =>
-      'لو الإيميل ده ليه حساب، رابط استعادة كلمة السر في الطريق. راجع بريدك.';
+      'لو الإيميل ده ليه حساب، رمز الاستعادة المكوّن من 6 أرقام في الطريق. راجع بريدك.';
 
   @override
-  String get authResetSubtitle => 'اختار كلمة سر جديدة لحسابك.';
+  String authResetSubtitle(String email) {
+    return 'اكتب الرمز المكوّن من 6 أرقام اللي اتبعت لـ$email واختار كلمة سر جديدة.';
+  }
 
   @override
   String get authResetTitle => 'تعيين كلمة سر جديدة';
@@ -723,7 +726,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchHint => 'ابحث عن منتج';
 
   @override
-  String get sendResetLink => 'إرسال رابط الاستعادة';
+  String get sendResetCode => 'إرسال رمز الاستعادة';
 
   @override
   String get settingsTitle => 'الإعدادات';

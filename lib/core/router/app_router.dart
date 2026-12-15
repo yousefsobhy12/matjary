@@ -116,7 +116,8 @@ GoRouter createAppRouter(
       ),
       GoRoute(
         path: AppRoutes.resetPassword,
-        builder: (context, state) => const ResetPasswordPage(),
+        builder: (context, state) =>
+            ResetPasswordPage(email: state.uri.queryParameters['email'] ?? ''),
       ),
       // The tabs. Each one keeps its own pages and state while hidden,
       // and is built on its first visit. The order must match
@@ -184,13 +185,12 @@ GoRouter createAppRouter(
 
 /// The route guards, in one place:
 ///
-/// - A password-recovery session goes to set a new password, from
-///   wherever the deep link landed.
+/// - A password-recovery session goes to set a new password.
 /// - Guests hitting a protected tab go to sign-in and return after.
 /// - Signed-in users hitting an auth screen go to their profile (or
 ///   back where the guard sent them from).
-/// - The reset screen without a recovery session goes to request a
-///   link first.
+/// - The reset screen is open to guests (they enter the emailed
+///   code there); signed-in users go to their profile instead.
 /// - While the session is still restoring ([AuthStatus.unknown])
 ///   nothing is redirected; the refresh re-runs this as soon as the
 ///   restored state is known, so a signed-in user is never bounced.
@@ -201,12 +201,8 @@ String? _redirect(AuthState auth, GoRouterState state) {
     return path == AppRoutes.resetPassword ? null : AppRoutes.resetPassword;
   }
 
-  if (path == AppRoutes.resetPassword) {
-    return switch (auth.status) {
-      AuthStatus.signedIn => AppRoutes.profile,
-      AuthStatus.guest => AppRoutes.forgotPassword,
-      _ => null,
-    };
+  if (path == AppRoutes.resetPassword && auth.status == AuthStatus.signedIn) {
+    return AppRoutes.profile;
   }
 
   if (AppRoutes.isProtectedPath(path) && auth.status == AuthStatus.guest) {
@@ -223,7 +219,7 @@ String? _redirect(AuthState auth, GoRouterState state) {
 }
 
 /// Re-runs the guards when the session status changes (sign-in,
-/// sign-out, recovery deep link, restored session).
+/// sign-out, recovery session, restored session).
 class _AuthRefreshListenable extends ChangeNotifier {
   new(AuthCubit cubit) {
     _subscription = cubit.stream

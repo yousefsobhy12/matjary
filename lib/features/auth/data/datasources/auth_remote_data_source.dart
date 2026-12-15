@@ -28,6 +28,11 @@ abstract interface class AuthRemoteDataSource {
 
   Future<void> requestPasswordReset(String email);
 
+  Future<void> verifyRecoveryOtp({
+    required String email,
+    required String token,
+  });
+
   Future<void> updatePassword(String newPassword);
 
   Future<UserProfile> fetchProfile(AppUser user);

@@ -70,6 +70,16 @@ class _StubDataSource implements AuthRemoteDataSource {
   Future<void> requestPasswordReset(String email) => _maybeThrow(null);
 
   @override
+  Future<void> verifyRecoveryOtp({
+    required String email,
+    required String token,
+  }) {
+    lastEmail = email;
+    lastToken = token;
+    return _maybeThrow(null);
+  }
+
+  @override
   Future<void> updatePassword(String newPassword) => _maybeThrow(null);
 
   @override

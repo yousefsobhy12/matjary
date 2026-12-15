@@ -68,6 +68,11 @@ abstract final class AppRoutes {
     resetPassword,
   };
 
+  /// The reset-password location carrying the email the recovery
+  /// code was sent to.
+  static String resetPasswordLocation(String email) =>
+      Uri(path: resetPassword, queryParameters: {'email': email}).toString();
+
   /// The OTP location for a just-created account.
   static String verifyEmailLocation(String email) =>
       Uri(path: verifyEmail, queryParameters: {'email': email}).toString();

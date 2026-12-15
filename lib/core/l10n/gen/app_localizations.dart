@@ -181,7 +181,7 @@ abstract class AppLocalizations {
   /// No description provided for @authForgotSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your account email and we will send you a link to set a new password.'**
+  /// **'Enter your account email and we will send you a 6-digit code to set a new password.'**
   String get authForgotSubtitle;
 
   /// No description provided for @authForgotTitle.
@@ -205,7 +205,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPasswordUpdated.
   ///
   /// In en, this message translates to:
-  /// **'Password updated. You are signed in.'**
+  /// **'Password updated. Sign in with your new password.'**
   String get authPasswordUpdated;
 
   /// No description provided for @authRegisterSubtitle.
@@ -223,14 +223,14 @@ abstract class AppLocalizations {
   /// No description provided for @authResetEmailSent.
   ///
   /// In en, this message translates to:
-  /// **'If this email has an account, a password reset link is on its way. Check your inbox.'**
+  /// **'If this email has an account, a 6-digit reset code is on its way. Check your inbox.'**
   String get authResetEmailSent;
 
   /// No description provided for @authResetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose a new password for your account.'**
-  String get authResetSubtitle;
+  /// **'Enter the 6-digit code sent to {email} and choose a new password.'**
+  String authResetSubtitle(String email);
 
   /// No description provided for @authResetTitle.
   ///
@@ -1342,11 +1342,11 @@ abstract class AppLocalizations {
   /// **'Search products'**
   String get searchHint;
 
-  /// No description provided for @sendResetLink.
+  /// No description provided for @sendResetCode.
   ///
   /// In en, this message translates to:
-  /// **'Send reset link'**
-  String get sendResetLink;
+  /// **'Send reset code'**
+  String get sendResetCode;
 
   /// No description provided for @settingsTitle.
   ///

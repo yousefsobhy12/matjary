@@ -156,24 +156,30 @@ void main() {
       expect(cubit.state.notice, AuthNotice.passwordResetEmailSent);
     });
 
-    test('recovery session sets a new password and signs in', () async {
-      repository = FakeAuthRepository(profile: FakeAuthRepository.testProfile);
+    test('recovery code resets the password and lands as guest', () async {
+      repository = FakeAuthRepository();
       cubit = AuthCubit(repository);
       await settle();
 
-      repository.emit(
-        const AuthChange(
-          AuthChangeKind.passwordRecovery,
-          FakeAuthRepository.testUser,
-        ),
+      await cubit.resetPasswordWithOtp(
+        email: 'user@example.com',
+        token: '000000',
+        newPassword: 'new-secret1',
+      );
+      expect(cubit.state.failure, isA<InvalidOtpFailure>());
+      expect(repository.lastUpdatedPassword, isNull);
+
+      await cubit.resetPasswordWithOtp(
+        email: 'user@example.com',
+        token: '123456',
+        newPassword: 'new-secret1',
       );
       await settle();
-      expect(cubit.state.status, AuthStatus.passwordRecovery);
-
-      await cubit.updatePassword('new-secret1');
-      await settle();
+      expect(repository.verifyRecoveryOtpCalls, 2);
       expect(repository.lastUpdatedPassword, 'new-secret1');
-      expect(cubit.state.status, AuthStatus.signedIn);
+      expect(repository.signOutCalls, 1);
+      expect(cubit.state.status, AuthStatus.guest);
+      expect(cubit.state.user, isNull);
       expect(cubit.state.notice, AuthNotice.passwordUpdated);
     });
 

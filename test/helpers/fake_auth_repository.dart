@@ -39,6 +39,7 @@ class FakeAuthRepository implements AuthRepository {
   int signOutCalls = 0;
   int resetCalls = 0;
   int verifyOtpCalls = 0;
+  int verifyRecoveryOtpCalls = 0;
   int resendOtpCalls = 0;
   String? lastOtpEmail;
   String? lastResendEmail;
@@ -147,6 +148,24 @@ class FakeAuthRepository implements AuthRepository {
     resetCalls++;
     lastResetEmail = email;
     return _result(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> verifyRecoveryOtp({
+    required String email,
+    required String token,
+  }) async {
+    verifyRecoveryOtpCalls++;
+    lastOtpEmail = email;
+    if (failure == null && token != '123456') {
+      return const Left(InvalidOtpFailure());
+    }
+    final result = _result(unit);
+    if (result.isRight()) {
+      _user = AppUser(id: 'test-id', email: email, fullName: 'Yousef');
+      _changes.add(AuthChange(AuthChangeKind.passwordRecovery, _user));
+    }
+    return result;
   }
 
   @override

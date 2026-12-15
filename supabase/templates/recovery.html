@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>رمز إعادة تعيين كلمة المرور في متجري</title>
+  <style>
+    /* Progressive enhancement only: every critical style is also inline,
+       so clients that strip this block (Outlook, some Gmail views) still
+       render the designed light theme. */
+    @media only screen and (max-width: 600px) {
+      .email-card { width: 100% !important; border-radius: 0 !important; }
+      .email-pad { padding-left: 24px !important; padding-right: 24px !important; }
+      .otp-code { font-size: 34px !important; letter-spacing: 8px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #0a1628 !important; }
+      .email-card { background-color: #12233c !important; }
+      .email-title { color: #eaf1fb !important; }
+      .email-text { color: #b9c7dd !important; }
+      .email-muted { color: #8fa3bf !important; }
+      .otp-box { background-color: #1a2c4a !important; border-color: #5b4bd6 !important; }
+      .otp-code { color: #ffffff !important; }
+      .email-divider { border-color: #26395c !important; }
+    }
+  </style>
+</head>
+<body class="email-bg" style="margin:0;padding:0;background-color:#f2f5fa;font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
+  <!-- Preheader: inbox preview text, hidden in the opened email. -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
+    رمز إعادة تعيين كلمة المرور في متجري جاهز — اكتبه في التطبيق عشان تعيّن كلمة سر جديدة.
+    &zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#f2f5fa;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" class="email-card"
+               style="width:560px;max-width:100%;background-color:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(16,30,51,0.10);">
+
+          <!-- ===== Header / brand =====
+               The logo is hosted in the public product-images Storage
+               bucket (brand/matjary-logo.png) so inboxes can load it. -->
+          <tr>
+            <td bgcolor="#5b4bd6" class="email-pad"
+                style="background-color:#5b4bd6;background-image:linear-gradient(135deg,#5b4bd6 0%,#4636b8 100%);padding:28px 40px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="rtl">
+                <tr>
+                  <td valign="middle" style="padding-left:14px;">
+                    <img src="https://knwazdwjqpeuzwdzzkhi.supabase.co/storage/v1/object/public/product-images/brand/matjary-logo.png"
+                         width="56" height="56" alt="متجري Matjary"
+                         style="display:block;border:0;border-radius:14px;">
+                  </td>
+                  <td valign="middle">
+                    <div style="color:#ffffff;font-size:28px;font-weight:800;line-height:1.2;">متجري
+                      <span dir="ltr" style="font-size:20px;font-weight:700;letter-spacing:0.5px;">Matjary</span>
+                    </div>
+                    <div style="color:#d9d3ff;font-size:14px;line-height:1.5;">تسوّق بسهولة، من موبايلك</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Amber accent line under the header. -->
+          <tr>
+            <td height="5" bgcolor="#f2a93b" style="height:5px;line-height:5px;font-size:0;background-color:#f2a93b;">&nbsp;</td>
+          </tr>
+
+          <!-- ===== Body (Arabic, RTL) ===== -->
+          <tr>
+            <td dir="rtl" class="email-pad" style="padding:36px 40px 8px 40px;text-align:right;">
+              <h1 class="email-title" style="margin:0 0 12px 0;color:#101e33;font-size:26px;font-weight:800;line-height:1.35;">
+                عيّن كلمة سر جديدة برمز التحقق
+              </h1>
+              <p class="email-text" style="margin:0;color:#43536b;font-size:16px;line-height:1.8;">
+                وصلنا طلب إعادة تعيين كلمة سر حسابك في متجري. اكتب الرمز ده في التطبيق واختار كلمة سر جديدة:
+              </p>
+            </td>
+          </tr>
+
+          <!-- ===== OTP code card ===== -->
+          <tr>
+            <td class="email-pad" style="padding:24px 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" dir="ltr" class="otp-box"
+                      style="background-color:#f0edff;border:2px dashed #5b4bd6;border-radius:18px;padding:26px 16px;">
+                    <div class="email-muted" dir="rtl"
+                         style="color:#6b7a90;font-size:13px;font-weight:700;letter-spacing:1px;margin-bottom:10px;">
+                      رمز إعادة التعيين
+                    </div>
+                    <div class="otp-code"
+                         style="color:#4636b8;font-size:42px;font-weight:800;letter-spacing:12px;line-height:1.2;font-family:'Segoe UI',Arial,sans-serif;">
+                      {{ .Token }}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ===== Safety note ===== -->
+          <tr>
+            <td dir="rtl" class="email-pad" style="padding:0 40px 8px 40px;text-align:right;">
+              <p class="email-text" style="margin:0;color:#43536b;font-size:15px;line-height:1.8;">
+                الرمز صالح لمدة <strong>ساعة واحدة</strong> وبيتستخدم مرة واحدة بس.
+                متشاركوش مع أي حد — فريق متجري عمره ما هيطلبه منك.
+              </p>
+              <p class="email-muted" style="margin:12px 0 0 0;color:#6b7a90;font-size:14px;line-height:1.8;">
+                لو ماطلبتش إعادة تعيين كلمة السر، تجاهل الإيميل ده — كلمة سرك الحالية هتفضل زي ما هي.
+              </p>
+            </td>
+          </tr>
+
+          <!-- ===== English summary ===== -->
+          <tr>
+            <td class="email-pad" style="padding:20px 40px 32px 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="email-divider" style="border-top:1px solid #e3e9f4;padding-top:18px;">
+                    <p dir="ltr" class="email-muted"
+                       style="margin:0;color:#6b7a90;font-size:14px;line-height:1.7;text-align:left;">
+                      Enter the 6-digit code above in the Matjary app to set a new
+                      password. It expires in one hour — please do not share it with anyone.
+                      <br><span lang="es">Escribe el código de 6 dígitos en la app de Matjary
+                      para crear una nueva contraseña.</span>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ===== Footer ===== -->
+          <tr>
+            <td bgcolor="#f2f5fa" class="email-pad"
+                style="background-color:#f2f5fa;padding:20px 40px;text-align:center;">
+              <p class="email-muted" style="margin:0;color:#6b7a90;font-size:13px;line-height:1.7;">
+                متجري <span dir="ltr">Matjary</span> — إيميل تلقائي، من فضلك متردش عليه.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

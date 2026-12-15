@@ -92,6 +92,20 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> verifyRecoveryOtp({
+    required String email,
+    required String token,
+  }) {
+    return _guard((dataSource) async {
+      await dataSource.verifyRecoveryOtp(
+        email: email.trim(),
+        token: token.trim(),
+      );
+      return unit;
+    });
+  }
+
+  @override
   Future<Either<Failure, Unit>> updatePassword(String newPassword) {
     return _guard((dataSource) async {
       await dataSource.updatePassword(newPassword);

@@ -55,7 +55,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authForgotSubtitle =>
-      'Enter your account email and we will send you a link to set a new password.';
+      'Enter your account email and we will send you a 6-digit code to set a new password.';
 
   @override
   String get authForgotTitle => 'Forgot password';
@@ -68,7 +68,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLoginTitle => 'Welcome back';
 
   @override
-  String get authPasswordUpdated => 'Password updated. You are signed in.';
+  String get authPasswordUpdated =>
+      'Password updated. Sign in with your new password.';
 
   @override
   String get authRegisterSubtitle =>
@@ -79,10 +80,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authResetEmailSent =>
-      'If this email has an account, a password reset link is on its way. Check your inbox.';
+      'If this email has an account, a 6-digit reset code is on its way. Check your inbox.';
 
   @override
-  String get authResetSubtitle => 'Choose a new password for your account.';
+  String authResetSubtitle(String email) {
+    return 'Enter the 6-digit code sent to $email and choose a new password.';
+  }
 
   @override
   String get authResetTitle => 'Set a new password';
@@ -719,7 +722,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchHint => 'Search products';
 
   @override
-  String get sendResetLink => 'Send reset link';
+  String get sendResetCode => 'Send reset code';
 
   @override
   String get settingsTitle => 'Settings';

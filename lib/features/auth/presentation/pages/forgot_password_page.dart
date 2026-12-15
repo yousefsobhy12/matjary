@@ -12,8 +12,9 @@ import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary/features/auth/presentation/failure_message.dart';
 import 'package:matjary/features/auth/presentation/widgets/auth_widgets.dart';
 
-/// Request the password-recovery email. The confirmation wording does
-/// not reveal whether the email has an account.
+/// Request the password-recovery code. The wording does not reveal
+/// whether the email has an account; either way the code-entry
+/// screen opens next.
 class ForgotPasswordPage extends StatefulWidget {
   const new({super.key});
 
@@ -50,7 +51,13 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return BlocBuilder<AuthCubit, AuthState>(
+    return BlocConsumer<AuthCubit, AuthState>(
+      listenWhen: (previous, current) =>
+          previous.notice != current.notice &&
+          current.notice == AuthNotice.passwordResetEmailSent,
+      listener: (context, state) => context.go(
+        AppRoutes.resetPasswordLocation(_emailController.text.trim()),
+      ),
       builder: (context, state) {
         final sent = state.notice == AuthNotice.passwordResetEmailSent;
         return AuthScaffold(
@@ -84,7 +91,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   ),
                   const SizedBox(height: AppSpacing.s24),
                   AuthSubmitButton(
-                    label: l10n.sendResetLink,
+                    label: l10n.sendResetCode,
                     isLoading: state.isSubmitting,
                     onPressed: _submit,
                   ),

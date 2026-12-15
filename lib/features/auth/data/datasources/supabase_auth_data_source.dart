@@ -97,9 +97,20 @@ class SupabaseAuthDataSource implements AuthRemoteDataSource {
 
   @override
   Future<void> requestPasswordReset(String email) {
-    return _client.auth.resetPasswordForEmail(
-      email,
-      redirectTo: SupabaseConfig.authRedirectUrl,
+    // No redirect: the recovery email carries a 6-digit code that is
+    // entered in the app, exactly like sign-up confirmation.
+    return _client.auth.resetPasswordForEmail(email);
+  }
+
+  @override
+  Future<void> verifyRecoveryOtp({
+    required String email,
+    required String token,
+  }) async {
+    await _client.auth.verifyOTP(
+      email: email,
+      token: token,
+      type: supabase.OtpType.recovery,
     );
   }
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,41 +13,83 @@ import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary/features/auth/presentation/failure_message.dart';
 import 'package:matjary/features/auth/presentation/widgets/auth_widgets.dart';
 
-/// Set a new password after arriving from the recovery email deep
-/// link. The router only lets the recovery session reach this page;
-/// saving lands the user signed in on their profile.
+/// Enter the 6-digit recovery code and choose a new password.
+/// Saving signs the recovery session out and lands on sign-in, so
+/// the user signs in explicitly with the new password.
 class ResetPasswordPage extends StatefulWidget {
-  const new({super.key});
+  const new({super.key, required this.email});
+
+  final String email;
 
   @override
   State<ResetPasswordPage> createState() => _ResetPasswordPageState();
 }
 
 class _ResetPasswordPageState extends State<ResetPasswordPage> {
+  static const _cooldownSeconds = 60;
+
   final _formKey = GlobalKey<FormState>();
+  final _codeController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
+  Timer? _timer;
+  int _secondsLeft = _cooldownSeconds;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<AuthCubit>().clearFeedback();
-    });
+    _startCooldown();
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
+    _codeController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
   }
 
+  void _startCooldown() {
+    _timer?.cancel();
+    setState(() => _secondsLeft = _cooldownSeconds);
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_secondsLeft <= 1) {
+        timer.cancel();
+        setState(() => _secondsLeft = 0);
+      } else {
+        setState(() => _secondsLeft--);
+      }
+    });
+  }
+
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     unawaited(
-      context.read<AuthCubit>().updatePassword(_passwordController.text),
+      context.read<AuthCubit>().resetPasswordWithOtp(
+        email: widget.email,
+        token: _codeController.text,
+        newPassword: _passwordController.text,
+      ),
     );
+  }
+
+  Future<void> _resend() async {
+    await context.read<AuthCubit>().requestPasswordReset(widget.email);
+    if (!mounted) return;
+    if (context.read<AuthCubit>().state.notice ==
+        AuthNotice.passwordResetEmailSent) {
+      _startCooldown();
+    }
+  }
+
+  Future<void> _backToSignIn() async {
+    await context.read<AuthCubit>().cancelPasswordReset();
+    if (mounted) context.go(AppRoutes.login);
   }
 
   @override
@@ -57,14 +100,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
       listenWhen: (previous, current) =>
           previous.notice != current.notice &&
           current.notice == AuthNotice.passwordUpdated,
-      listener: (context, state) => context.go(AppRoutes.profile),
+      listener: (context, state) => context.go(AppRoutes.login),
       builder: (context, state) {
         return AuthScaffold(
           title: l10n.authResetTitle,
-          subtitle: l10n.authResetSubtitle,
+          subtitle: l10n.authResetSubtitle(widget.email),
           form: [
             if (state.failure != null) ...[
               AuthBanner(message: state.failure!.localized(l10n)),
+              const SizedBox(height: AppSpacing.s16),
+            ],
+            if (state.notice == AuthNotice.passwordResetEmailSent) ...[
+              AuthBanner(message: l10n.authResetEmailSent, isError: false),
               const SizedBox(height: AppSpacing.s16),
             ],
             Form(
@@ -72,6 +119,30 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  TextFormField(
+                    controller: _codeController,
+                    enabled: !state.isSubmitting,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.ltr,
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(letterSpacing: 8),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+                    decoration: authFieldDecoration(
+                      context,
+                      label: l10n.authOtpCode,
+                      hint: l10n.authOtpCodeHint,
+                    ),
+                    validator: (value) => (value?.trim().length ?? 0) == 6
+                        ? null
+                        : l10n.authOtpInvalidLength,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
                   AuthPasswordField(
                     controller: _passwordController,
                     label: l10n.newPassword,
@@ -104,6 +175,24 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   ),
                 ],
               ),
+            ),
+          ],
+          footer: [
+            TextButton(
+              onPressed: state.isSubmitting || _secondsLeft > 0
+                  ? null
+                  : () => unawaited(_resend()),
+              child: Text(
+                _secondsLeft > 0
+                    ? l10n.authOtpResendIn(_secondsLeft)
+                    : l10n.authOtpResend,
+              ),
+            ),
+            TextButton(
+              onPressed: state.isSubmitting
+                  ? null
+                  : () => unawaited(_backToSignIn()),
+              child: Text(l10n.backToSignIn),
             ),
           ],
         );

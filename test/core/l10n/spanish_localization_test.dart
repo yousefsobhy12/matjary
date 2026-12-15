@@ -11,6 +11,10 @@ void main() {
     expect(es.homeGreeting, 'Hola');
     expect(es.checkoutTitle, 'Finalizar compra');
     expect(es.languageSpanish, 'Español');
+    // Password reset is a code, not a link, in Spanish too.
+    expect(es.sendResetCode, 'Enviar código');
+    expect(es.authForgotSubtitle, contains('código de 6 dígitos'));
+    expect(es.authResetSubtitle('a@b.com'), contains('a@b.com'));
     // Plurals follow Spanish rules.
     expect(es.cartItemsCount(1), '1 artículo');
     expect(es.cartItemsCount(3), '3 artículos');

@@ -17,8 +17,8 @@ enum AuthChangeKind {
   signedIn,
   signedOut,
 
-  /// The user arrived from a password-recovery email link and may now
-  /// set a new password.
+  /// A password-recovery session exists (the emailed code was
+  /// verified) and a new password may now be set.
   passwordRecovery,
 
   userUpdated,
@@ -70,10 +70,18 @@ abstract interface class AuthRepository {
 
   Future<Either<Failure, Unit>> signOut();
 
-  /// Sends the password-recovery email. The link returns to the app
-  /// through the auth deep link and surfaces as
-  /// [AuthChangeKind.passwordRecovery].
+  /// Sends the password-recovery email with a 6-digit code. Like
+  /// sign-up confirmation, this is a code entered in the app, not a
+  /// link.
   Future<Either<Failure, Unit>> requestPasswordReset(String email);
+
+  /// Verifies the password-recovery OTP. Verification creates a
+  /// recovery session so [updatePassword] can run; callers sign out
+  /// afterwards so the user signs in with the new password.
+  Future<Either<Failure, Unit>> verifyRecoveryOtp({
+    required String email,
+    required String token,
+  });
 
   /// Sets a new password for the current (recovery) session.
   Future<Either<Failure, Unit>> updatePassword(String newPassword);

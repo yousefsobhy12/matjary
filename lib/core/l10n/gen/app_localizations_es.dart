@@ -56,7 +56,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authForgotSubtitle =>
-      'Escribe el correo de tu cuenta y te enviaremos un enlace para crear una nueva contraseña.';
+      'Escribe el correo de tu cuenta y te enviaremos un código de 6 dígitos para crear una nueva contraseña.';
 
   @override
   String get authForgotTitle => '¿Olvidaste tu contraseña?';
@@ -70,7 +70,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authPasswordUpdated =>
-      'Contraseña actualizada. Ya iniciaste sesión.';
+      'Contraseña actualizada. Inicia sesión con tu nueva contraseña.';
 
   @override
   String get authRegisterSubtitle =>
@@ -81,10 +81,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authResetEmailSent =>
-      'Si este correo tiene una cuenta, un enlace para restablecer la contraseña va en camino. Revisa tu bandeja de entrada.';
+      'Si este correo tiene una cuenta, un código de 6 dígitos va en camino. Revisa tu bandeja de entrada.';
 
   @override
-  String get authResetSubtitle => 'Elige una nueva contraseña para tu cuenta.';
+  String authResetSubtitle(String email) {
+    return 'Escribe el código de 6 dígitos enviado a $email y elige una nueva contraseña.';
+  }
 
   @override
   String get authResetTitle => 'Crear una nueva contraseña';
@@ -726,7 +728,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchHint => 'Buscar productos';
 
   @override
-  String get sendResetLink => 'Enviar enlace';
+  String get sendResetCode => 'Enviar código';
 
   @override
   String get settingsTitle => 'Configuración';
