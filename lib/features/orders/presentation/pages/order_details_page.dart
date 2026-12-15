@@ -12,6 +12,7 @@ import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
+import 'package:matjary/core/widgets/back_to_home_scope.dart';
 import 'package:matjary/core/widgets/glass_sheet.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 import 'package:matjary/features/orders/domain/entities/order.dart';
@@ -74,58 +75,62 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.orderDetailsTitle),
-        // Arriving from the checkout success screen replaces
-        // the stack, so back falls back to the orders list
-        // instead of leaving the app.
-        leading: Navigator.of(context).canPop()
-            ? null
-            : IconButton(
-                tooltip: l10n.back,
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.go(AppRoutes.orders),
+    // Arriving from the checkout success screen replaces
+    // the stack (`go`), so Android back would leave the app;
+    // it goes home instead. From the orders list there is a
+    // stack, and back returns there as usual. The app-bar
+    // button follows the same rule.
+    return BackToHomeScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.orderDetailsTitle),
+          leading: Navigator.of(context).canPop()
+              ? null
+              : IconButton(
+                  tooltip: l10n.back,
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => context.go(AppRoutes.home),
+                ),
+        ),
+        body: BlocConsumer<OrderDetailsCubit, OrderDetailsState>(
+          listenWhen: (previous, current) =>
+              previous.simulationFailure != current.simulationFailure &&
+              current.simulationFailure != null,
+          listener: (context, state) {
+            showAppSnackBar(
+              context,
+              message: state.simulationFailure!.localized(l10n),
+              kind: AppSnackBarKind.error,
+            );
+          },
+          builder: (context, state) {
+            return switch (state.status) {
+              OrderDetailsStatus.loading => const _DetailsLoading(),
+              OrderDetailsStatus.error => _DetailsMessage(
+                icon: state.failure is NotFoundFailure
+                    ? Icons.receipt_long_outlined
+                    : Icons.cloud_off_outlined,
+                title: state.failure is NotFoundFailure
+                    ? l10n.orderNotFoundTitle
+                    : l10n.ordersLoadErrorTitle,
+                body: state.failure is NotFoundFailure
+                    ? l10n.orderNotFoundBody
+                    : state.failure?.localized(l10n) ?? l10n.failureUnexpected,
+                actionLabel: state.failure is NotFoundFailure
+                    ? l10n.ordersTitle
+                    : l10n.retry,
+                onAction: state.failure is NotFoundFailure
+                    ? () => context.go(AppRoutes.orders)
+                    : () => unawaited(context.read<OrderDetailsCubit>().load()),
               ),
-      ),
-      body: BlocConsumer<OrderDetailsCubit, OrderDetailsState>(
-        listenWhen: (previous, current) =>
-            previous.simulationFailure != current.simulationFailure &&
-            current.simulationFailure != null,
-        listener: (context, state) {
-          showAppSnackBar(
-            context,
-            message: state.simulationFailure!.localized(l10n),
-            kind: AppSnackBarKind.error,
-          );
-        },
-        builder: (context, state) {
-          return switch (state.status) {
-            OrderDetailsStatus.loading => const _DetailsLoading(),
-            OrderDetailsStatus.error => _DetailsMessage(
-              icon: state.failure is NotFoundFailure
-                  ? Icons.receipt_long_outlined
-                  : Icons.cloud_off_outlined,
-              title: state.failure is NotFoundFailure
-                  ? l10n.orderNotFoundTitle
-                  : l10n.ordersLoadErrorTitle,
-              body: state.failure is NotFoundFailure
-                  ? l10n.orderNotFoundBody
-                  : state.failure?.localized(l10n) ?? l10n.failureUnexpected,
-              actionLabel: state.failure is NotFoundFailure
-                  ? l10n.ordersTitle
-                  : l10n.retry,
-              onAction: state.failure is NotFoundFailure
-                  ? () => context.go(AppRoutes.orders)
-                  : () => unawaited(context.read<OrderDetailsCubit>().load()),
-            ),
-            OrderDetailsStatus.ready => _DetailsBody(
-              state: state,
-              mapBuilder: widget.mapBuilder,
-              onCancel: () => unawaited(_confirmCancel(state.details!)),
-            ),
-          };
-        },
+              OrderDetailsStatus.ready => _DetailsBody(
+                state: state,
+                mapBuilder: widget.mapBuilder,
+                onCancel: () => unawaited(_confirmCancel(state.details!)),
+              ),
+            };
+          },
+        ),
       ),
     );
   }

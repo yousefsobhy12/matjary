@@ -824,6 +824,22 @@ void main() {
       expect(cartCubit.state.lines, isNotEmpty);
     });
 
+    testWidgets('back from the success screen goes home', (tester) async {
+      await setUpSignedIn();
+      await pumpRoutedPage(tester);
+      await fillForm(tester);
+      await tester.tap(find.text('Place order'));
+      await tester.pumpAndSettle();
+      expect(find.text('Order placed'), findsOneWidget);
+
+      // System back: the order is placed and the cart is
+      // empty, so back goes home, not back into checkout.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home page'), findsOneWidget);
+    });
+
     testWidgets('back from a failed payment restores the cart', (tester) async {
       await setUpSignedIn(
         paymentStates: [failedCard],

@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary/core/errors/failure_message.dart';
 import 'package:matjary/core/l10n/l10n.dart';
+import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
+import 'package:matjary/core/widgets/back_to_home_scope.dart';
 import 'package:matjary/core/widgets/glass_sheet.dart';
 import 'package:matjary/features/checkout/data/services/geolocator_current_location_service.dart';
 import 'package:matjary/features/checkout/domain/entities/checkout.dart';
@@ -95,110 +98,127 @@ class _AddressesPageState extends State<AddressesPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileAddresses)),
-      body: BlocConsumer<AddressesCubit, AddressesState>(
-        listenWhen: (previous, current) =>
-            (previous.notice != current.notice && current.notice != null) ||
-            (previous.failure != current.failure &&
-                current.failure != null &&
-                current.status == AddressesStatus.ready),
-        listener: (context, state) {
-          final notice = state.notice;
-          if (notice != null) {
-            showAppSnackBar(
-              context,
-              message: switch (notice) {
-                AddressesNotice.saved => l10n.addressesSaved,
-                AddressesNotice.deleted => l10n.addressesDeleted,
-                AddressesNotice.defaultUpdated => l10n.addressesDefaultUpdated,
-              },
-              kind: AppSnackBarKind.success,
-            );
-          } else if (state.failure != null) {
-            showAppSnackBar(
-              context,
-              message: state.failure!.localized(l10n),
-              kind: AppSnackBarKind.error,
-            );
-          }
-        },
-        builder: (context, state) {
-          return switch (state.status) {
-            AddressesStatus.loading => const _AddressesLoading(),
-            AddressesStatus.error => _AddressesMessage(
-              icon: Icons.cloud_off_outlined,
-              title: l10n.addressesLoadErrorTitle,
-              body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
-              actionLabel: l10n.retry,
-              onAction: () => unawaited(context.read<AddressesCubit>().load()),
-            ),
-            AddressesStatus.ready when state.addresses.isEmpty =>
-              _AddressesMessage(
-                icon: Icons.location_on_outlined,
-                title: l10n.addressesEmptyTitle,
-                body: l10n.addressesEmptyBody,
-                actionLabel: l10n.addressesAdd,
-                onAction: _openEditor,
+    // A guard return after sign-in can land here with no
+    // stack under it: Android back then goes home instead
+    // of leaving the app, and so does the app-bar button.
+    return BackToHomeScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.profileAddresses),
+          leading: Navigator.of(context).canPop()
+              ? null
+              : IconButton(
+                  tooltip: l10n.back,
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => context.go(AppRoutes.home),
+                ),
+        ),
+        body: BlocConsumer<AddressesCubit, AddressesState>(
+          listenWhen: (previous, current) =>
+              (previous.notice != current.notice && current.notice != null) ||
+              (previous.failure != current.failure &&
+                  current.failure != null &&
+                  current.status == AddressesStatus.ready),
+          listener: (context, state) {
+            final notice = state.notice;
+            if (notice != null) {
+              showAppSnackBar(
+                context,
+                message: switch (notice) {
+                  AddressesNotice.saved => l10n.addressesSaved,
+                  AddressesNotice.deleted => l10n.addressesDeleted,
+                  AddressesNotice.defaultUpdated =>
+                    l10n.addressesDefaultUpdated,
+                },
+                kind: AppSnackBarKind.success,
+              );
+            } else if (state.failure != null) {
+              showAppSnackBar(
+                context,
+                message: state.failure!.localized(l10n),
+                kind: AppSnackBarKind.error,
+              );
+            }
+          },
+          builder: (context, state) {
+            return switch (state.status) {
+              AddressesStatus.loading => const _AddressesLoading(),
+              AddressesStatus.error => _AddressesMessage(
+                icon: Icons.cloud_off_outlined,
+                title: l10n.addressesLoadErrorTitle,
+                body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
+                actionLabel: l10n.retry,
+                onAction: () =>
+                    unawaited(context.read<AddressesCubit>().load()),
               ),
-            AddressesStatus.ready => Column(
-              children: [
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      AppSpacing.screen,
-                      AppSpacing.s8,
-                      AppSpacing.screen,
-                      AppSpacing.s24,
-                    ),
-                    itemCount: state.addresses.length,
-                    itemBuilder: (context, index) {
-                      final address = state.addresses[index];
-                      return Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          bottom: AppSpacing.s12,
-                        ),
-                        child: AddressCard(
-                          address: address,
-                          governorateName: _governorateName(state, address),
-                          actions: _AddressActions(
-                            address: address,
-                            busy: state.busyAddressId == address.id,
-                            onEdit: () => _openEditor(address),
-                            onDelete: () => unawaited(_confirmDelete(address)),
-                            onSetDefault: address.id == null
-                                ? null
-                                : () => unawaited(
-                                    context
-                                        .read<AddressesCubit>()
-                                        .setDefaultAddress(address.id!),
-                                  ),
+              AddressesStatus.ready when state.addresses.isEmpty =>
+                _AddressesMessage(
+                  icon: Icons.location_on_outlined,
+                  title: l10n.addressesEmptyTitle,
+                  body: l10n.addressesEmptyBody,
+                  actionLabel: l10n.addressesAdd,
+                  onAction: _openEditor,
+                ),
+              AddressesStatus.ready => Column(
+                children: [
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        AppSpacing.screen,
+                        AppSpacing.s8,
+                        AppSpacing.screen,
+                        AppSpacing.s24,
+                      ),
+                      itemCount: state.addresses.length,
+                      itemBuilder: (context, index) {
+                        final address = state.addresses[index];
+                        return Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            bottom: AppSpacing.s12,
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Container(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.screen,
-                    AppSpacing.s16,
-                    AppSpacing.screen,
-                    AppSpacing.s16 + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _openEditor,
-                      icon: const Icon(Icons.add_location_alt_outlined),
-                      label: Text(l10n.addressesAdd),
+                          child: AddressCard(
+                            address: address,
+                            governorateName: _governorateName(state, address),
+                            actions: _AddressActions(
+                              address: address,
+                              busy: state.busyAddressId == address.id,
+                              onEdit: () => _openEditor(address),
+                              onDelete: () =>
+                                  unawaited(_confirmDelete(address)),
+                              onSetDefault: address.id == null
+                                  ? null
+                                  : () => unawaited(
+                                      context
+                                          .read<AddressesCubit>()
+                                          .setDefaultAddress(address.id!),
+                                    ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                ),
-              ],
-            ),
-          };
-        },
+                  Container(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.screen,
+                      AppSpacing.s16,
+                      AppSpacing.screen,
+                      AppSpacing.s16 + MediaQuery.paddingOf(context).bottom,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _openEditor,
+                        icon: const Icon(Icons.add_location_alt_outlined),
+                        label: Text(l10n.addressesAdd),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            };
+          },
+        ),
       ),
     );
   }

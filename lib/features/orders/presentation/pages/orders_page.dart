@@ -11,6 +11,7 @@ import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/ambient_stage.dart';
+import 'package:matjary/core/widgets/back_to_home_scope.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/features/catalog/presentation/widgets/catalog_image.dart';
 import 'package:matjary/features/orders/domain/entities/order.dart';
@@ -47,65 +48,68 @@ class _OrdersPageState extends State<OrdersPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.ordersTitle),
-        // Arriving from order details after checkout replaced
-        // the stack, so back falls back to the profile tab
-        // instead of leaving the app.
-        leading: Navigator.of(context).canPop()
-            ? null
-            : IconButton(
-                tooltip: l10n.back,
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.go(AppRoutes.profile),
-              ),
-      ),
-      body: BlocBuilder<OrdersCubit, OrdersState>(
-        builder: (context, state) {
-          return switch (state.status) {
-            OrdersStatus.loading => const _OrdersLoading(),
-            OrdersStatus.error => _OrdersMessage(
-              icon: Icons.cloud_off_outlined,
-              title: l10n.ordersLoadErrorTitle,
-              body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
-              actionLabel: l10n.retry,
-              onAction: () => unawaited(context.read<OrdersCubit>().load()),
-            ),
-            OrdersStatus.ready when state.orders.isEmpty => _OrdersMessage(
-              icon: Icons.receipt_long_outlined,
-              title: l10n.ordersEmptyTitle,
-              body: l10n.ordersEmptyBody,
-              actionLabel: l10n.cartBrowseProducts,
-              onAction: () => context.go(AppRoutes.catalog),
-            ),
-            OrdersStatus.ready => RefreshIndicator(
-              onRefresh: () => context.read<OrdersCubit>().refresh(),
-              child: ListView.builder(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  AppSpacing.screen,
-                  AppSpacing.s16,
-                  AppSpacing.screen,
-                  AppSpacing.s32 + MediaQuery.paddingOf(context).bottom,
+    // With nothing under it in the stack (a guard return or
+    // a `go`), Android back goes home instead of leaving
+    // the app; pushed from the profile it pops back there.
+    // The app-bar button follows the same rule.
+    return BackToHomeScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.ordersTitle),
+          leading: Navigator.of(context).canPop()
+              ? null
+              : IconButton(
+                  tooltip: l10n.back,
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => context.go(AppRoutes.home),
                 ),
-                itemCount: state.orders.length,
-                itemBuilder: (context, index) {
-                  final order = state.orders[index];
-                  return EntranceAnimation(
-                    index: index,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        bottom: AppSpacing.s12,
-                      ),
-                      child: _OrderCard(order: order),
-                    ),
-                  );
-                },
+        ),
+        body: BlocBuilder<OrdersCubit, OrdersState>(
+          builder: (context, state) {
+            return switch (state.status) {
+              OrdersStatus.loading => const _OrdersLoading(),
+              OrdersStatus.error => _OrdersMessage(
+                icon: Icons.cloud_off_outlined,
+                title: l10n.ordersLoadErrorTitle,
+                body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
+                actionLabel: l10n.retry,
+                onAction: () => unawaited(context.read<OrdersCubit>().load()),
               ),
-            ),
-          };
-        },
+              OrdersStatus.ready when state.orders.isEmpty => _OrdersMessage(
+                icon: Icons.receipt_long_outlined,
+                title: l10n.ordersEmptyTitle,
+                body: l10n.ordersEmptyBody,
+                actionLabel: l10n.cartBrowseProducts,
+                onAction: () => context.go(AppRoutes.catalog),
+              ),
+              OrdersStatus.ready => RefreshIndicator(
+                onRefresh: () => context.read<OrdersCubit>().refresh(),
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.screen,
+                    AppSpacing.s16,
+                    AppSpacing.screen,
+                    AppSpacing.s32 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  itemCount: state.orders.length,
+                  itemBuilder: (context, index) {
+                    final order = state.orders[index];
+                    return EntranceAnimation(
+                      index: index,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          bottom: AppSpacing.s12,
+                        ),
+                        child: _OrderCard(order: order),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            };
+          },
+        ),
       ),
     );
   }

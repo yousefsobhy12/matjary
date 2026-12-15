@@ -144,8 +144,8 @@ void main() {
       await pumpOrders(tester);
 
       expect(find.text('My orders'), findsOneWidget);
-      // No stack to pop (arrived via go): back falls back to
-      // the profile instead of disappearing.
+      // No stack to pop (arrived via go): back falls back
+      // home instead of leaving the app.
       expect(find.byIcon(Icons.arrow_back), findsOneWidget);
       expect(find.textContaining('ORDER-1'), findsNothing);
       expect(find.text('Awaiting confirmation'), findsOneWidget);
@@ -238,6 +238,104 @@ void main() {
 
       expect(find.text('Order details'), findsOneWidget);
       expect(find.byKey(const Key('fake-tracking-map')), findsOneWidget);
+    });
+
+    // The real router composition for back behavior: home
+    // stub, orders list, and order details/tracking.
+    Future<void> pumpRouted(WidgetTester tester, String initial) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        initialLocation: initial,
+        routes: [
+          GoRoute(
+            path: AppRoutes.home,
+            builder: (context, state) =>
+                const Scaffold(body: Center(child: Text('Home page'))),
+          ),
+          GoRoute(
+            path: AppRoutes.orders,
+            builder: (context, state) => BlocProvider.value(
+              value: ordersCubit(),
+              child: const OrdersPage(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.orderDetails,
+            builder: (context, state) => BlocProvider.value(
+              value: detailsCubit(state.pathParameters['id'] ?? ''),
+              child: const OrderDetailsPage(mapBuilder: _fakeMap),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          theme: AppTheme.light(const Locale('en')),
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('system back from tracking with no stack goes home', (
+      tester,
+    ) async {
+      // Arriving from the checkout success screen replaces
+      // the stack (`go`), so this is the whole stack.
+      await pumpRouted(tester, AppRoutes.orderLocation('order-1'));
+      expect(find.text('Order details'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home page'), findsOneWidget);
+    });
+
+    testWidgets('app-bar back from tracking with no stack goes home', (
+      tester,
+    ) async {
+      await pumpRouted(tester, AppRoutes.orderLocation('order-1'));
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home page'), findsOneWidget);
+    });
+
+    testWidgets('system back from tracking returns to my orders', (
+      tester,
+    ) async {
+      await pumpRouted(tester, AppRoutes.orders);
+      await tester.tap(find.text('Awaiting confirmation'));
+      await tester.pumpAndSettle();
+      expect(find.text('Order details'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('My orders'), findsOneWidget);
+      expect(find.text('Home page'), findsNothing);
+    });
+
+    testWidgets('system back from my orders with no stack goes home', (
+      tester,
+    ) async {
+      await pumpRouted(tester, AppRoutes.orders);
+      expect(find.text('My orders'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home page'), findsOneWidget);
     });
 
     testWidgets('no overflow at text scale 1.5 in Arabic dark', (tester) async {

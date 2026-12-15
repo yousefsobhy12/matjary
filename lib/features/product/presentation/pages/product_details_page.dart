@@ -12,6 +12,7 @@ import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
+import 'package:matjary/core/widgets/back_to_home_scope.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/core/widgets/glass_surface.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
@@ -49,27 +50,32 @@ class ProductDetailsPage extends StatelessWidget {
         // above the shell's nav bar.
         final loaded =
             state.status == ProductStatus.loaded && state.details != null;
-        return Scaffold(
-          extendBody: true,
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              Positioned.fill(
-                child: switch (state.status) {
-                  ProductStatus.loading => const _ProductLoading(),
-                  ProductStatus.error => _ProductError(state: state),
-                  ProductStatus.loaded => _ProductContent(state: state),
-                },
-              ),
-              PositionedDirectional(
-                top: 0,
-                start: 0,
-                end: 0,
-                child: _FloatingTopBar(state: state),
-              ),
-            ],
+        // A deep link can land here with no stack under it:
+        // Android back then goes home, like the floating
+        // back button, instead of leaving the app.
+        return BackToHomeScope(
+          child: Scaffold(
+            extendBody: true,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fill(
+                  child: switch (state.status) {
+                    ProductStatus.loading => const _ProductLoading(),
+                    ProductStatus.error => _ProductError(state: state),
+                    ProductStatus.loaded => _ProductContent(state: state),
+                  },
+                ),
+                PositionedDirectional(
+                  top: 0,
+                  start: 0,
+                  end: 0,
+                  child: _FloatingTopBar(state: state),
+                ),
+              ],
+            ),
+            bottomNavigationBar: loaded ? _BuyBar(state: state) : null,
           ),
-          bottomNavigationBar: loaded ? _BuyBar(state: state) : null,
         );
       },
     );

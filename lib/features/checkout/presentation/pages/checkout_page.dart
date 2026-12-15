@@ -11,6 +11,7 @@ import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/utils/price_formatter.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
+import 'package:matjary/core/widgets/back_to_home_scope.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/core/widgets/glass_sheet.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
@@ -177,53 +178,90 @@ class _CheckoutPageState extends State<CheckoutPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.checkoutTitle)),
-      body: BlocBuilder<CheckoutCubit, CheckoutState>(
-        builder: (context, state) {
-          final body = switch (state.status) {
-            CheckoutStatus.loading => const _CheckoutLoading(),
-            CheckoutStatus.error => _CheckoutMessage(
-              icon: Icons.cloud_off_outlined,
-              title: l10n.checkoutLoadErrorTitle,
-              body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
-              actionLabel: l10n.retry,
-              onAction: () => unawaited(context.read<CheckoutCubit>().load()),
-            ),
-            CheckoutStatus.empty => _CheckoutMessage(
-              icon: Icons.shopping_bag_outlined,
-              title: l10n.checkoutEmptyTitle,
-              body: l10n.checkoutEmptyBody,
-              actionLabel: l10n.cartBrowseProducts,
-              onAction: () => context.go(AppRoutes.catalog),
-            ),
-            CheckoutStatus.payment => _CheckoutPayment(
-              state: state,
-              onLeave: (route) => unawaited(_leavePayment(route)),
-            ),
-            CheckoutStatus.success => _CheckoutSuccess(state: state),
-            CheckoutStatus.ready => _CheckoutForm(
-              state: state,
-              addressFormKey: _addressFormKey,
-              mapPickerBuilder: widget.mapPickerBuilder,
-              locationService: widget.locationService,
-              onPlaceOrder: () => unawaited(_placeOrder(state)),
-            ),
-          };
-          // Back from the payment result follows the same
-          // rule as continue/home: restore the cart first
-          // (or warn while still confirming), never just pop
-          // away from an unpaid order.
-          if (state.status != CheckoutStatus.payment) return body;
-          return PopScope(
+    return BlocBuilder<CheckoutCubit, CheckoutState>(
+      builder: (context, state) {
+        final body = switch (state.status) {
+          CheckoutStatus.loading => const _CheckoutLoading(),
+          CheckoutStatus.error => _CheckoutMessage(
+            icon: Icons.cloud_off_outlined,
+            title: l10n.checkoutLoadErrorTitle,
+            body: state.failure?.localized(l10n) ?? l10n.failureUnexpected,
+            actionLabel: l10n.retry,
+            onAction: () => unawaited(context.read<CheckoutCubit>().load()),
+          ),
+          CheckoutStatus.empty => _CheckoutMessage(
+            icon: Icons.shopping_bag_outlined,
+            title: l10n.checkoutEmptyTitle,
+            body: l10n.checkoutEmptyBody,
+            actionLabel: l10n.cartBrowseProducts,
+            onAction: () => context.go(AppRoutes.catalog),
+          ),
+          CheckoutStatus.payment => _CheckoutPayment(
+            state: state,
+            onLeave: (route) => unawaited(_leavePayment(route)),
+          ),
+          CheckoutStatus.success => _CheckoutSuccess(state: state),
+          CheckoutStatus.ready => _CheckoutForm(
+            state: state,
+            addressFormKey: _addressFormKey,
+            mapPickerBuilder: widget.mapPickerBuilder,
+            locationService: widget.locationService,
+            onPlaceOrder: () => unawaited(_placeOrder(state)),
+          ),
+        };
+        // Back behavior per status. The payment result
+        // follows the same rule as continue/home: restore
+        // the cart first (or warn while still confirming),
+        // never just pop away from an unpaid order. The
+        // success screen goes home: the order is placed and
+        // the cart is empty, so popping back to it (or, with
+        // no stack, out of the app) helps nobody. Every
+        // other status pops normally, or goes home when a
+        // guard return left nothing under checkout.
+        final scopedBody = switch (state.status) {
+          CheckoutStatus.payment => PopScope(
             canPop: false,
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) unawaited(_leavePayment(AppRoutes.cart));
             },
             child: body,
-          );
-        },
-      ),
+          ),
+          CheckoutStatus.success => PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) context.go(AppRoutes.home);
+            },
+            child: body,
+          ),
+          _ => BackToHomeScope(child: body),
+        };
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(l10n.checkoutTitle),
+            // The app-bar back follows Android back: home
+            // from success, home with no stack, and the
+            // default pop (intercepted by the leave rule)
+            // on the payment result.
+            leading: switch (state.status) {
+              CheckoutStatus.success => IconButton(
+                tooltip: l10n.back,
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => context.go(AppRoutes.home),
+              ),
+              CheckoutStatus.payment => null,
+              _ =>
+                Navigator.of(context).canPop()
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.back,
+                        icon: const Icon(Icons.arrow_back),
+                        onPressed: () => context.go(AppRoutes.home),
+                      ),
+            },
+          ),
+          body: scopedBody,
+        );
+      },
     );
   }
 }
