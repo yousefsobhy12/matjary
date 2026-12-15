@@ -9,7 +9,7 @@ import 'package:matjary/features/checkout/domain/entities/checkout.dart';
 /// default badge, and the delivery lines. Shared by the
 /// checkout picker (where [selected] draws the primary border
 /// and check, like the payment methods, and [onEdit] adds an
-/// edit button beside the check) and the profile address book
+/// edit button under the check) and the profile address book
 /// (where [actions] carries edit/delete/default).
 class AddressCard extends StatelessWidget {
   const new({
@@ -153,13 +153,29 @@ class AddressCard extends StatelessWidget {
             actions!,
           ] else if (onTap != null) ...[
             const SizedBox(width: AppSpacing.s12),
-            Icon(
-              selected ? Icons.check_circle : Icons.radio_button_unchecked,
-              color: selected ? colors.textAccent : colors.textSecondary,
+            // One trailing column: the select mark on top and,
+            // under it, the space the edit button overlays
+            // outside the card's semantics node (below). The
+            // column is as wide as the edit target, so the
+            // mark stays centered over the pencil in both
+            // directions.
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  selected
+                      ? Icons.check_circle
+                      : Icons.radio_button_unchecked,
+                  color: selected
+                      ? colors.textAccent
+                      : colors.textSecondary,
+                ),
+                if (onEdit != null) ...[
+                  const SizedBox(height: AppSpacing.s4),
+                  const SizedBox(width: 48, height: 48),
+                ],
+              ],
             ),
-            // Space for the edit button, which overlays this
-            // spot outside the card's semantics node (below).
-            if (onEdit != null) const SizedBox(width: 48, height: 48),
           ],
         ],
       ),
@@ -171,9 +187,10 @@ class AddressCard extends StatelessWidget {
     // ExcludeSemantics it would be unreachable for screen
     // readers, and merged into the card node it could not be
     // activated separately. It overlays the 48dp space the
-    // content reserves beside the check icon (card padding
-    // 16 from the top and end edges), so its tap never falls
-    // through to selecting the card.
+    // content reserves under the check icon (card padding 16
+    // from the end edge; 16 + the 24dp mark + 4 gap from the
+    // top), so its tap never falls through to selecting the
+    // card.
     return Stack(
       children: [
         Semantics(
@@ -196,8 +213,12 @@ class AddressCard extends StatelessWidget {
         ),
         if (onEdit != null)
           PositionedDirectional(
-            top: AppSpacing.s16,
-            end: AppSpacing.s16,
+            // Under the select mark: card padding, the 24dp
+            // mark, and the 4dp gap the content reserves. The
+            // extra 1 is the card border the content sits
+            // inside, so the pencil centers on the mark.
+            top: AppSpacing.s16 + 24 + AppSpacing.s4 + 1,
+            end: AppSpacing.s16 + 1,
             child: IconButton(
               tooltip: l10n.addressesEdit,
               onPressed: onEdit,

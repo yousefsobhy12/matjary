@@ -431,6 +431,14 @@ void main() {
     final editSize = tester.getSize(find.byTooltip('Edit address').first);
     expect(editSize.width, greaterThanOrEqualTo(48));
     expect(editSize.height, greaterThanOrEqualTo(48));
+    // The pencil sits under the select mark, centered in the
+    // same trailing column — not beside it.
+    final markCenter = tester.getCenter(find.byIcon(Icons.check_circle));
+    final editCenter = tester.getCenter(
+      find.byTooltip('Edit address').first,
+    );
+    expect(editCenter.dy, greaterThan(markCenter.dy));
+    expect(editCenter.dx, closeTo(markCenter.dx, 1));
     // Cairo shipping while Home is the selected default.
     expect(find.text('55,050 EGP'), findsWidgets);
 
@@ -528,6 +536,13 @@ void main() {
     await pumpPage(tester, locale: const Locale('ar'), textScale: 1.5);
 
     expect(find.byTooltip('تعديل العنوان'), findsOneWidget);
+    // RTL at 1.5: the pencil is under the select mark, in the
+    // same column on the card's end edge, with no overflow.
+    final markCenter = tester.getCenter(find.byIcon(Icons.check_circle));
+    final editCenter = tester.getCenter(find.byTooltip('تعديل العنوان'));
+    expect(editCenter.dy, greaterThan(markCenter.dy));
+    expect(editCenter.dx, closeTo(markCenter.dx, 1));
+    expect(tester.takeException(), isNull);
     await tester.tap(find.byTooltip('تعديل العنوان'));
     await tester.pumpAndSettle();
 
