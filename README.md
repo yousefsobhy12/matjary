@@ -55,7 +55,12 @@ text scale), motion that respects the system reduce-motion
 setting everywhere (entrances, the offer carousel, page
 transitions, glass sheets and confirm dialogs), and
 performance (lazy lists and grids, selector-scoped rebuilds,
-product images decoded and disk-cached at card size).
+product images decoded and disk-cached at card size). Saved
+addresses can also be edited right from the checkout picker
+(the same form, updating the same row), and Android back
+never leaves the app from a screen reached without a stack
+under it — order tracking after checkout included — it goes
+home instead, while back with a stack pops normally.
 
 ## Tech stack
 
