@@ -1,7 +1,9 @@
-# Email confirmation OTP
+# Email confirmation and password-reset OTP
 
-Matjary is a mobile app, so sign-up confirmation is a 6-digit code,
-not a link: sign up -> enter the emailed code -> sign in.
+Matjary is a mobile app, so sign-up confirmation and password
+recovery are 6-digit codes, not links: sign up -> enter the emailed
+code -> sign in; forgot password -> enter the emailed code + new
+password -> sign in with the new password.
 
 ## App flow
 
@@ -14,6 +16,14 @@ not a link: sign up -> enter the emailed code -> sign in.
 - If a backend ever returns a session immediately from sign-up
   (confirmation off), the app signs it out and goes to sign-in
   without pretending a code was sent.
+- Password recovery uses the same shape: `resetPasswordForEmail`
+  (no redirect URL) sends the code, `/reset-password` collects the
+  code + new password (60-second resend cooldown), the code is
+  verified with `verifyOTP` (`type: recovery`), `updateUser` sets
+  the password, and the recovery session is signed out so the user
+  lands on sign-in. If saving fails (weak/same password) the
+  verified session is kept for the retry, so the consumed code is
+  never asked for twice; leaving the screen drops the session.
 
 ## Hosted Supabase configuration
 
@@ -25,6 +35,12 @@ Required live settings:
   `رمز تأكيد حسابك في متجري | Your Matjary verification code`
 - Confirmation template: `supabase/templates/confirmation.html`
   (contains `{{ .Token }}` and no confirmation link)
+- Recovery subject:
+  `رمز إعادة تعيين كلمة المرور في متجري | Your Matjary password reset code`
+- Recovery template: `supabase/templates/recovery.html` (same
+  design, `{{ .Token }}` once, no recovery link; applied live
+  2026-12-16 via `mailer_subjects_recovery` /
+  `mailer_templates_recovery_content` and verified byte-for-byte)
 
 `supabase/config.toml` carries the same template for local
 development.

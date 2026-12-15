@@ -223,10 +223,10 @@ dashboard → Authentication, or the Management API
 - Minimum password length 6 (the app validates the same).
 - Redirect allow-list contains exactly `matjary://auth-callback/`
   (trailing slash included — without it the value is silently not
-  stored). Password-recovery emails return through
-  this deep link; sign-up confirmation uses an OTP, not a link; Android declares a matching intent-filter for the
-  `matjary` scheme, and the app routes a recovery session to the
-  set-new-password screen.
+  stored), and Android declares a matching intent-filter for the
+  `matjary` scheme. Neither sign-up confirmation nor password
+  recovery uses it any more: both are 6-digit OTPs entered in the
+  app (see `docs/auth-email-otp.md`).
 
 Sign-up sends `full_name` in the user metadata, which the
 `handle_new_user` trigger copies into `profiles`. The app reads and
