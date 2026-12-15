@@ -11,3 +11,15 @@ verify_jwt = true
 
 [functions.paymob-webhook]
 verify_jwt = false
+
+# Email confirmation is a 6-digit OTP entered in the app, not a link.
+[auth]
+enable_signup = true
+
+[auth.email]
+enable_confirmations = true
+otp_length = 6
+
+[auth.email.template.confirmation]
+subject = "رمز تأكيد حسابك في متجري | Your Matjary verification code"
+content_path = "./supabase/templates/confirmation.html"

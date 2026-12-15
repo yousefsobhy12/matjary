@@ -109,10 +109,10 @@ account. Without the defines the app still opens, and the home screen
 explains the missing store configuration with a retry instead of
 crashing. The same applies to the catalog and product details.
 
-Demo account (one tap from the login screen, intentionally public):
-`demo@matjary.app` / `MatjaryDemo123!`. It is a shared demo
-account: anything saved on it is visible to anyone who signs
-in with it, so never put real personal data there.
+Sign-up confirmation is a 6-digit email OTP entered in the app
+(sign up -> code -> sign in), not a link. See
+`docs/auth-email-otp.md`, including the free-plan custom-SMTP
+step required before the hosted template can carry the code.
 
 ## Security model and honest limits
 

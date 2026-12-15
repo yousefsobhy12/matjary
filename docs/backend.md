@@ -215,13 +215,16 @@ dashboard → Authentication, or the Management API
 `PATCH /v1/projects/<ref>/config/auth`):
 
 - Email provider enabled, sign-ups open, **email confirmation on**
-  (`mailer_autoconfirm: false`): a new account has no session until
-  the confirmation link is opened, and the app says so.
+  (`mailer_autoconfirm: false`, `mailer_otp_length: 6`): a new
+  account has no session until the 6-digit email OTP is verified
+  in the app, then the app signs that session out and lands on
+  sign-in. See `docs/auth-email-otp.md` for the template and the
+  free-plan custom-SMTP step the hosted template still needs.
 - Minimum password length 6 (the app validates the same).
 - Redirect allow-list contains exactly `matjary://auth-callback/`
   (trailing slash included — without it the value is silently not
-  stored). Confirmation and password-recovery emails return through
-  this deep link; Android declares a matching intent-filter for the
+  stored). Password-recovery emails return through
+  this deep link; sign-up confirmation uses an OTP, not a link; Android declares a matching intent-filter for the
   `matjary` scheme, and the app routes a recovery session to the
   set-new-password screen.
 
@@ -230,11 +233,8 @@ Sign-up sends `full_name` in the user metadata, which the
 updates only its own profile row (RLS), and wishlist/cart routes
 redirect guests to sign-in while home, catalog and profile stay open.
 
-Demo account for clients: `demo@matjary.app` / `MatjaryDemo123!`,
-entered with one tap from the login screen. The credentials are
-intentionally public; the account holds no real data. It is created
-and email-confirmed by the project owner on the Supabase project —
-if it stops working, recreate it there with these values.
+There is no shared demo account; every tester creates their own
+account through the OTP sign-up flow.
 
 ## Verification
 

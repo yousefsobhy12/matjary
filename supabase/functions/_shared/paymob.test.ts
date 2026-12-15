@@ -126,7 +126,7 @@ Deno.test("provider error sanitization keeps diagnosis, drops echoes", () => {
 
   const validation = sanitizedProviderError(JSON.stringify({
     billing_data: {
-      phone_number: ["Phone +201012345678 is invalid for demo@matjary.app"],
+      phone_number: ["Phone +201012345678 is invalid for customer@example.com"],
     },
     code: "validation_error",
   }));
@@ -136,7 +136,7 @@ Deno.test("provider error sanitization keeps diagnosis, drops echoes", () => {
     true,
   );
   assertEquals(validation.detail?.includes("01012345678"), false);
-  assertEquals(validation.detail?.includes("demo@matjary.app"), false);
+  assertEquals(validation.detail?.includes("customer@example.com"), false);
 
   const keyEcho = sanitizedProviderError(
     "bad key sk_test_1234567890abcdef used",
