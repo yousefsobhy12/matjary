@@ -6,6 +6,15 @@ through **Paymob in test mode** — no real money moves in the
 MVP, and the same code goes live by swapping test keys and
 integration IDs for live ones.
 
+Status, honestly: card payment is verified end to end in
+test mode (order confirmed by the webhook). The test wallet
+integration exists in the Paymob dashboard but is not linked
+to the Intention API on Paymob's side, so creating a wallet
+intention currently fails at Paymob and the app answers
+payment unavailable; retrying that fix is deferred to the
+end of the project. Nothing in the app or backend can settle
+a wallet payment until Paymob links the integration.
+
 ## How a payment flows
 
 1. The customer picks card or wallet at checkout and confirms.

@@ -61,7 +61,20 @@ addresses can also be edited right from the checkout picker
 editor with unsaved edits asks first, and Android back
 never leaves the app from a screen reached without a stack
 under it — order tracking after checkout included — it goes
-home instead, while back with a stack pops normally.
+home instead, while back with a stack pops normally. A
+security hardening pass then audited the whole backend
+live: row level security on every table, owner-only access
+to addresses, orders, cart, wishlist, profile and payments,
+no client writes to prices, stock, payments or promo codes,
+and order RPCs that re-check ownership server-side — proven
+by a cross-user access script (`supabase/tests/verify_s16.sql`,
+42 checks, rolled back) where a guest and a second account
+try to reach the first account's data and fail. The pass
+also capped the image bucket (size and image types only),
+removed inherited client privileges from future tables,
+bounded client-writable inputs in the database, and added
+tests for the auth validators, route guards and localized
+failure messages.
 
 ## Tech stack
 
@@ -97,7 +110,30 @@ explains the missing store configuration with a retry instead of
 crashing. The same applies to the catalog and product details.
 
 Demo account (one tap from the login screen, intentionally public):
-`demo@matjary.app` / `MatjaryDemo123!`.
+`demo@matjary.app` / `MatjaryDemo123!`. It is a shared demo
+account: anything saved on it is visible to anyone who signs
+in with it, so never put real personal data there.
+
+## Security model and honest limits
+
+- The app only ever receives the Supabase publishable key via
+  `--dart-define`. Row level security is the boundary: guests
+  read the active catalog, signed-in users touch only their
+  own rows, and prices, stock, totals, discounts and payment
+  outcomes are computed or settled server-side (`place_order`
+  RPC and the HMAC-verified Paymob webhook). Promo codes are
+  not readable through the API at all.
+- Paymob runs in test mode. Card payment is verified end to
+  end; the test wallet integration is not yet linked to
+  Paymob's Intention API on Paymob's side, so wallet payment
+  currently answers unavailable instead of completing. No
+  real money moves.
+- The courier feed is a demo simulation: a signed-in customer
+  can advance their own order with `simulate_courier_step`.
+  That RPC must be dropped or admin-gated before any real
+  store use (see `docs/order-tracking.md`).
+- Product images sit in a public-read bucket (catalog content,
+  size- and type-capped); there is no client upload or listing.
 
 Run the checks with:
 

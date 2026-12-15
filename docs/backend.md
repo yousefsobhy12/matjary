@@ -21,12 +21,13 @@ Migrations live in `supabase/migrations/` and run in filename order:
 | `20261209190001_schema.sql` | Enums, tables, indexes, `updated_at` triggers, profile auto-create trigger, cart variant validation trigger |
 | `20261209190002_rls_grants.sql` | RLS enablement, policies, explicit grants |
 | `20261209190003_rpcs.sql` | `place_order`, `cancel_order`, `validate_promo_code` |
-| `20261209190004_storage_realtime.sql` | Public `product-images` bucket + read policy, realtime for `orders` and `delivery_tracking` |
+| `20261209190004_storage_realtime.sql` | Public `product-images` bucket (no client policies: direct file URLs only, no listing), realtime for `orders` and `delivery_tracking` |
 | `20261210180001_search_normalization.sql` | Arabic/English search normalization columns and indexes |
 | `20261213230001_paymob_payments.sql` | Unique Paymob transaction reference (webhook idempotency) and latest-attempt index |
 | `20261214020001_abandon_unpaid_order.sql` | Leaving an unpaid payment restores the cart exactly once |
 | `20261214040001_service_role_payment_grants.sql` | Payment-table privileges for the Edge Functions' role |
 | `20261214060001_orders_tracking.sql` | Order-item image snapshot (+ `place_order` refresh and backfill) and the demo `simulate_courier_step` RPC |
+| `20261215180001_security_hardening.sql` | S16 audit fixes: search function not client-executable, bucket size/mime caps, no inherited client privileges on future tables, input bounds |
 
 Enums: `order_status` (`pending`, `confirmed`, `preparing`, `shipped`,
 `delivered`, `cancelled`), `payment_method` (`cash_on_delivery`, `card`,
@@ -236,6 +237,18 @@ and email-confirmed by the project owner on the Supabase project —
 if it stops working, recreate it there with these values.
 
 ## Verification
+
+`supabase/tests/verify_s16.sql` is the S16 cross-user audit
+(42 checks, rolled back, run live 2026-12-15): structure
+(RLS, policies, bucket caps, RPC execute grants, input
+bounds, future-table defaults), a guest who can read the
+catalog but nothing personal, and a second signed-in user
+who cannot see, edit, delete or forge the first user's
+addresses, orders, items, payments, tracking, cart,
+wishlist or profile, cannot write prices/stock/orders/
+payments or read promo codes, and gets `order_not_found` /
+`address_not_found` from every order RPC aimed at someone
+else's data — while the owner still sees their own rows.
 
 `supabase/tests/verify_s13.sql` covers the S13 image snapshot and demo
 courier simulation the same way (rolled back, every row `pass`).
