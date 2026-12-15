@@ -5,6 +5,7 @@ import 'package:matjary/core/router/app_routes.dart';
 import 'package:matjary/core/theme/app_colors.dart';
 import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
+import 'package:matjary/core/widgets/matjary_logo.dart';
 
 /// The shared frame of the auth screens: an indigo header carrying
 /// the brand identity, title and subtitle, with the form in a card
@@ -188,26 +189,17 @@ class AuthScaffold extends StatelessWidget {
                         const SizedBox(height: AppSpacing.s16),
                         Row(
                           children: [
-                            // Temporary logo placeholder: an amber tile
-                            // with the Arabic initial, swapped for the
-                            // real app logo when it exists.
-                            ExcludeSemantics(
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: colors.accent,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  'م',
-                                  style: textTheme.titleLarge?.copyWith(
-                                    color: _headerEnd,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                            // The brand tile on the indigo header: a
+                            // soft white ring keeps its edge visible
+                            // against the gradient.
+                            Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.35),
                                 ),
                               ),
+                              child: const MatjaryLogo(size: 42),
                             ),
                             const SizedBox(width: AppSpacing.s12),
                             Text(

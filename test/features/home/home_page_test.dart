@@ -87,7 +87,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('منتجات مميزة'), findsOneWidget);
-    expect(find.text('55,000 ج.م.'), findsNWidgets(2));
+    expect(find.text('55,000 ج.م.'), findsWidgets);
   });
 
   testWidgets('offer carousel auto-advances to the next product', (

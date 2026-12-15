@@ -14,6 +14,7 @@ import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/back_to_home_scope.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
 import 'package:matjary/core/widgets/glass_sheet.dart';
+import 'package:matjary/core/widgets/matjary_logo.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:matjary/features/cart/presentation/cubit/cart_state.dart';
@@ -841,6 +842,8 @@ class _CheckoutSuccess extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const MatjaryLogo(size: 64),
+            const SizedBox(height: AppSpacing.s20),
             Container(
               width: 88,
               height: 88,

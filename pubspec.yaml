@@ -56,6 +56,8 @@ dependencies:
 
 dev_dependencies:
   bloc_test: ^10.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
@@ -72,6 +74,7 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
 
   fonts:
     - family: Outfit
@@ -121,3 +124,23 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Launcher icons, generated from the brand logo with:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  # No ios/ folder in the project yet; flip to true when it exists.
+  ios: false
+  image_path: assets/brand/matjary_logo.png
+  adaptive_icon_background: "#5B4BD6"
+  adaptive_icon_foreground: assets/brand/matjary_logo_foreground.png
+  remove_alpha_ios: true
+
+# Native splash, generated with:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#5B4BD6"
+  image: assets/brand/matjary_splash.png
+  android_12:
+    color: "#5B4BD6"
+    image: assets/brand/matjary_logo_foreground.png

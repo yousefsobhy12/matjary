@@ -12,6 +12,7 @@ import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_nav_bar.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/entrance_animation.dart';
+import 'package:matjary/core/widgets/matjary_logo.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/catalog/presentation/cubit/catalog_cubit.dart';
 import 'package:matjary/features/catalog/presentation/widgets/product_card.dart';
@@ -101,10 +102,10 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// The header, Evolo-style: just a greeting to the user —
-/// with their first name when signed in — and the search field
-/// below it. No stage, no brand name, no tagline, no toggles;
-/// the language and theme controls live in Profile settings.
+/// The header: the brand row (logo + store name), a greeting to
+/// the user — with their first name when signed in — and the
+/// search field below it. No stage, no tagline, no toggles; the
+/// language and theme controls live in Profile settings.
 class _HomeHeader extends StatelessWidget {
   const new();
 
@@ -135,6 +136,20 @@ class _HomeHeader extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            EntranceAnimation(
+              child: Row(
+                children: [
+                  const MatjaryLogo(size: 36),
+                  const SizedBox(width: AppSpacing.s8),
+                  Text(
+                    isArabic ? 'متجري' : 'Matjary',
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s16),
             EntranceAnimation(
               child: Text(
                 greeting,
