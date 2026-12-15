@@ -57,7 +57,8 @@ transitions, glass sheets and confirm dialogs), and
 performance (lazy lists and grids, selector-scoped rebuilds,
 product images decoded and disk-cached at card size). Saved
 addresses can also be edited right from the checkout picker
-(the same form, updating the same row), and Android back
+(the same form, updating the same row), leaving the address
+editor with unsaved edits asks first, and Android back
 never leaves the app from a screen reached without a stack
 under it — order tracking after checkout included — it goes
 home instead, while back with a stack pops normally.
