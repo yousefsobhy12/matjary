@@ -29,6 +29,16 @@ Required live settings:
 `supabase/config.toml` carries the same template for local
 development.
 
+The template is a designed, table-based HTML email (Matjary indigo /
+amber identity, Arabic RTL with a short English summary, inline CSS
+for Gmail/Outlook/Apple Mail, dark-mode aware). It deliberately uses
+no external images yet: the header shows a text wordmark
+(«متجري Matjary») with a monogram tile. When the app logo exists,
+replace that header block with a hosted logo image — the exact spot
+and a ready `<img>` snippet are marked by the `LOGO PLACEHOLDER`
+comment in `supabase/templates/confirmation.html` — then re-apply the
+template live.
+
 ### Free-plan blocker (checked live 2026-12-15)
 
 This project is on the Supabase free plan with the default email
