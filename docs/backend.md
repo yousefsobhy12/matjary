@@ -219,7 +219,7 @@ dashboard → Authentication, or the Management API
   account has no session until the 6-digit email OTP is verified
   in the app, then the app signs that session out and lands on
   sign-in. See `docs/auth-email-otp.md` for the template and the
-  free-plan custom-SMTP step the hosted template still needs.
+  Brevo free SMTP sender (300 emails/day) and the live template.
 - Minimum password length 6 (the app validates the same).
 - Redirect allow-list contains exactly `matjary://auth-callback/`
   (trailing slash included — without it the value is silently not

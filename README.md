@@ -111,8 +111,8 @@ crashing. The same applies to the catalog and product details.
 
 Sign-up confirmation is a 6-digit email OTP entered in the app
 (sign up -> code -> sign in), not a link. See
-`docs/auth-email-otp.md`, including the free-plan custom-SMTP
-step required before the hosted template can carry the code.
+`docs/auth-email-otp.md`, sent through Brevo's free SMTP relay (300 emails/day)
+with the designed OTP template applied live.
 
 ## Security model and honest limits
 

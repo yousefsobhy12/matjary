@@ -39,38 +39,25 @@ and a ready `<img>` snippet are marked by the `LOGO PLACEHOLDER`
 comment in `supabase/templates/confirmation.html` — then re-apply the
 template live.
 
-### Free-plan blocker (checked live 2026-12-15)
+### Live sender: Brevo free SMTP (applied 2026-12-15)
 
-This project is on the Supabase free plan with the default email
-provider, and Supabase rejects template edits there:
-`Email template modification is not available for free tier projects
-using the default email provider`. The OTP length and confirmation
-settings above are applied, but the hosted template still contains
-the default link until a custom SMTP provider is configured. Do not
-retest sign-up expecting a code before that step.
+The hosted project sends auth email through Brevo's free SMTP relay
+(300 emails/day, no card): host `smtp-relay.brevo.com`, port `587`,
+sender name `Matjary`. The SMTP key lives only in Supabase's SMTP
+settings — never in this repo or chat. With custom SMTP enabled,
+Supabase accepted the designed OTP template above; it was applied
+live via the Management API (`mailer_subjects_confirmation` /
+`mailer_templates_confirmation_content`) and verified byte-for-byte
+against `supabase/templates/confirmation.html` (contains
+`{{ .Token }}`, no confirmation link).
 
-Free no-domain option: Gmail SMTP with an app password. The project
-owner does this in the dashboards directly; the app password is
-never shared in chat or stored in this repo.
+`rate_limit_email_sent` is set to 100 emails/hour, comfortably
+inside Brevo's 300/day free allowance while still bounding abuse.
+The default provider's 2-emails/hour cap no longer applies.
 
-1. In the Google account that will send the mail, enable 2-Step
-   Verification, then create an App Password named `Supabase`.
-2. In Supabase: Authentication -> Emails -> SMTP Settings -> Enable
-   custom SMTP:
-   - Sender email: that same Gmail address
-   - Sender name: `Matjary`
-   - Host: `smtp.gmail.com`
-   - Port: `587`
-   - Username: that same Gmail address
-   - Password: the Google App Password
-3. Save, then apply the confirmation subject/template above
-   (Authentication -> Emails -> Templates -> Confirm sign up, or the
-   Management API `mailer_subjects_confirmation` /
-   `mailer_templates_confirmation_content` fields).
-4. Sign up in the app with a real inbox and confirm the email
-   contains a 6-digit code and no confirmation link.
-
-Custom SMTP also lifts the default sender's very low email rate
-limit. A verified custom domain with a transactional provider is
-the production upgrade when the store gets a domain; it is not
-needed for this demo.
+Honest limit: without a custom domain, Brevo sends from its shared
+relay identity with the verified Gmail address as the sender, so
+deliverability/branding is interim. A verified custom domain with
+SPF/DKIM is the production upgrade when the store gets a domain.
+When the app logo exists, swap it in at the template's
+`LOGO PLACEHOLDER` marker and re-apply the template live.
