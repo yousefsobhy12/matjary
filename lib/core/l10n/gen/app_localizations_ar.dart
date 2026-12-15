@@ -14,7 +14,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authConfirmationRequired =>
-      'تم إنشاء الحساب. راجع إيميلك وافتح رابط التأكيد، وبعدين سجّل دخولك.';
+      'تم إنشاء الحساب. اكتب الرمز المكوّن من 6 أرقام اللي بعتناه لإيميلك.';
+
+  @override
+  String get authAccountReady => 'تم إنشاء الحساب. سجّل دخولك عشان تكمّل.';
+
+  @override
+  String get authEmailVerified => 'تم تأكيد إيميلك. سجّل دخولك عشان تكمّل.';
+
+  @override
+  String get authOtpCode => 'رمز التأكيد';
+
+  @override
+  String get authOtpCodeHint => '6 أرقام';
+
+  @override
+  String get authOtpInvalidLength => 'اكتب الرمز المكوّن من 6 أرقام.';
+
+  @override
+  String get authOtpResend => 'ابعت الرمز تاني';
+
+  @override
+  String authOtpResendIn(int seconds) {
+    return 'تقدر تبعته تاني بعد $seconds ثانية';
+  }
+
+  @override
+  String get authOtpResent => 'رمز جديد في الطريق لإيميلك.';
+
+  @override
+  String authOtpSubtitle(String email) {
+    return 'بعتنا رمز مكوّن من 6 أرقام إلى $email. اكتبه هنا عشان تأكد حسابك.';
+  }
+
+  @override
+  String get authOtpTitle => 'راجع إيميلك';
+
+  @override
+  String get authOtpVerify => 'تأكيد الإيميل';
 
   @override
   String get authForgotSubtitle =>
@@ -24,7 +61,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authForgotTitle => 'نسيت كلمة السر';
 
   @override
-  String get authLoginSubtitle => 'سجّل دخولك عشان تشوف مفضلتك وسلتك وطلباتك.';
+  String get authLoginSubtitle => 'سجّل دخولك عشان تشوف مفضلاتك وسلتك وطلباتك.';
 
   @override
   String get authLoginTitle => 'أهلاً بعودتك';
@@ -34,7 +71,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authRegisterSubtitle =>
-      'اعمل حساب عشان تحفظ مفضلتك وسلتك وطلباتك.';
+      'اعمل حساب عشان تحفظ مفضلاتك وسلتك وطلباتك.';
 
   @override
   String get authRegisterTitle => 'إنشاء حساب';
@@ -400,12 +437,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyEgp => 'ج.م.';
 
   @override
-  String get demoHint => 'بضغطة واحدة، من غير تسجيل.';
-
-  @override
-  String get demoSignIn => 'جرّب الحساب التجريبي';
-
-  @override
   String discountBadge(int percent) {
     return '-$percent%';
   }
@@ -433,7 +464,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get failureEmailNotConfirmed =>
-      'أكّد إيميلك الأول: افتح الرابط اللي بعتناهولك، وبعدين سجّل دخولك.';
+      'أكّد إيميلك الأول بالرمز المكوّن من 6 أرقام، وبعدين سجّل دخولك.';
+
+  @override
+  String get failureInvalidOtp =>
+      'الرمز ده غلط أو انتهت صلاحيته. راجعه وحاول تاني.';
 
   @override
   String get failureEmptyCart => 'سلتك فاضية، فمفيش حاجة تتطلب.';
@@ -649,7 +684,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileGuestBody =>
-      'سجّل دخولك عشان تحفظ مفضلتك وسلتك وتطلب وتتابع طلباتك. التصفح مفتوح من غير حساب.';
+      'سجّل دخولك عشان تحفظ مفضلاتك وسلتك وتطلب وتتابع طلباتك. التصفح مفتوح من غير حساب.';
 
   @override
   String get profileGuestTitle => 'انت بتتصفح كزائر';
@@ -701,7 +736,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOutConfirmBody =>
-      'تقدر ترجع تسجّل دخولك في أي وقت. مفضلتك وسلتك وطلباتك محفوظة على حسابك.';
+      'تقدر ترجع تسجّل دخولك في أي وقت. مفضلاتك وسلتك وطلباتك محفوظة على حسابك.';
 
   @override
   String get signOutConfirmTitle => 'تسجيل الخروج؟';
@@ -782,25 +817,25 @@ class AppLocalizationsAr extends AppLocalizations {
       'اضغط على القلب في أي منتج عشان تحفظه هنا لبعدين.';
 
   @override
-  String get wishlistEmptyTitle => 'مفضلتك فاضية';
+  String get wishlistEmptyTitle => 'مفضلاتك فاضية';
 
   @override
-  String get wishlistLoadErrorTitle => 'مقدرناش نحمّل مفضلتك';
+  String get wishlistLoadErrorTitle => 'مقدرناش نحمّل مفضلاتك';
 
   @override
-  String get wishlistLoading => 'جاري تحميل مفضلتك';
+  String get wishlistLoading => 'جاري تحميل مفضلاتك';
 
   @override
   String get wishlistRemove => 'شيل من المفضلة';
 
   @override
-  String get wishlistRemoved => 'اتشال من مفضلتك';
+  String get wishlistRemoved => 'اتشال من مفضلاتك';
 
   @override
   String get wishlistSave => 'احفظ في المفضلة';
 
   @override
-  String get wishlistSaved => 'اتحفظ في مفضلتك';
+  String get wishlistSaved => 'اتحفظ في مفضلاتك';
 
   @override
   String get wishlistTitle => 'المفضلة';

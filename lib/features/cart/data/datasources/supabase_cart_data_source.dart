@@ -16,7 +16,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 /// added first, so the cart renders from a single request. That
 /// select shape, the `validate_promo_code` RPC and the
 /// insert/update/delete round-trip were all verified live
-/// against the project with the demo account (2026-12-11):
+/// against the project with the test account (2026-12-11):
 /// WELCOME10 on a 1,000 subtotal returns a 100.00 discount, an
 /// unknown code returns invalid, and a test line was inserted,
 /// raised to quantity 2 and deleted again.

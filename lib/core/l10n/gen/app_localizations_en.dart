@@ -14,7 +14,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authConfirmationRequired =>
-      'Account created. Check your email and open the confirmation link, then sign in.';
+      'Account created. Enter the 6-digit code we sent to your email.';
+
+  @override
+  String get authAccountReady => 'Account created. Sign in to continue.';
+
+  @override
+  String get authEmailVerified => 'Email verified. Sign in to continue.';
+
+  @override
+  String get authOtpCode => 'Verification code';
+
+  @override
+  String get authOtpCodeHint => '6 digits';
+
+  @override
+  String get authOtpInvalidLength => 'Enter the 6-digit code.';
+
+  @override
+  String get authOtpResend => 'Resend code';
+
+  @override
+  String authOtpResendIn(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get authOtpResent => 'A new code is on its way to your email.';
+
+  @override
+  String authOtpSubtitle(String email) {
+    return 'We sent a 6-digit code to $email. Enter it here to confirm your account.';
+  }
+
+  @override
+  String get authOtpTitle => 'Check your email';
+
+  @override
+  String get authOtpVerify => 'Verify email';
 
   @override
   String get authForgotSubtitle =>
@@ -397,12 +434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyEgp => 'EGP';
 
   @override
-  String get demoHint => 'One tap, no sign-up needed.';
-
-  @override
-  String get demoSignIn => 'Try the demo account';
-
-  @override
   String discountBadge(int percent) {
     return '-$percent%';
   }
@@ -430,7 +461,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failureEmailNotConfirmed =>
-      'Confirm your email first: open the link we sent you, then sign in.';
+      'Confirm your email first with the 6-digit code, then sign in.';
+
+  @override
+  String get failureInvalidOtp =>
+      'That code is incorrect or expired. Check it and try again.';
 
   @override
   String get failureEmptyCart =>

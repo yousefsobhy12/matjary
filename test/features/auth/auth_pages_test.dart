@@ -75,7 +75,9 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('register explains the confirmation email', (tester) async {
+  testWidgets('register goes to OTP then sign-in, with no demo account', (
+    tester,
+  ) async {
     await setUpApp(tester);
     await openLogin(tester);
 
@@ -94,8 +96,27 @@ void main() {
     await tester.enterText(field('Confirm password'), 'secret1');
     await tester.tap(find.text('Create account').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Check your email'), findsOneWidget);
-    expect(find.text('Back to sign in'), findsOneWidget);
+    expect(find.text('Check your email'), findsOneWidget);
+    expect(find.textContaining('user@example.com'), findsOneWidget);
+    expect(find.textContaining('Resend in'), findsOneWidget);
+
+    await tester.enterText(field('Verification code'), '000000');
+    await tester.tap(find.text('Verify email'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('incorrect or expired'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 61));
+    await tester.tap(find.text('Resend code'));
+    await tester.pumpAndSettle();
+    expect(authRepository.resendOtpCalls, 1);
+    expect(find.textContaining('new code is on its way'), findsOneWidget);
+
+    await tester.enterText(field('Verification code'), '123456');
+    await tester.tap(find.text('Verify email'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.textContaining('Email verified'), findsOneWidget);
+    expect(find.textContaining('demo account'), findsNothing);
   });
 
   testWidgets('forgot password sends the reset link', (tester) async {
@@ -118,15 +139,15 @@ void main() {
     await setUpApp(
       tester,
       auth: FakeAuthRepository(
-        user: FakeAuthRepository.demoUser,
-        profile: FakeAuthRepository.demoProfile,
+        user: FakeAuthRepository.testUser,
+        profile: FakeAuthRepository.testProfile,
       ),
     );
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Demo Customer'), findsWidgets);
-    expect(find.text('demo@matjary.app'), findsWidgets);
+    expect(find.text('Test Customer'), findsWidgets);
+    expect(find.text('customer@example.com'), findsWidgets);
 
     await tester.enterText(field('Full name'), 'Renamed Customer');
     await tester.scrollUntilVisible(

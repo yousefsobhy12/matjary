@@ -12,7 +12,7 @@ import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary/features/auth/presentation/failure_message.dart';
 import 'package:matjary/features/auth/presentation/widgets/auth_widgets.dart';
 
-/// Sign-in, with the one-tap demo account under the form. [returnTo]
+/// Sign-in. [returnTo]
 /// is where a route guard sent the guest from; after sign-in they land
 /// back there instead of on the profile.
 class LoginPage extends StatefulWidget {
@@ -33,7 +33,12 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<AuthCubit>().clearFeedback();
+      if (!mounted) return;
+      final notice = context.read<AuthCubit>().state.notice;
+      if (notice != AuthNotice.emailVerified &&
+          notice != AuthNotice.accountReady) {
+        context.read<AuthCubit>().clearFeedback();
+      }
     });
   }
 
@@ -69,13 +74,20 @@ class _LoginPageState extends State<LoginPage> {
         );
       },
       builder: (context, state) {
-        final cubit = context.read<AuthCubit>();
         return AuthScaffold(
           title: l10n.authLoginTitle,
           subtitle: l10n.authLoginSubtitle,
           children: [
             if (state.failure != null) ...[
               AuthBanner(message: state.failure!.localized(l10n)),
+              const SizedBox(height: AppSpacing.s16),
+            ],
+            if (state.notice == AuthNotice.emailVerified) ...[
+              AuthBanner(message: l10n.authEmailVerified, isError: false),
+              const SizedBox(height: AppSpacing.s16),
+            ],
+            if (state.notice == AuthNotice.accountReady) ...[
+              AuthBanner(message: l10n.authAccountReady, isError: false),
               const SizedBox(height: AppSpacing.s16),
             ],
             Form(
@@ -120,20 +132,6 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: AppSpacing.s24),
-            OutlinedButton.icon(
-              onPressed: state.isSubmitting
-                  ? null
-                  : () => unawaited(cubit.signInDemo()),
-              icon: const Icon(Icons.play_circle_outline),
-              label: Text(l10n.demoSignIn),
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            Text(
-              l10n.demoHint,
-              style: textTheme.bodySmall,
-              textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.s24),
             Row(

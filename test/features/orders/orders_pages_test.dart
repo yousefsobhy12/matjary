@@ -374,7 +374,7 @@ void main() {
       expect(find.text('42 / Black'), findsOneWidget);
       expect(find.textContaining('WELCOME10'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('Demo Customer'), 200);
+      await tester.scrollUntilVisible(find.text('Test Customer'), 200);
       await tester.pumpAndSettle();
       expect(find.textContaining('Abbas El Akkad'), findsOneWidget);
       expect(find.text('Cancel order'), findsOneWidget);
@@ -547,7 +547,7 @@ void main() {
       final authRepository = FakeAuthRepository();
       final authCubit = AuthCubit(authRepository);
       await authRepository.signIn(
-        email: FakeAuthRepository.demoUser.email,
+        email: FakeAuthRepository.testUser.email,
         password: 'demo-password',
       );
       final preferencesCubit = PreferencesCubit(

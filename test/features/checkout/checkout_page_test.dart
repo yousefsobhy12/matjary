@@ -75,7 +75,7 @@ void main() {
     authRepository = FakeAuthRepository();
     authCubit = AuthCubit(authRepository);
     await authRepository.signIn(
-      email: FakeAuthRepository.demoUser.email,
+      email: FakeAuthRepository.testUser.email,
       password: 'demo-password',
     );
     cartRepository = FakeCartRepository(
@@ -235,7 +235,7 @@ void main() {
   Future<void> fillForm(WidgetTester tester) async {
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Recipient name'),
-      'Demo Customer',
+      'Test Customer',
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Phone number'),
@@ -354,7 +354,7 @@ void main() {
           id: 'addr-home',
           label: 'Home',
           isDefault: true,
-          recipientName: 'Demo Customer',
+          recipientName: 'Test Customer',
           phone: '01012345678',
           governorateCode: 'cairo',
           city: 'Nasr City',
@@ -365,7 +365,7 @@ void main() {
         DeliveryAddress(
           id: 'addr-alex',
           label: 'Parents',
-          recipientName: 'Demo Customer',
+          recipientName: 'Test Customer',
           phone: '01012345678',
           governorateCode: 'alexandria',
           city: 'Smouha',
@@ -402,7 +402,7 @@ void main() {
           id: 'addr-home',
           label: 'Home',
           isDefault: true,
-          recipientName: 'Demo Customer',
+          recipientName: 'Test Customer',
           phone: '01012345678',
           governorateCode: 'cairo',
           city: 'Nasr City',
@@ -413,7 +413,7 @@ void main() {
         DeliveryAddress(
           id: 'addr-alex',
           label: 'Parents',
-          recipientName: 'Demo Customer',
+          recipientName: 'Test Customer',
           phone: '01012345678',
           governorateCode: 'alexandria',
           city: 'Smouha',
@@ -491,7 +491,7 @@ void main() {
           id: 'addr-home',
           label: 'Home',
           isDefault: true,
-          recipientName: 'Demo Customer',
+          recipientName: 'Test Customer',
           phone: '01012345678',
           governorateCode: 'cairo',
           city: 'Nasr City',
@@ -502,7 +502,7 @@ void main() {
         DeliveryAddress(
           id: 'addr-alex',
           label: 'Parents',
-          recipientName: 'Demo Customer',
+          recipientName: 'Test Customer',
           phone: '01012345678',
           governorateCode: 'alexandria',
           city: 'Smouha',
@@ -607,7 +607,7 @@ void main() {
     await tester.tap(find.text('Add a new address'));
     await tester.pumpAndSettle();
     // The form pre-fills name and phone from the profile.
-    expect(find.text('Demo Customer'), findsWidgets);
+    expect(find.text('Test Customer'), findsWidgets);
 
     await fillForm(tester);
     await tester.tap(find.text('Place order'));
@@ -681,7 +681,7 @@ void main() {
     // Fill every field but never drop the pin: it is required.
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Recipient name'),
-      'Demo Customer',
+      'Test Customer',
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Phone number'),

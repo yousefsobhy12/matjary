@@ -43,6 +43,11 @@ final class EmailNotConfirmedFailure extends Failure {
   const new();
 }
 
+/// The email verification code is wrong or expired.
+final class InvalidOtpFailure extends Failure {
+  const new();
+}
+
 /// Sign-up with an email that already has an account.
 final class EmailAlreadyRegisteredFailure extends Failure {
   const new();

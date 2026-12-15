@@ -103,7 +103,7 @@ class FakeCheckoutRepository implements CheckoutRepository {
     id: 'addr-1',
     label: 'Home',
     isDefault: true,
-    recipientName: 'Demo Customer',
+    recipientName: 'Test Customer',
     phone: '01012345678',
     governorateCode: 'alexandria',
     city: 'Smouha',

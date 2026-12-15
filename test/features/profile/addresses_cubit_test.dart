@@ -11,7 +11,7 @@ void main() {
     id: 'addr-home',
     label: 'Home',
     isDefault: true,
-    recipientName: 'Demo Customer',
+    recipientName: 'Test Customer',
     phone: '01012345678',
     governorateCode: 'cairo',
     city: 'Nasr City',
@@ -22,7 +22,7 @@ void main() {
   const work = DeliveryAddress(
     id: 'addr-work',
     label: 'Work',
-    recipientName: 'Demo Customer',
+    recipientName: 'Test Customer',
     phone: '01012345678',
     governorateCode: 'giza',
     city: 'Dokki',
@@ -64,7 +64,7 @@ void main() {
     final saved = await cubit.saveAddress(
       const DeliveryAddress(
         label: 'Parents',
-        recipientName: 'Demo Customer',
+        recipientName: 'Test Customer',
         phone: '01012345678',
         governorateCode: 'alexandria',
         city: 'Smouha',

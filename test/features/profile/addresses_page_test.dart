@@ -42,7 +42,7 @@ void main() {
     id: 'addr-home',
     label: 'Home',
     isDefault: true,
-    recipientName: 'Demo Customer',
+    recipientName: 'Test Customer',
     phone: '01012345678',
     governorateCode: 'cairo',
     city: 'Nasr City',
@@ -53,7 +53,7 @@ void main() {
   const work = DeliveryAddress(
     id: 'addr-work',
     label: 'Work',
-    recipientName: 'Demo Customer',
+    recipientName: 'Test Customer',
     phone: '01012345678',
     governorateCode: 'giza',
     city: 'Dokki',
@@ -74,7 +74,7 @@ void main() {
     authRepository = FakeAuthRepository();
     authCubit = AuthCubit(authRepository);
     await authRepository.signIn(
-      email: FakeAuthRepository.demoUser.email,
+      email: FakeAuthRepository.testUser.email,
       password: 'demo-password',
     );
     checkoutRepository = FakeCheckoutRepository(
@@ -189,7 +189,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add address'), findsWidgets);
     // Name and phone pre-fill from the profile.
-    expect(find.text('Demo Customer'), findsWidgets);
+    expect(find.text('Test Customer'), findsWidgets);
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Address label (optional)'),

@@ -12,6 +12,7 @@ import 'package:matjary/features/auth/presentation/pages/forgot_password_page.da
 import 'package:matjary/features/auth/presentation/pages/login_page.dart';
 import 'package:matjary/features/auth/presentation/pages/register_page.dart';
 import 'package:matjary/features/auth/presentation/pages/reset_password_page.dart';
+import 'package:matjary/features/auth/presentation/pages/verify_email_page.dart';
 import 'package:matjary/features/cart/presentation/pages/cart_page.dart';
 import 'package:matjary/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
@@ -59,6 +60,11 @@ GoRouter createAppRouter(
       GoRoute(
         path: AppRoutes.register,
         builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (context, state) =>
+            VerifyEmailPage(email: state.uri.queryParameters['email'] ?? ''),
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,

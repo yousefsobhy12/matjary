@@ -89,7 +89,7 @@ class FakeOrdersRepository implements OrdersRepository {
     promoCode: 'WELCOME10',
     placedAt: DateTime(2026, 12, 14, 10, 30),
     address: const OrderAddressSnapshot(
-      recipientName: 'Demo Customer',
+      recipientName: 'Test Customer',
       phone: '01012345678',
       governorateNameAr: 'القاهرة',
       governorateNameEn: 'Cairo',
@@ -125,7 +125,7 @@ class FakeOrdersRepository implements OrdersRepository {
     total: 1500,
     placedAt: DateTime(2026, 12, 10, 9),
     address: const OrderAddressSnapshot(
-      recipientName: 'Demo Customer',
+      recipientName: 'Test Customer',
       phone: '01012345678',
       governorateNameAr: 'القاهرة',
       governorateNameEn: 'Cairo',

@@ -25,7 +25,7 @@ void main() {
   late FakePaymentGateway paymentGateway;
 
   const draft = DeliveryAddress(
-    recipientName: 'Demo Customer',
+    recipientName: 'Test Customer',
     phone: '01012345678',
     governorateCode: 'cairo',
     city: 'Nasr City',
@@ -47,7 +47,7 @@ void main() {
     authRepository = FakeAuthRepository();
     authCubit = AuthCubit(authRepository);
     await authRepository.signIn(
-      email: FakeAuthRepository.demoUser.email,
+      email: FakeAuthRepository.testUser.email,
       password: 'demo-password',
     );
     cartRepository = FakeCartRepository(

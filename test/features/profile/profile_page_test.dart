@@ -23,7 +23,7 @@ void main() {
     authRepository = FakeAuthRepository();
     authCubit = AuthCubit(authRepository);
     await authRepository.signIn(
-      email: FakeAuthRepository.demoUser.email,
+      email: FakeAuthRepository.testUser.email,
       password: 'demo-password',
     );
     preferencesRepository = FakePreferencesRepository();
@@ -102,7 +102,7 @@ void main() {
       find.widgetWithText(TextFormField, 'Email'),
     );
     expect(emailField.enabled, isFalse);
-    expect(find.text('demo@matjary.app'), findsWidgets);
+    expect(find.text('customer@example.com'), findsWidgets);
   });
 
   testWidgets('an invalid phone is rejected before saving', (tester) async {

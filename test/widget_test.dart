@@ -62,14 +62,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
 
-    // The demo account signs in with one tap and returns to the cart.
-    await tester.tap(find.text('Try the demo account'));
+    expect(find.textContaining('demo account'), findsNothing);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'customer@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'secret1',
+    );
+    await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('Your cart is empty'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Demo Customer'), findsWidgets);
+    expect(find.text('Test Customer'), findsWidgets);
     await tester.scrollUntilVisible(
       find.text('Settings'),
       200,

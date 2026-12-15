@@ -16,7 +16,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 /// The list query embeds the product (with its images) under
 /// `products`, newest saved first, so the screen renders from a
 /// single request. That select shape was verified live too: it
-/// returns the saved rows (empty for the demo account, which has
+/// returns the saved rows (empty for the test account, which has
 /// saved nothing yet) instead of a PostgREST error.
 class SupabaseWishlistDataSource implements WishlistRemoteDataSource {
   new(this._client);

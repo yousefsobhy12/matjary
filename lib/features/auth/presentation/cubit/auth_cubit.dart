@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:matjary/core/errors/failure.dart';
-import 'package:matjary/features/auth/demo_account.dart';
 import 'package:matjary/features/auth/domain/repositories/auth_repository.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 
@@ -42,6 +41,11 @@ class AuthCubit extends Cubit<AuthState> {
   /// an action finishing together do not fetch twice.
   String? _profileLoadingFor;
 
+  /// Sign-up/OTP verification can briefly create a session, but the
+  /// requested flow lands on sign-in, so session events are held
+  /// until that session is signed out again.
+  bool _holdGuestForSignInFlow = false;
+
   void _onAuthChange(AuthChange change) {
     if (isClosed) return;
     switch (change.kind) {
@@ -65,6 +69,7 @@ class AuthCubit extends Cubit<AuthState> {
       case AuthChangeKind.initial:
       case AuthChangeKind.signedIn:
       case AuthChangeKind.userUpdated:
+        if (_holdGuestForSignInFlow && change.user != null) return;
         final user = change.user;
         if (user == null) {
           // Only the initial event may declare a guest; a later null
@@ -102,43 +107,94 @@ class AuthCubit extends Cubit<AuthState> {
     });
   }
 
-  /// One tap into the public demo account (see [DemoAccount]).
-  Future<void> signInDemo() {
-    return signIn(email: DemoAccount.email, password: DemoAccount.password);
-  }
-
   Future<void> signUp({
     required String fullName,
     required String email,
     required String password,
   }) {
     return _submit(() async {
-      final result = await _repository.signUp(
-        fullName: fullName,
-        email: email,
-        password: password,
-      );
-      result.fold((failure) => emit(state.copyWith(failure: failure)), (
-        outcome,
-      ) {
-        switch (outcome) {
-          case SignUpOutcome.confirmationRequired:
+      _holdGuestForSignInFlow = true;
+      try {
+        final result = await _repository.signUp(
+          fullName: fullName,
+          email: email,
+          password: password,
+        );
+        await result.fold(
+          (failure) async => emit(state.copyWith(failure: failure)),
+          (outcome) async {
+            switch (outcome) {
+              case SignUpOutcome.confirmationRequired:
+                emit(
+                  state.copyWith(
+                    status: AuthStatus.guest,
+                    notice: AuthNotice.confirmationRequired,
+                    pendingConfirmationEmail: email.trim(),
+                    clearUser: true,
+                    clearProfile: true,
+                  ),
+                );
+              case SignUpOutcome.signedIn:
+                // Confirmation is off on the backend, so there is no
+                // OTP to enter. Sign the fresh session out and land
+                // on sign-in, without pretending a code was sent.
+                await _repository.signOut();
+                emit(
+                  state.copyWith(
+                    status: AuthStatus.guest,
+                    notice: AuthNotice.accountReady,
+                    clearUser: true,
+                    clearProfile: true,
+                    clearPendingConfirmationEmail: true,
+                  ),
+                );
+            }
+          },
+        );
+      } finally {
+        _holdGuestForSignInFlow = false;
+      }
+    });
+  }
+
+  Future<void> verifyEmailOtp({required String email, required String token}) {
+    return _submit(() async {
+      _holdGuestForSignInFlow = true;
+      try {
+        final result = await _repository.verifyEmailOtp(
+          email: email,
+          token: token,
+        );
+        await result.fold(
+          (failure) async => emit(state.copyWith(failure: failure)),
+          (_) async {
+            // Verification creates a session; sign it out so the
+            // user signs in explicitly, as requested.
+            await _repository.signOut();
             emit(
               state.copyWith(
                 status: AuthStatus.guest,
-                notice: AuthNotice.confirmationRequired,
+                notice: AuthNotice.emailVerified,
+                clearUser: true,
+                clearProfile: true,
+                clearPendingConfirmationEmail: true,
               ),
             );
-          case SignUpOutcome.signedIn:
-            emit(
-              state.copyWith(
-                status: AuthStatus.signedIn,
-                user: _repository.currentUser,
-              ),
-            );
-            unawaited(loadProfile());
-        }
-      });
+          },
+        );
+      } finally {
+        _holdGuestForSignInFlow = false;
+      }
+    });
+  }
+
+  Future<void> resendEmailOtp(String email) {
+    return _submit(() async {
+      final result = await _repository.resendEmailOtp(email);
+      result.fold(
+        (failure) => emit(state.copyWith(failure: failure)),
+        (_) => emit(state.copyWith(notice: AuthNotice.otpResent)),
+      );
     });
   }
 

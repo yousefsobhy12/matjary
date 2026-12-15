@@ -17,6 +17,7 @@ class _StubDataSource implements AuthRemoteDataSource {
   String? lastFullName;
   String? lastEmail;
   String? lastPhone;
+  String? lastToken;
 
   Future<T> _maybeThrow<T>(T value) async {
     final currentError = error;
@@ -41,6 +42,19 @@ class _StubDataSource implements AuthRemoteDataSource {
     lastFullName = fullName;
     lastEmail = email;
     return _maybeThrow(SignUpOutcome.confirmationRequired);
+  }
+
+  @override
+  Future<void> verifyEmailOtp({required String email, required String token}) {
+    lastEmail = email;
+    lastToken = token;
+    return _maybeThrow(null);
+  }
+
+  @override
+  Future<void> resendEmailOtp(String email) {
+    lastEmail = email;
+    return _maybeThrow(null);
   }
 
   @override
@@ -111,6 +125,7 @@ void main() {
         'user_already_exists': const EmailAlreadyRegisteredFailure(),
         'email_exists': const EmailAlreadyRegisteredFailure(),
         'weak_password': const WeakPasswordFailure(),
+        'otp_expired': const InvalidOtpFailure(),
         'over_request_rate_limit': const RateLimitFailure(),
         'over_email_send_rate_limit': const RateLimitFailure(),
         'session_not_found': const SessionExpiredFailure(),

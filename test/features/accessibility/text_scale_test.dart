@@ -321,7 +321,7 @@ void main() {
           final authRepository = FakeAuthRepository();
           final authCubit = AuthCubit(authRepository);
           await authRepository.signIn(
-            email: FakeAuthRepository.demoUser.email,
+            email: FakeAuthRepository.testUser.email,
             password: 'demo',
           );
           final cartCubit = CartCubit(

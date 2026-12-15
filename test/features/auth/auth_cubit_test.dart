@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matjary/core/errors/failure.dart';
-import 'package:matjary/features/auth/demo_account.dart';
 import 'package:matjary/features/auth/domain/repositories/auth_repository.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
@@ -36,38 +35,28 @@ void main() {
 
     test('restores a signed-in session and loads the profile', () async {
       repository = FakeAuthRepository(
-        user: FakeAuthRepository.demoUser,
-        profile: FakeAuthRepository.demoProfile,
+        user: FakeAuthRepository.testUser,
+        profile: FakeAuthRepository.testProfile,
       );
       cubit = AuthCubit(repository);
       await settle();
       expect(cubit.state.status, AuthStatus.signedIn);
-      expect(cubit.state.profile, FakeAuthRepository.demoProfile);
+      expect(cubit.state.profile, FakeAuthRepository.testProfile);
       expect(cubit.state.profileStatus, ProfileStatus.loaded);
     });
 
     test('sign-in success signs in and loads the profile', () async {
-      repository = FakeAuthRepository(profile: FakeAuthRepository.demoProfile);
+      repository = FakeAuthRepository(profile: FakeAuthRepository.testProfile);
       cubit = AuthCubit(repository);
       await settle();
 
       await cubit.signIn(email: 'user@example.com', password: 'secret1');
       await settle();
       expect(cubit.state.status, AuthStatus.signedIn);
-      expect(cubit.state.user, FakeAuthRepository.demoUser);
-      expect(cubit.state.profile, FakeAuthRepository.demoProfile);
+      expect(cubit.state.user, FakeAuthRepository.testUser);
+      expect(cubit.state.profile, FakeAuthRepository.testProfile);
       expect(cubit.state.failure, isNull);
       expect(cubit.state.isSubmitting, isFalse);
-    });
-
-    test('demo sign-in uses the public demo account', () async {
-      repository = FakeAuthRepository(profile: FakeAuthRepository.demoProfile);
-      cubit = AuthCubit(repository);
-      await settle();
-
-      await cubit.signInDemo();
-      expect(repository.lastSignInEmail, DemoAccount.email);
-      expect(cubit.state.status, AuthStatus.signedIn);
     });
 
     test('sign-in failure stays guest with the typed failure', () async {
@@ -94,10 +83,11 @@ void main() {
       );
       expect(cubit.state.status, AuthStatus.guest);
       expect(cubit.state.notice, AuthNotice.confirmationRequired);
+      expect(cubit.state.pendingConfirmationEmail, 'user@example.com');
       expect(cubit.state.user, isNull);
     });
 
-    test('sign-up with a session signs in', () async {
+    test('sign-up with an immediate session lands guest for sign-in', () async {
       repository = FakeAuthRepository()..signUpOutcome = SignUpOutcome.signedIn;
       cubit = AuthCubit(repository);
       await settle();
@@ -108,14 +98,43 @@ void main() {
         password: 'secret1',
       );
       await settle();
-      expect(cubit.state.status, AuthStatus.signedIn);
-      expect(cubit.state.profile?.fullName, 'Yousef');
+      expect(cubit.state.status, AuthStatus.guest);
+      expect(cubit.state.notice, AuthNotice.accountReady);
+      expect(cubit.state.user, isNull);
+      expect(repository.signOutCalls, 1);
+    });
+
+    test('OTP verify signs the fresh session out for sign-in', () async {
+      repository = FakeAuthRepository();
+      cubit = AuthCubit(repository);
+      await settle();
+
+      await cubit.verifyEmailOtp(email: 'user@example.com', token: '000000');
+      expect(cubit.state.failure, const InvalidOtpFailure());
+      expect(cubit.state.status, AuthStatus.guest);
+
+      await cubit.verifyEmailOtp(email: 'user@example.com', token: '123456');
+      await settle();
+      expect(cubit.state.status, AuthStatus.guest);
+      expect(cubit.state.notice, AuthNotice.emailVerified);
+      expect(cubit.state.user, isNull);
+      expect(repository.signOutCalls, 1);
+    });
+
+    test('OTP resend announces a fresh code', () async {
+      repository = FakeAuthRepository();
+      cubit = AuthCubit(repository);
+      await settle();
+
+      await cubit.resendEmailOtp('user@example.com');
+      expect(repository.lastResendEmail, 'user@example.com');
+      expect(cubit.state.notice, AuthNotice.otpResent);
     });
 
     test('sign-out clears the user and profile', () async {
       repository = FakeAuthRepository(
-        user: FakeAuthRepository.demoUser,
-        profile: FakeAuthRepository.demoProfile,
+        user: FakeAuthRepository.testUser,
+        profile: FakeAuthRepository.testProfile,
       );
       cubit = AuthCubit(repository);
       await settle();
@@ -138,14 +157,14 @@ void main() {
     });
 
     test('recovery session sets a new password and signs in', () async {
-      repository = FakeAuthRepository(profile: FakeAuthRepository.demoProfile);
+      repository = FakeAuthRepository(profile: FakeAuthRepository.testProfile);
       cubit = AuthCubit(repository);
       await settle();
 
       repository.emit(
         const AuthChange(
           AuthChangeKind.passwordRecovery,
-          FakeAuthRepository.demoUser,
+          FakeAuthRepository.testUser,
         ),
       );
       await settle();
@@ -160,8 +179,8 @@ void main() {
 
     test('profile update saves and announces', () async {
       repository = FakeAuthRepository(
-        user: FakeAuthRepository.demoUser,
-        profile: FakeAuthRepository.demoProfile,
+        user: FakeAuthRepository.testUser,
+        profile: FakeAuthRepository.testProfile,
       );
       cubit = AuthCubit(repository);
       await settle();
@@ -174,7 +193,7 @@ void main() {
     });
 
     test('a missing profile row surfaces the error status for retry', () async {
-      repository = FakeAuthRepository(user: FakeAuthRepository.demoUser);
+      repository = FakeAuthRepository(user: FakeAuthRepository.testUser);
       cubit = AuthCubit(repository);
       await settle();
       expect(cubit.state.profileStatus, ProfileStatus.error);

@@ -12,9 +12,8 @@ import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary/features/auth/presentation/failure_message.dart';
 import 'package:matjary/features/auth/presentation/widgets/auth_widgets.dart';
 
-/// Create an account. Email confirmation is on, so success usually
-/// means "check your email" — the banner says exactly that and the
-/// user is not treated as signed in.
+/// Create an account. Success goes to the email OTP screen; if the
+/// backend returns a session immediately, it goes to sign-in instead.
 class RegisterPage extends StatefulWidget {
   const new({super.key});
 
@@ -63,13 +62,19 @@ class _RegisterPageState extends State<RegisterPage> {
     final textTheme = Theme.of(context).textTheme;
 
     return BlocConsumer<AuthCubit, AuthState>(
-      listenWhen: (previous, current) =>
-          previous.status != current.status &&
-          current.status == AuthStatus.signedIn,
-      listener: (context, state) => context.go(AppRoutes.profile),
+      listenWhen: (previous, current) => previous.notice != current.notice,
+      listener: (context, state) {
+        if (state.notice == AuthNotice.confirmationRequired) {
+          context.go(
+            AppRoutes.verifyEmailLocation(
+              state.pendingConfirmationEmail ?? _emailController.text.trim(),
+            ),
+          );
+        } else if (state.notice == AuthNotice.accountReady) {
+          context.go(AppRoutes.login);
+        }
+      },
       builder: (context, state) {
-        final confirmationRequired =
-            state.notice == AuthNotice.confirmationRequired;
         return AuthScaffold(
           title: l10n.authRegisterTitle,
           subtitle: l10n.authRegisterSubtitle,
@@ -77,18 +82,6 @@ class _RegisterPageState extends State<RegisterPage> {
             if (state.failure != null) ...[
               AuthBanner(message: state.failure!.localized(l10n)),
               const SizedBox(height: AppSpacing.s16),
-            ],
-            if (confirmationRequired) ...[
-              AuthBanner(
-                message: l10n.authConfirmationRequired,
-                isError: false,
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              FilledButton(
-                onPressed: () => context.go(AppRoutes.login),
-                child: Text(l10n.backToSignIn),
-              ),
-              const SizedBox(height: AppSpacing.s24),
             ],
             Form(
               key: _formKey,

@@ -95,7 +95,7 @@ void main() {
     final authCubit = AuthCubit(authRepository);
     if (signedIn) {
       await authRepository.signIn(
-        email: FakeAuthRepository.demoUser.email,
+        email: FakeAuthRepository.testUser.email,
         password: 'demo-password',
       );
     }

@@ -12,16 +12,16 @@ import 'package:matjary/features/auth/domain/repositories/auth_repository.dart';
 class FakeAuthRepository implements AuthRepository {
   new({this.configured = true, this._user, this._profile});
 
-  static const demoUser = AppUser(
-    id: 'demo-id',
-    email: 'demo@matjary.app',
-    fullName: 'Demo Customer',
+  static const testUser = AppUser(
+    id: 'test-id',
+    email: 'customer@example.com',
+    fullName: 'Test Customer',
   );
 
-  static const demoProfile = UserProfile(
-    id: 'demo-id',
-    email: 'demo@matjary.app',
-    fullName: 'Demo Customer',
+  static const testProfile = UserProfile(
+    id: 'test-id',
+    email: 'customer@example.com',
+    fullName: 'Test Customer',
     phone: '01000000000',
   );
 
@@ -38,6 +38,10 @@ class FakeAuthRepository implements AuthRepository {
   int signInCalls = 0;
   int signOutCalls = 0;
   int resetCalls = 0;
+  int verifyOtpCalls = 0;
+  int resendOtpCalls = 0;
+  String? lastOtpEmail;
+  String? lastResendEmail;
   int profileFetchCalls = 0;
   String? lastSignInEmail;
   String? lastResetEmail;
@@ -86,17 +90,43 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> verifyEmailOtp({
+    required String email,
+    required String token,
+  }) async {
+    verifyOtpCalls++;
+    lastOtpEmail = email;
+    if (failure == null && token != '123456') {
+      return const Left(InvalidOtpFailure());
+    }
+    final result = _result(unit);
+    if (result.isRight()) {
+      _user = AppUser(id: 'new-id', email: email, fullName: 'Yousef');
+      _profile = UserProfile(id: 'new-id', email: email, fullName: 'Yousef');
+      _changes.add(AuthChange(AuthChangeKind.signedIn, _user));
+    }
+    return result;
+  }
+
+  @override
+  Future<Either<Failure, Unit>> resendEmailOtp(String email) async {
+    resendOtpCalls++;
+    lastResendEmail = email;
+    return _result(unit);
+  }
+
+  @override
   Future<Either<Failure, AppUser>> signIn({
     required String email,
     required String password,
   }) async {
     signInCalls++;
     lastSignInEmail = email;
-    final result = _result(demoUser);
+    final result = _result(testUser);
     if (result.isRight()) {
-      _user = demoUser;
-      _profile ??= demoProfile;
-      _changes.add(const AuthChange(AuthChangeKind.signedIn, demoUser));
+      _user = testUser;
+      _profile ??= testProfile;
+      _changes.add(const AuthChange(AuthChangeKind.signedIn, testUser));
     }
     return result;
   }
@@ -139,8 +169,8 @@ class FakeAuthRepository implements AuthRepository {
     String? phone,
   }) async {
     final updated = UserProfile(
-      id: _user?.id ?? 'demo-id',
-      email: _user?.email ?? demoUser.email,
+      id: _user?.id ?? 'test-id',
+      email: _user?.email ?? testUser.email,
       fullName: fullName,
       phone: phone,
     );

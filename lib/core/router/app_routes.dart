@@ -38,6 +38,7 @@ abstract final class AppRoutes {
   // Auth screens live outside the shell (no bottom nav).
   static const login = '/login';
   static const register = '/register';
+  static const verifyEmail = '/verify-email';
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
 
@@ -62,9 +63,14 @@ abstract final class AppRoutes {
   static const Set<String> authPaths = {
     login,
     register,
+    verifyEmail,
     forgotPassword,
     resetPassword,
   };
+
+  /// The OTP location for a just-created account.
+  static String verifyEmailLocation(String email) =>
+      Uri(path: verifyEmail, queryParameters: {'email': email}).toString();
 
   /// The login location carrying where to return after sign-in.
   static String loginLocation({String? returnTo}) {

@@ -4,8 +4,8 @@ import 'package:matjary/features/auth/domain/entities/app_user.dart';
 import 'package:matjary/features/auth/domain/entities/user_profile.dart';
 
 /// What a sign-up produced. Email confirmation is on, so a new account
-/// usually has no session until the confirmation link is opened; the
-/// UI must say so instead of pretending the user is signed in.
+/// usually has no session until the emailed OTP is verified; the UI
+/// must say so instead of pretending the user is signed in.
 enum SignUpOutcome { signedIn, confirmationRequired }
 
 /// Session changes the app reacts to, translated from the backend's
@@ -52,6 +52,16 @@ abstract interface class AuthRepository {
     required String email,
     required String password,
   });
+
+  /// Verifies the sign-up email OTP. Verification may create a
+  /// session; callers that want the sign-in screen next sign out.
+  Future<Either<Failure, Unit>> verifyEmailOtp({
+    required String email,
+    required String token,
+  });
+
+  /// Sends a fresh sign-up confirmation OTP to [email].
+  Future<Either<Failure, Unit>> resendEmailOtp(String email);
 
   Future<Either<Failure, AppUser>> signIn({
     required String email,

@@ -18,6 +18,7 @@ void main() {
     NetworkFailure(),
     ConfigurationFailure(),
     InvalidCredentialsFailure(),
+    InvalidOtpFailure(),
     EmailNotConfirmedFailure(),
     EmailAlreadyRegisteredFailure(),
     WeakPasswordFailure(),

@@ -46,6 +46,25 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> verifyEmailOtp({
+    required String email,
+    required String token,
+  }) {
+    return _guard((dataSource) async {
+      await dataSource.verifyEmailOtp(email: email.trim(), token: token.trim());
+      return unit;
+    });
+  }
+
+  @override
+  Future<Either<Failure, Unit>> resendEmailOtp(String email) {
+    return _guard((dataSource) async {
+      await dataSource.resendEmailOtp(email.trim());
+      return unit;
+    });
+  }
+
+  @override
   Future<Either<Failure, AppUser>> signIn({
     required String email,
     required String password,
@@ -148,6 +167,7 @@ Failure mapAuthError(Object error) {
       'user_already_exists' ||
       'email_exists' => const EmailAlreadyRegisteredFailure(),
       'weak_password' || 'same_password' => const WeakPasswordFailure(),
+      'otp_expired' || 'invalid_otp' => const InvalidOtpFailure(),
       'over_request_rate_limit' ||
       'over_email_send_rate_limit' ||
       'over_sms_send_rate_limit' => const RateLimitFailure(),
@@ -159,6 +179,14 @@ Failure mapAuthError(Object error) {
         const InvalidCredentialsFailure(),
       _ when message.contains('email not confirmed') =>
         const EmailNotConfirmedFailure(),
+      _
+          when message.contains('otp') &&
+              (message.contains('expired') || message.contains('invalid')) =>
+        const InvalidOtpFailure(),
+      _
+          when message.contains('token has expired') ||
+              message.contains('invalid token') =>
+        const InvalidOtpFailure(),
       _
           when message.contains('already registered') ||
               message.contains('already exists') =>

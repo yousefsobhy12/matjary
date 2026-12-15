@@ -107,8 +107,74 @@ abstract class AppLocalizations {
   /// No description provided for @authConfirmationRequired.
   ///
   /// In en, this message translates to:
-  /// **'Account created. Check your email and open the confirmation link, then sign in.'**
+  /// **'Account created. Enter the 6-digit code we sent to your email.'**
   String get authConfirmationRequired;
+
+  /// No description provided for @authAccountReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Sign in to continue.'**
+  String get authAccountReady;
+
+  /// No description provided for @authEmailVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified. Sign in to continue.'**
+  String get authEmailVerified;
+
+  /// No description provided for @authOtpCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get authOtpCode;
+
+  /// No description provided for @authOtpCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6 digits'**
+  String get authOtpCodeHint;
+
+  /// No description provided for @authOtpInvalidLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code.'**
+  String get authOtpInvalidLength;
+
+  /// No description provided for @authOtpResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get authOtpResend;
+
+  /// No description provided for @authOtpResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String authOtpResendIn(int seconds);
+
+  /// No description provided for @authOtpResent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code is on its way to your email.'**
+  String get authOtpResent;
+
+  /// No description provided for @authOtpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email}. Enter it here to confirm your account.'**
+  String authOtpSubtitle(String email);
+
+  /// No description provided for @authOtpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get authOtpTitle;
+
+  /// No description provided for @authOtpVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify email'**
+  String get authOtpVerify;
 
   /// No description provided for @authForgotSubtitle.
   ///
@@ -782,18 +848,6 @@ abstract class AppLocalizations {
   /// **'EGP'**
   String get currencyEgp;
 
-  /// No description provided for @demoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'One tap, no sign-up needed.'**
-  String get demoHint;
-
-  /// No description provided for @demoSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Try the demo account'**
-  String get demoSignIn;
-
   /// No description provided for @discountBadge.
   ///
   /// In en, this message translates to:
@@ -839,8 +893,14 @@ abstract class AppLocalizations {
   /// No description provided for @failureEmailNotConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Confirm your email first: open the link we sent you, then sign in.'**
+  /// **'Confirm your email first with the 6-digit code, then sign in.'**
   String get failureEmailNotConfirmed;
+
+  /// No description provided for @failureInvalidOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is incorrect or expired. Check it and try again.'**
+  String get failureInvalidOtp;
 
   /// No description provided for @failureEmptyCart.
   ///

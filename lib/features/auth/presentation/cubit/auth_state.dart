@@ -13,6 +13,9 @@ enum ProfileStatus { idle, loading, loaded, error }
 /// One-off successes the UI announces once (banner or snackbar).
 enum AuthNotice {
   confirmationRequired,
+  emailVerified,
+  accountReady,
+  otpResent,
   passwordResetEmailSent,
   passwordUpdated,
   profileSaved,
@@ -28,6 +31,7 @@ class AuthState extends Equatable {
     this.isSavingProfile = false,
     this.failure,
     this.notice,
+    this.pendingConfirmationEmail,
   });
 
   final AuthStatus status;
@@ -46,6 +50,9 @@ class AuthState extends Equatable {
 
   final AuthNotice? notice;
 
+  /// Email awaiting OTP confirmation after sign-up.
+  final String? pendingConfirmationEmail;
+
   bool get isSignedIn =>
       status == AuthStatus.signedIn || status == AuthStatus.passwordRecovery;
 
@@ -58,6 +65,8 @@ class AuthState extends Equatable {
     bool? isSavingProfile,
     Failure? failure,
     AuthNotice? notice,
+    String? pendingConfirmationEmail,
+    bool clearPendingConfirmationEmail = false,
     bool clearUser = false,
     bool clearProfile = false,
     bool clearFailure = false,
@@ -72,6 +81,9 @@ class AuthState extends Equatable {
       isSavingProfile: isSavingProfile ?? this.isSavingProfile,
       failure: clearFailure ? null : failure ?? this.failure,
       notice: clearNotice ? null : notice ?? this.notice,
+      pendingConfirmationEmail: clearPendingConfirmationEmail
+          ? null
+          : pendingConfirmationEmail ?? this.pendingConfirmationEmail,
     );
   }
 
@@ -85,5 +97,6 @@ class AuthState extends Equatable {
     isSavingProfile,
     failure,
     notice,
+    pendingConfirmationEmail,
   ];
 }

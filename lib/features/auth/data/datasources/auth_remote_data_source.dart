@@ -18,6 +18,10 @@ abstract interface class AuthRemoteDataSource {
     required String password,
   });
 
+  Future<void> verifyEmailOtp({required String email, required String token});
+
+  Future<void> resendEmailOtp(String email);
+
   Future<AppUser> signIn({required String email, required String password});
 
   Future<void> signOut();

@@ -128,7 +128,7 @@ void main() {
         'notes': 'Call on arrival',
         'placed_at': '2026-12-14T01:30:00.000Z',
         'shipping_address': {
-          'recipient_name': 'Demo Customer',
+          'recipient_name': 'Test Customer',
           'phone': '01012345678',
           'governorate_name_ar': 'القاهرة',
           'governorate_name_en': 'Cairo',

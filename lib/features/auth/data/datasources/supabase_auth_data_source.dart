@@ -49,12 +49,28 @@ class SupabaseAuthDataSource implements AuthRemoteDataSource {
       password: password,
       // The sign-up trigger copies this into profiles.full_name.
       data: {'full_name': fullName},
-      emailRedirectTo: SupabaseConfig.authRedirectUrl,
     );
-    // Email confirmation is on: no session until the link is opened.
+    // Email confirmation is on: no session until the OTP is verified.
     return response.session == null
         ? SignUpOutcome.confirmationRequired
         : SignUpOutcome.signedIn;
+  }
+
+  @override
+  Future<void> verifyEmailOtp({
+    required String email,
+    required String token,
+  }) async {
+    await _client.auth.verifyOTP(
+      email: email,
+      token: token,
+      type: supabase.OtpType.signup,
+    );
+  }
+
+  @override
+  Future<void> resendEmailOtp(String email) async {
+    await _client.auth.resend(type: supabase.OtpType.signup, email: email);
   }
 
   @override

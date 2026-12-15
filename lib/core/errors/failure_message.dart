@@ -9,6 +9,7 @@ extension FailureMessage on Failure {
     return switch (this) {
       InvalidCredentialsFailure() => l10n.failureInvalidCredentials,
       EmailNotConfirmedFailure() => l10n.failureEmailNotConfirmed,
+      InvalidOtpFailure() => l10n.failureInvalidOtp,
       EmailAlreadyRegisteredFailure() => l10n.failureEmailAlreadyRegistered,
       WeakPasswordFailure() => l10n.failureWeakPassword,
       RateLimitFailure() => l10n.failureRateLimit,
