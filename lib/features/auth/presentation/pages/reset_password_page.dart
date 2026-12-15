@@ -62,7 +62,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
         return AuthScaffold(
           title: l10n.authResetTitle,
           subtitle: l10n.authResetSubtitle,
-          children: [
+          form: [
             if (state.failure != null) ...[
               AuthBanner(message: state.failure!.localized(l10n)),
               const SizedBox(height: AppSpacing.s16),

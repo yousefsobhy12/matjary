@@ -78,7 +78,7 @@ class _RegisterPageState extends State<RegisterPage> {
         return AuthScaffold(
           title: l10n.authRegisterTitle,
           subtitle: l10n.authRegisterSubtitle,
-          children: [
+          form: [
             if (state.failure != null) ...[
               AuthBanner(message: state.failure!.localized(l10n)),
               const SizedBox(height: AppSpacing.s16),
@@ -92,6 +92,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     controller: _nameController,
                     label: l10n.fullName,
                     hint: l10n.fullNameHint,
+                    icon: Icons.person_outline_rounded,
                     keyboardType: TextInputType.name,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.name],
@@ -103,6 +104,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     controller: _emailController,
                     label: l10n.email,
                     hint: l10n.emailHint,
+                    icon: Icons.mail_outline_rounded,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
@@ -143,9 +145,11 @@ class _RegisterPageState extends State<RegisterPage> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.s24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+          ],
+          footer: [
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(l10n.haveAccount, style: textTheme.bodyMedium),
                 TextButton(

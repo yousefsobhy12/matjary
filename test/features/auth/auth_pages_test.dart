@@ -39,6 +39,10 @@ void main() {
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
+    // Indigo header identity and field icons.
+    expect(find.text('Matjary'), findsOneWidget);
+    expect(find.byIcon(Icons.mail_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
   }
 
   testWidgets('login validates before calling the backend', (tester) async {
@@ -84,16 +88,30 @@ void main() {
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
     expect(find.text('Create account'), findsWidgets);
+    expect(find.text('Matjary'), findsOneWidget);
+    expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);
 
     await tester.enterText(field('Full name'), 'Yousef');
     await tester.enterText(field('Email'), 'user@example.com');
     await tester.enterText(field('Password'), 'secret1');
     await tester.enterText(field('Confirm password'), 'secret2');
+    await tester.scrollUntilVisible(
+      find.text('Create account').last,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Create account').last);
     await tester.pumpAndSettle();
     expect(find.text('Passwords do not match.'), findsOneWidget);
 
     await tester.enterText(field('Confirm password'), 'secret1');
+    await tester.scrollUntilVisible(
+      find.text('Create account').last,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Create account').last);
     await tester.pumpAndSettle();
     expect(find.text('Check your email'), findsOneWidget);
@@ -106,6 +124,12 @@ void main() {
     expect(find.textContaining('incorrect or expired'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 61));
+    await tester.scrollUntilVisible(
+      find.text('Resend code'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Resend code'));
     await tester.pumpAndSettle();
     expect(authRepository.resendOtpCalls, 1);

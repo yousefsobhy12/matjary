@@ -91,7 +91,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
         return AuthScaffold(
           title: l10n.authOtpTitle,
           subtitle: l10n.authOtpSubtitle(widget.email),
-          children: [
+          form: [
             if (state.failure != null) ...[
               AuthBanner(message: state.failure!.localized(l10n)),
               const SizedBox(height: AppSpacing.s16),
@@ -119,9 +119,10 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(6),
                     ],
-                    decoration: InputDecoration(
-                      labelText: l10n.authOtpCode,
-                      hintText: l10n.authOtpCodeHint,
+                    decoration: authFieldDecoration(
+                      context,
+                      label: l10n.authOtpCode,
+                      hint: l10n.authOtpCodeHint,
                     ),
                     validator: (value) => (value?.trim().length ?? 0) == 6
                         ? null
@@ -137,7 +138,8 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.s16),
+          ],
+          footer: [
             TextButton(
               onPressed: state.isSubmitting || _secondsLeft > 0
                   ? null

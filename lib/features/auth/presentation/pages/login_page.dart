@@ -77,7 +77,7 @@ class _LoginPageState extends State<LoginPage> {
         return AuthScaffold(
           title: l10n.authLoginTitle,
           subtitle: l10n.authLoginSubtitle,
-          children: [
+          form: [
             if (state.failure != null) ...[
               AuthBanner(message: state.failure!.localized(l10n)),
               const SizedBox(height: AppSpacing.s16),
@@ -99,6 +99,7 @@ class _LoginPageState extends State<LoginPage> {
                     controller: _emailController,
                     label: l10n.email,
                     hint: l10n.emailHint,
+                    icon: Icons.mail_outline_rounded,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
@@ -133,9 +134,11 @@ class _LoginPageState extends State<LoginPage> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.s24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+          ],
+          footer: [
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(l10n.noAccountYet, style: textTheme.bodyMedium),
                 TextButton(

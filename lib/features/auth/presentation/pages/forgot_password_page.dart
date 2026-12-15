@@ -56,7 +56,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         return AuthScaffold(
           title: l10n.authForgotTitle,
           subtitle: l10n.authForgotSubtitle,
-          children: [
+          form: [
             if (state.failure != null) ...[
               AuthBanner(message: state.failure!.localized(l10n)),
               const SizedBox(height: AppSpacing.s16),
@@ -74,6 +74,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     controller: _emailController,
                     label: l10n.email,
                     hint: l10n.emailHint,
+                    icon: Icons.mail_outline_rounded,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.email],
@@ -90,7 +91,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.s16),
+          ],
+          footer: [
             TextButton(
               onPressed: state.isSubmitting
                   ? null
