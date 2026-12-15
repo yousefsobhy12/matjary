@@ -13,6 +13,7 @@ import 'package:matjary/core/theme/app_radius.dart';
 import 'package:matjary/core/theme/app_spacing.dart';
 import 'package:matjary/core/widgets/app_snackbar.dart';
 import 'package:matjary/core/widgets/glass_sheet.dart';
+import 'package:matjary/core/widgets/matjary_logo.dart';
 import 'package:matjary/features/auth/presentation/auth_validators.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary/features/auth/presentation/cubit/auth_state.dart';
@@ -91,6 +92,8 @@ class ProfilePage extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.s24),
               const _SettingsSection(),
+              const SizedBox(height: AppSpacing.s32),
+              const _BrandFooter(),
             ],
           );
         },
@@ -484,39 +487,25 @@ class _SettingsSection extends StatelessWidget {
                     const SizedBox(height: AppSpacing.s12),
                     Row(
                       children: [
-                        Expanded(
-                          child: ChoiceChip(
-                            label: SizedBox(
-                              width: double.infinity,
-                              child: Text(
-                                l10n.languageArabic,
-                                textAlign: TextAlign.center,
+                        for (final (index, (language, label)) in [
+                          (AppLanguage.arabic, l10n.languageArabic),
+                          (AppLanguage.english, l10n.languageEnglish),
+                          (AppLanguage.spanish, l10n.languageSpanish),
+                        ].indexed) ...[
+                          if (index > 0) const SizedBox(width: AppSpacing.s8),
+                          Expanded(
+                            child: ChoiceChip(
+                              label: SizedBox(
+                                width: double.infinity,
+                                child: Text(label, textAlign: TextAlign.center),
                               ),
-                            ),
-                            selected: state.language == AppLanguage.arabic,
-                            showCheckmark: false,
-                            onSelected: (_) => unawaited(
-                              cubit.setLanguage(AppLanguage.arabic),
+                              selected: state.language == language,
+                              showCheckmark: false,
+                              onSelected: (_) =>
+                                  unawaited(cubit.setLanguage(language)),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.s8),
-                        Expanded(
-                          child: ChoiceChip(
-                            label: SizedBox(
-                              width: double.infinity,
-                              child: Text(
-                                l10n.languageEnglish,
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                            selected: state.language == AppLanguage.english,
-                            showCheckmark: false,
-                            onSelected: (_) => unawaited(
-                              cubit.setLanguage(AppLanguage.english),
-                            ),
-                          ),
-                        ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: AppSpacing.s24),
@@ -552,6 +541,36 @@ class _SettingsSection extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// The quiet brand sign-off at the bottom of the profile: logo,
+/// store name and the app version. Keep the version in step with
+/// `version:` in pubspec.yaml.
+class _BrandFooter extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return Column(
+      children: [
+        const MatjaryLogo(size: 44),
+        const SizedBox(height: AppSpacing.s8),
+        Text(
+          isArabic ? 'متجري' : 'Matjary',
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: AppSpacing.s4),
+        Text(
+          '1.0.0',
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colors.textSecondary),
+        ),
+      ],
     );
   }
 }

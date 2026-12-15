@@ -23,6 +23,10 @@ void main() {
         PreferencesCubit.languageOf(const Locale('ar')),
         AppLanguage.arabic,
       );
+      expect(
+        PreferencesCubit.languageOf(const Locale('es')),
+        AppLanguage.spanish,
+      );
     });
 
     blocTest<PreferencesCubit, PreferencesState>(

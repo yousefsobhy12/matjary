@@ -570,6 +570,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
+  String get languageSpanish => 'Español';
+
+  @override
   String get languageToggleTooltip => 'تبديل اللغة';
 
   @override

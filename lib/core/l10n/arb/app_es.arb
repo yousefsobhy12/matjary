@@ -1,0 +1,543 @@
+{
+  "@@locale": "es",
+  "@catalogPriceOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@catalogPriceRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "@catalogPriceUpTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@catalogRatingAndUp": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "@catalogResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutDeliveryDays": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutOrderNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkoutSuccessBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@discountBadge": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@productCardSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "@productGallerySemantics": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@productInStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@productLowStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@productRatingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appTitle": "Matjary",
+  "authConfirmationRequired": "Cuenta creada. Escribe el código de 6 dígitos que enviamos a tu correo.",
+  "authAccountReady": "Cuenta creada. Inicia sesión para continuar.",
+  "authEmailVerified": "Correo verificado. Inicia sesión para continuar.",
+  "authOtpCode": "Código de verificación",
+  "authOtpCodeHint": "6 dígitos",
+  "authOtpInvalidLength": "Escribe el código de 6 dígitos.",
+  "authOtpResend": "Reenviar código",
+  "authOtpResendIn": "Reenviar en {seconds} s",
+  "@authOtpResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authOtpResent": "Un nuevo código va en camino a tu correo.",
+  "authOtpSubtitle": "Te enviamos un código de 6 dígitos a {email}. Escríbelo aquí para confirmar tu cuenta.",
+  "@authOtpSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authOtpTitle": "Revisa tu correo",
+  "authOtpVerify": "Verificar correo",
+  "authForgotSubtitle": "Escribe el correo de tu cuenta y te enviaremos un enlace para crear una nueva contraseña.",
+  "authForgotTitle": "¿Olvidaste tu contraseña?",
+  "authLoginSubtitle": "Inicia sesión para ver tus favoritos, tu carrito y tus pedidos.",
+  "authLoginTitle": "Hola de nuevo",
+  "authPasswordUpdated": "Contraseña actualizada. Ya iniciaste sesión.",
+  "authRegisterSubtitle": "Crea una cuenta para guardar tus favoritos, tu carrito y tus pedidos.",
+  "authRegisterTitle": "Crear cuenta",
+  "authResetEmailSent": "Si este correo tiene una cuenta, un enlace para restablecer la contraseña va en camino. Revisa tu bandeja de entrada.",
+  "authResetSubtitle": "Elige una nueva contraseña para tu cuenta.",
+  "authResetTitle": "Crear una nueva contraseña",
+  "back": "Atrás",
+  "backToHome": "Volver al inicio",
+  "backToSignIn": "Volver a iniciar sesión",
+  "cancel": "Cancelar",
+  "cartAddToCart": "Agregar al carrito",
+  "cartAdded": "Agregado al carrito",
+  "cartBrowseProducts": "Explorar productos",
+  "cartCheckout": "Finalizar compra",
+  "cartDiscount": "Descuento",
+  "cartEmptyBody": "Agrega productos de la tienda y te esperarán aquí.",
+  "cartEmptyTitle": "Tu carrito está vacío",
+  "cartItemsCount": "{count, plural, =1{1 artículo} other{{count} artículos}}",
+  "cartLoadErrorTitle": "No pudimos cargar tu carrito",
+  "cartLoading": "Cargando tu carrito",
+  "cartPromoApply": "Aplicar",
+  "cartPromoHint": "p. ej., WELCOME10",
+  "cartPromoInvalid": "Este código no es válido para este carrito.",
+  "cartPromoLabel": "Código promocional",
+  "cartPromoRemove": "Quitar código",
+  "cartQuantityDecrease": "Reducir la cantidad",
+  "cartQuantityIncrease": "Aumentar la cantidad",
+  "cartRemove": "Quitar",
+  "cartRemoved": "Quitado del carrito",
+  "cartSubtotal": "Subtotal",
+  "cartTitle": "Carrito",
+  "cartTotal": "Total",
+  "cartUndo": "Deshacer",
+  "cartViewCart": "Ver carrito",
+  "catalogAllCategories": "Todo",
+  "catalogClearFilters": "Borrar filtros",
+  "catalogClearSearch": "Borrar búsqueda",
+  "catalogEmptyBody": "Prueba con otra búsqueda o ajusta los filtros.",
+  "catalogEmptyTitle": "No hay productos que coincidan",
+  "catalogFilterPrice": "Rango de precios",
+  "catalogFilters": "Filtros",
+  "catalogInStockOnly": "Solo en stock",
+  "catalogLoadErrorTitle": "No pudimos cargar el catálogo",
+  "catalogLoading": "Cargando el catálogo",
+  "catalogLoadingMore": "Cargando más productos",
+  "catalogMinRating": "Calificación",
+  "catalogPriceAny": "Cualquier precio",
+  "catalogPriceOver": "Más de {amount}",
+  "catalogPriceRange": "{min} – {max}",
+  "catalogPriceUpTo": "Hasta {amount}",
+  "catalogRatingAndUp": "{rating} o más",
+  "catalogRatingAny": "Cualquier calificación",
+  "catalogResultsCount": "{count, plural, =1{1 producto} other{{count} productos}}",
+  "catalogShowResults": "Mostrar resultados",
+  "catalogSort": "Ordenar",
+  "catalogSortNewest": "Más recientes primero",
+  "catalogSortPriceHigh": "Precio: de mayor a menor",
+  "catalogSortPriceLow": "Precio: de menor a mayor",
+  "catalogSortTopRated": "Mejor calificados",
+  "catalogTitle": "Catálogo",
+  "checkoutAddressTitle": "Dirección de entrega",
+  "checkoutApartment": "Apartamento",
+  "checkoutBuilding": "Edificio",
+  "checkoutCashOnDelivery": "Efectivo al recibir el pedido",
+  "checkoutCashOnDeliveryBody": "Paga en efectivo cuando llegue tu pedido.",
+  "checkoutCity": "Ciudad / zona",
+  "checkoutCityHint": "p. ej., Nasr City",
+  "checkoutContinueShopping": "Seguir comprando",
+  "checkoutDeliveryDays": "Entrega en {min}–{max} días",
+  "checkoutEmptyBody": "Primero agrega productos a tu carrito y luego vuelve para finalizar la compra.",
+  "checkoutEmptyTitle": "Tu compra está vacía",
+  "checkoutFloor": "Piso",
+  "checkoutGovernorate": "Gobernación",
+  "checkoutItemsTitle": "Tus artículos",
+  "checkoutLoadErrorTitle": "No pudimos cargar la finalización de la compra",
+  "checkoutLoading": "Cargando tu compra",
+  "checkoutLocationOpenSettings": "Abrir configuración",
+  "checkoutLocationPermissionDenied": "Permiso de ubicación denegado. Aun así puedes colocar el marcador manualmente.",
+  "checkoutLocationPermissionDeniedForever": "El permiso de ubicación está bloqueado. Permítelo en la configuración o coloca el marcador manualmente.",
+  "checkoutLocationServiceOff": "La ubicación está desactivada. Actívala o coloca el marcador manualmente.",
+  "checkoutLocationUnavailable": "No pudimos obtener tu ubicación. Inténtalo de nuevo o coloca el marcador manualmente.",
+  "checkoutMapAttribution": "© Colaboradores de OpenStreetMap",
+  "checkoutMapHint": "Arrastra el mapa o tócalo, o usa tu ubicación actual, para colocar el marcador en tu puerta.",
+  "checkoutMapMyLocation": "Mi ubicación",
+  "checkoutMapPinRequired": "Primero coloca el marcador en tu ubicación de entrega.",
+  "checkoutMapTitle": "Marca tu ubicación",
+  "checkoutMapZoomIn": "Acercar",
+  "checkoutMapZoomOut": "Alejar",
+  "checkoutNotes": "Notas de entrega (opcional)",
+  "checkoutNotesHint": "Todo lo que el repartidor deba saber",
+  "checkoutOrderNumber": "Número de pedido: {number}",
+  "checkoutPaymentTitle": "Pago",
+  "checkoutPhone": "Número de teléfono",
+  "checkoutPlaceOrder": "Realizar pedido",
+  "checkoutPlacingOrder": "Realizando tu pedido…",
+  "checkoutRecipientName": "Nombre del destinatario",
+  "checkoutShipping": "Envío",
+  "checkoutStreet": "Calle",
+  "checkoutStreetHint": "Nombre y número de la calle",
+  "checkoutSuccessBody": "Tu pedido está confirmado. Paga {amount} en efectivo cuando llegue.",
+  "checkoutSuccessTitle": "Pedido realizado",
+  "checkoutSummaryTitle": "Resumen del pedido",
+  "checkoutTitle": "Finalizar compra",
+  "checkoutTotalToPay": "Total a pagar al recibir el pedido",
+  "close": "Cerrar",
+  "confirmPassword": "Confirmar contraseña",
+  "createAccount": "Crear cuenta",
+  "currencyEgp": "EGP",
+  "discountBadge": "-{percent}%",
+  "editProfile": "Editar perfil",
+  "email": "Correo electrónico",
+  "emailHint": "you@example.com",
+  "failureAddressNotFound": "Esa dirección de entrega ya no está guardada. Escríbela de nuevo e inténtalo otra vez.",
+  "failureConfiguration": "Esta compilación aún no está conectada a la tienda. Ejecútala con la configuración de la tienda para cargar los productos y las funciones de la cuenta.",
+  "failureEmailAlreadyRegistered": "Este correo ya tiene una cuenta. Intenta iniciar sesión.",
+  "failureEmailNotConfirmed": "Primero confirma tu correo con el código de 6 dígitos y luego inicia sesión.",
+  "failureInvalidOtp": "Ese código es incorrecto o ya no es válido. Revísalo e inténtalo de nuevo.",
+  "failureEmptyCart": "Tu carrito está vacío, así que no hay nada que pedir.",
+  "failureInsufficientStock": "Algunos artículos ya no tienen suficiente stock. Revisa tu carrito e inténtalo de nuevo.",
+  "failureInvalidCredentials": "El correo o la contraseña son incorrectos.",
+  "failureInvalidPromo": "Ese código promocional ya no es válido. Se quitó — realiza el pedido de nuevo para continuar sin él.",
+  "failureNetwork": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
+  "failureNotFound": "Este producto ya no está disponible.",
+  "failureProductUnavailable": "Un artículo de tu carrito ya no está disponible. Revisa tu carrito e inténtalo de nuevo.",
+  "failureRateLimit": "Demasiados intentos. Espera un poco e inténtalo de nuevo.",
+  "failureServer": "El servidor de la tienda no pudo completar esto. Inténtalo de nuevo pronto.",
+  "failureSessionExpired": "Tu sesión expiró. Inicia sesión de nuevo.",
+  "failureShippingUnavailable": "La entrega en esta gobernación no está disponible por ahora.",
+  "failureStockLimit": "Ya no queda stock de este artículo.",
+  "failureUnexpected": "Algo salió mal. Inténtalo de nuevo.",
+  "failureWeakPassword": "Esta contraseña es demasiado débil. Usa al menos 6 caracteres.",
+  "forgotPassword": "¿Olvidaste tu contraseña?",
+  "fullName": "Nombre completo",
+  "fullNameHint": "Tu nombre",
+  "haveAccount": "¿Ya tienes una cuenta?",
+  "hidePassword": "Ocultar contraseña",
+  "homeCategories": "Categorías",
+  "homeEmptyBody": "Aún no hay productos disponibles. Vuelve pronto.",
+  "homeEmptyTitle": "La tienda se está preparando",
+  "homeFeatured": "Productos destacados",
+  "homeGreeting": "Hola",
+  "homeHeroEyebrow": "Oferta destacada",
+  "homeLoadErrorTitle": "No pudimos cargar la tienda",
+  "homeLoading": "Cargando la tienda",
+  "homeNewArrivals": "Recién llegados",
+  "language": "Idioma",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "languageSpanish": "Español",
+  "languageToggleTooltip": "Cambiar idioma",
+  "navCart": "Carrito",
+  "navTabWithCount": "{label}, {count}",
+  "@navTabWithCount": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navCatalog": "Catálogo",
+  "navHome": "Inicio",
+  "navProfile": "Perfil",
+  "navWishlist": "Favoritos",
+  "newPassword": "Nueva contraseña",
+  "noAccountYet": "¿Es tu primera vez en Matjary?",
+  "outOfStock": "Sin stock",
+  "variantOutOfStockSemantics": "{label}, sin stock",
+  "@variantOutOfStockSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "password": "Contraseña",
+  "passwordHint": "Al menos 6 caracteres",
+  "phone": "Teléfono (opcional)",
+  "phoneHint": "01xxxxxxxxx",
+  "productAvailability": "Disponibilidad",
+  "productCardSemantics": "{name}, {price}",
+  "productCategory": "Categoría",
+  "productDescription": "Descripción",
+  "productDetailsTitle": "Detalles del producto",
+  "productGallerySemantics": "Imagen {current} de {total}",
+  "productInStock": "En stock: {count}",
+  "productLoadErrorTitle": "No pudimos cargar este producto",
+  "productLoading": "Cargando el producto",
+  "productLowStock": "Solo quedan {count}",
+  "productOptions": "Opciones",
+  "productRatingCount": "{count, plural, =1{1 calificación} other{{count} calificaciones}}",
+  "productSimilar": "Productos similares",
+  "productYouSave": "Ahorras {amount}",
+  "profileGuestBody": "Inicia sesión para guardar tus favoritos y tu carrito, hacer pedidos y seguirlos. Puedes seguir explorando sin una cuenta.",
+  "profileGuestTitle": "Estás en modo invitado",
+  "profileLoadError": "No pudimos cargar tu perfil.",
+  "profileLoading": "Cargando tu perfil",
+  "profileSaved": "Perfil guardado.",
+  "profileTitle": "Perfil",
+  "resetPasswordAction": "Guardar nueva contraseña",
+  "retry": "Reintentar",
+  "routeErrorBody": "Este enlace no lleva a ningún lugar de Matjary.",
+  "routeErrorTitle": "Página no encontrada",
+  "saveChanges": "Guardar cambios",
+  "searchHint": "Buscar productos",
+  "sendResetLink": "Enviar enlace",
+  "settingsTitle": "Configuración",
+  "showPassword": "Mostrar contraseña",
+  "signIn": "Iniciar sesión",
+  "signOut": "Cerrar sesión",
+  "signOutConfirmBody": "Puedes volver a iniciar sesión en cualquier momento. Tus favoritos, tu carrito y tus pedidos seguirán guardados en tu cuenta.",
+  "signOutConfirmTitle": "¿Cerrar sesión?",
+  "theme": "Tema",
+  "themeDark": "Oscuro",
+  "themeLight": "Claro",
+  "themeSystem": "Sistema",
+  "themeToggleTooltip": "Cambiar tema",
+  "validationCityRequired": "Escribe tu ciudad o zona.",
+  "validationConfirmRequired": "Repite la contraseña.",
+  "validationEmailInvalid": "Escribe una dirección de correo válida.",
+  "validationEmailRequired": "Escribe tu correo.",
+  "validationGovernorateRequired": "Elige tu gobernación.",
+  "validationNameRequired": "Escribe tu nombre.",
+  "validationPasswordRequired": "Escribe tu contraseña.",
+  "validationPasswordTooShort": "Usa al menos 6 caracteres.",
+  "validationPasswordsDoNotMatch": "Las contraseñas no coinciden.",
+  "validationPhoneInvalid": "Escribe un número de teléfono móvil egipcio válido, p. ej., 01012345678.",
+  "validationPhoneRequired": "Escribe el número de teléfono al que el repartidor pueda llamar.",
+  "validationStreetRequired": "Escribe tu dirección (calle).",
+  "wishlistBrowseProducts": "Explorar productos",
+  "wishlistCount": "{count, plural, =1{1 producto guardado} other{{count} productos guardados}}",
+  "wishlistEmptyBody": "Toca el corazón en cualquier producto para guardarlo aquí y verlo después.",
+  "wishlistEmptyTitle": "Tu lista de favoritos está vacía",
+  "wishlistLoadErrorTitle": "No pudimos cargar tus favoritos",
+  "wishlistLoading": "Cargando tus favoritos",
+  "wishlistRemove": "Quitar de favoritos",
+  "wishlistRemoved": "Quitado de tus favoritos",
+  "wishlistSave": "Guardar en favoritos",
+  "wishlistSaved": "Guardado en tus favoritos",
+  "wishlistTitle": "Favoritos",
+  "failurePaymentUnavailable": "El pago en línea no está disponible por ahora. Inténtalo de nuevo en un momento, o sal y tus artículos volverán a tu carrito.",
+  "checkoutPayCard": "Tarjeta (Visa / Mastercard)",
+  "checkoutPayCardBody": "Paga en línea de forma segura a través de Paymob.",
+  "checkoutPayWallet": "Billetera móvil",
+  "checkoutPayWalletBody": "Vodafone Cash, Orange Cash, e& money y más, a través de Paymob.",
+  "checkoutTotal": "Total",
+  "paymentOpeningTitle": "Abriendo el pago seguro…",
+  "paymentOpeningBody": "Mantén abierta la aplicación mientras carga Paymob.",
+  "paymentVerifyingTitle": "Confirmando tu pago…",
+  "paymentVerifyingBody": "Estamos verificándolo con Paymob. Esto suele tardar unos segundos.",
+  "paymentFailedTitle": "El pago no se completó",
+  "paymentFailedBody": "Tu pedido no está pagado. Inténtalo de nuevo, o sal y tus artículos volverán a tu carrito — no se te cobrará dos veces por el mismo pedido.",
+  "paymentCancelledTitle": "Pago cancelado",
+  "paymentCancelledBody": "Tu pedido no está pagado. Inténtalo de nuevo cuando quieras, o sal y tus artículos volverán a tu carrito.",
+  "paymentPendingTitle": "Seguimos confirmando tu pago",
+  "paymentPendingBody": "Paymob aún no lo ha confirmado. Vuelve a verificarlo en un momento antes de pagar otra vez, para que no se te cobre dos veces.",
+  "paymentUnavailableTitle": "Pago en línea no disponible",
+  "paymentRetry": "Reintentar",
+  "paymentCheckAgain": "Verificar de nuevo",
+  "paymentLeavePendingTitle": "El pago aún se está confirmando",
+  "paymentLeavePendingBody": "Paymob aún no ha confirmado este pago, así que salir no cancelará el pedido ni devolverá tus artículos al carrito. Si el pago se completa, tu pedido se preparará.",
+  "paymentLeaveAnyway": "Salir de todos modos",
+  "paymentStay": "Quedarme y verificar",
+  "paymentRestoringCart": "Devolviendo tus artículos a tu carrito…",
+  "failurePaymentAlreadyPaid": "Este pedido ya se pagó.",
+  "failurePaymentStillConfirming": "Tu pago aún se está confirmando. Vuelve a verificarlo en un momento.",
+  "paymentPaidBody": "Tu pago de {amount} está confirmado. Prepararemos tu pedido de inmediato.",
+  "@paymentPaidBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersTitle": "Mis pedidos",
+  "ordersLoading": "Cargando tus pedidos",
+  "ordersEmptyTitle": "Aún no tienes pedidos",
+  "ordersEmptyBody": "Haz tu primer pedido y aparecerá aquí, listo para seguirlo hasta que llegue.",
+  "ordersLoadErrorTitle": "No pudimos cargar tus pedidos",
+  "ordersTrack": "Seguir el pedido",
+  "ordersViewDetails": "Ver detalles del pedido",
+  "orderPlacedOn": "Pedido realizado: {date}",
+  "@orderPlacedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStatusPending": "Esperando confirmación",
+  "orderStatusConfirmed": "Confirmado",
+  "orderStatusPreparing": "En preparación",
+  "orderStatusShipped": "En camino",
+  "orderStatusDelivered": "Entregado",
+  "orderStatusCancelled": "Cancelado",
+  "orderPaymentCard": "Tarjeta",
+  "orderPaymentWallet": "Billetera móvil",
+  "orderPaymentStatusPending": "Pago pendiente",
+  "orderPaymentStatusPaid": "Pagado",
+  "orderPaymentStatusFailed": "Pago fallido",
+  "orderPaymentStatusCancelled": "Pago cancelado",
+  "orderPaymentStatusRefunded": "Reembolsado",
+  "orderDetailsTitle": "Detalles del pedido",
+  "orderDetailsLoading": "Cargando los detalles del pedido",
+  "orderNotFoundTitle": "No se encontró este pedido",
+  "orderNotFoundBody": "Puede pertenecer a otra cuenta o el enlace puede ser incorrecto. Vuelve a tus pedidos y elige uno desde ahí.",
+  "orderTimelineTitle": "Estado del pedido",
+  "orderItemsTitle": "Artículos del pedido",
+  "orderPromoApplied": "Código promocional {code}",
+  "@orderPromoApplied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDeliveryNotes": "Notas de entrega: {notes}",
+  "@orderDeliveryNotes": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancelledBanner": "Este pedido se canceló y sus artículos volvieron al stock.",
+  "orderDeliveredBanner": "Tu pedido llegó. ¡Disfruta tu compra!",
+  "orderCancelButton": "Cancelar pedido",
+  "orderCancelConfirmTitle": "¿Cancelar este pedido?",
+  "orderCancelConfirmBody": "El pedido aún no está confirmado, así que al cancelarlo sus artículos volverán al stock y no se te cobrará nada.",
+  "orderKeepButton": "Mantener pedido",
+  "orderCancelledSuccess": "Tu pedido se canceló.",
+  "orderTrackingTitle": "Seguimiento de la entrega",
+  "orderCourierName": "Repartidor: {name}",
+  "@orderCourierName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCourierPhone": "Teléfono del repartidor: {phone}",
+  "@orderCourierPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "orderEta": "Llegada estimada: {time}",
+  "@orderEta": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTrackingWaiting": "Aún no se asignó un repartidor. Cuando el pedido se esté preparando, su ubicación aparecerá aquí en el mapa.",
+  "orderTrackingNoPin": "No tenemos un marcador para esta dirección de entrega, así que no podemos mostrar el mapa. El estado del pedido de arriba seguirá actualizándose en vivo.",
+  "orderDeliveryPin": "Ubicación de entrega",
+  "orderCourierPin": "Ubicación del repartidor",
+  "orderSimulateButton": "Probar la simulación de entrega",
+  "orderSimulateBody": "Esta es una simulación de repartidor de demostración: el pedido se confirma y se prepara, y el repartidor se mueve en el mapa hasta llegar a ti.",
+  "orderSimulateStop": "Detener simulación",
+  "orderSimulating": "Simulando… el repartidor se está moviendo",
+  "profileOrders": "Mis pedidos",
+  "profileOrdersBody": "Sigue tus pedidos y la entrega en vivo",
+  "failureOrderNotCancellable": "Este pedido no se puede cancelar ahora porque ya se confirmó o se está preparando.",
+  "failureSimulationUnavailable": "La simulación de entrega no está disponible para este pedido por ahora.",
+  "profileAddresses": "Mis direcciones",
+  "profileAddressesBody": "Tus direcciones de entrega guardadas",
+  "addressesEmptyTitle": "Aún no tienes direcciones guardadas",
+  "addressesLoading": "Cargando tus direcciones",
+  "addressesEmptyBody": "Agrega tu primera dirección de entrega y finalizar la compra será más rápido la próxima vez.",
+  "addressesAdd": "Agregar dirección",
+  "addressesEdit": "Editar dirección",
+  "addressDiscardTitle": "¿Salir sin guardar?",
+  "addressDiscardBody": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
+  "addressDiscardConfirm": "Salir sin guardar",
+  "addressDiscardStay": "Seguir editando",
+  "addressesDelete": "Eliminar dirección",
+  "addressesDeleteConfirmTitle": "¿Eliminar esta dirección?",
+  "addressesDeleteConfirmBody": "Esta dirección se eliminará de tu cuenta. Los pedidos anteriores conservarán sus datos de entrega.",
+  "addressesDefault": "Predeterminada",
+  "addressesSetDefault": "Establecer como predeterminada",
+  "addressesMakeDefault": "Usar como mi dirección predeterminada",
+  "addressesSaved": "Dirección guardada.",
+  "addressesDeleted": "Dirección eliminada.",
+  "addressesDefaultUpdated": "Dirección predeterminada actualizada.",
+  "addressesLoadErrorTitle": "No pudimos cargar tus direcciones",
+  "addressLabel": "Etiqueta de dirección (opcional)",
+  "addressLabelHint": "p. ej., Casa, Trabajo",
+  "checkoutSavedAddresses": "Direcciones guardadas",
+  "checkoutUseNewAddress": "Agregar una dirección nueva",
+  "checkoutAddressFromProfile": "El nombre y el teléfono vienen de los datos de tu cuenta.",
+  "profileEmailHint": "Tu correo no se puede cambiar aquí.",
+  "edit": "Editar",
+  "delete": "Eliminar"
+}

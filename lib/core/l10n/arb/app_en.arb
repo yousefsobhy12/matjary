@@ -277,6 +277,7 @@
   "language": "Language",
   "languageArabic": "العربية",
   "languageEnglish": "English",
+  "languageSpanish": "Español",
   "languageToggleTooltip": "Switch language",
   "navCart": "Cart",
   "navTabWithCount": "{label}, {count}",

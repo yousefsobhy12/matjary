@@ -206,6 +206,7 @@
   "language": "اللغة",
   "languageArabic": "العربية",
   "languageEnglish": "English",
+  "languageSpanish": "Español",
   "languageToggleTooltip": "تبديل اللغة",
   "navCart": "السلة",
   "navTabWithCount": "{label}، {count}",

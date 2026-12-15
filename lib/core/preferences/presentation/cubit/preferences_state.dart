@@ -23,6 +23,7 @@ class PreferencesState extends Equatable {
   Locale get locale => switch (language) {
     AppLanguage.arabic => const Locale('ar'),
     AppLanguage.english => const Locale('en'),
+    AppLanguage.spanish => const Locale('es'),
   };
 
   ThemeMode get themeMode => switch (preferences.themeMode) {

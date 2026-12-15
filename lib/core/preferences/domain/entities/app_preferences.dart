@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 // The names of these values are stored on the user's phone: never rename one.
 
-enum AppLanguage { arabic, english }
+enum AppLanguage { arabic, english, spanish }
 
 enum AppThemeMode { system, light, dark }
 

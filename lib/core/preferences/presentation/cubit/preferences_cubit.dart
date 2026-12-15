@@ -15,8 +15,11 @@ class PreferencesCubit extends Cubit<PreferencesState> {
 
   /// Arabic is the fallback for a language the app does not have: the
   /// store's first audience is Arabic-speaking.
-  static AppLanguage languageOf(Locale locale) =>
-      locale.languageCode == 'en' ? AppLanguage.english : AppLanguage.arabic;
+  static AppLanguage languageOf(Locale locale) => switch (locale.languageCode) {
+    'en' => AppLanguage.english,
+    'es' => AppLanguage.spanish,
+    _ => AppLanguage.arabic,
+  };
 
   /// Called once before the first frame. If reading fails the app opens
   /// with the defaults: a broken setting must not keep the user out.
@@ -39,12 +42,13 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     () => _repository.saveLanguage(language),
   );
 
-  /// The other language, for the quick toggle in the app bar.
-  Future<void> toggleLanguage() => setLanguage(
-    state.language == AppLanguage.arabic
-        ? AppLanguage.english
-        : AppLanguage.arabic,
-  );
+  /// Cycles Arabic -> English -> Spanish, for the quick toggle
+  /// in the app bar.
+  Future<void> toggleLanguage() => setLanguage(switch (state.language) {
+    AppLanguage.arabic => AppLanguage.english,
+    AppLanguage.english => AppLanguage.spanish,
+    AppLanguage.spanish => AppLanguage.arabic,
+  });
 
   Future<void> setThemeMode(AppThemeMode themeMode) => _change(
     state.preferences.copyWith(themeMode: themeMode),
