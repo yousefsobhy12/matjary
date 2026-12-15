@@ -393,6 +393,148 @@ void main() {
     expect(checkoutRepository.lastPlacedAddressId, 'addr-alex');
   });
 
+  testWidgets('editing a saved address updates its row and the fee', (
+    tester,
+  ) async {
+    await setUpSignedIn(
+      addresses: const [
+        DeliveryAddress(
+          id: 'addr-home',
+          label: 'Home',
+          isDefault: true,
+          recipientName: 'Demo Customer',
+          phone: '01012345678',
+          governorateCode: 'cairo',
+          city: 'Nasr City',
+          street: 'Abbas El Akkad',
+          latitude: 30.0511,
+          longitude: 31.3656,
+        ),
+        DeliveryAddress(
+          id: 'addr-alex',
+          label: 'Parents',
+          recipientName: 'Demo Customer',
+          phone: '01012345678',
+          governorateCode: 'alexandria',
+          city: 'Smouha',
+          street: 'Victor Emmanuel',
+          latitude: 31.2156,
+          longitude: 29.9553,
+        ),
+      ],
+    );
+    await pumpPage(tester, nestedShell: true);
+
+    // Every saved card carries its own edit button with a
+    // full 48dp target, separate from the select tap.
+    expect(find.byTooltip('Edit address'), findsNWidgets(2));
+    final editSize = tester.getSize(find.byTooltip('Edit address').first);
+    expect(editSize.width, greaterThanOrEqualTo(48));
+    expect(editSize.height, greaterThanOrEqualTo(48));
+    // Cairo shipping while Home is the selected default.
+    expect(find.text('55,050 EGP'), findsWidgets);
+
+    await tester.tap(find.byTooltip('Edit address').first);
+    await tester.pumpAndSettle();
+
+    // The shared form opens pre-filled with the address.
+    expect(find.text('Edit address'), findsOneWidget);
+    expect(find.text('Nasr City'), findsOneWidget);
+    expect(find.text('Abbas El Akkad'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'City / area'),
+      'Heliopolis',
+    );
+    await tester.tap(find.text('Cairo · 50 EGP'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alexandria · 65 EGP').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save changes'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Back at checkout: the same row was updated (still the
+    // default, still two addresses), it is the selected one,
+    // and the shipping fee followed the new governorate.
+    expect(find.text('Address saved.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Heliopolis'), findsOneWidget);
+    expect(find.text('55,065 EGP'), findsWidgets);
+    expect(checkoutRepository.addresses, hasLength(2));
+    final edited = checkoutRepository.addresses
+        .where((a) => a.id == 'addr-home')
+        .single;
+    expect(edited.city, 'Heliopolis');
+    expect(edited.governorateCode, 'alexandria');
+    expect(edited.isDefault, isTrue);
+    expect(checkoutCubit.state.selectedAddressId, 'addr-home');
+  });
+
+  testWidgets('backing out of the address editor changes nothing', (
+    tester,
+  ) async {
+    await setUpSignedIn(
+      addresses: const [
+        DeliveryAddress(
+          id: 'addr-home',
+          label: 'Home',
+          isDefault: true,
+          recipientName: 'Demo Customer',
+          phone: '01012345678',
+          governorateCode: 'cairo',
+          city: 'Nasr City',
+          street: 'Abbas El Akkad',
+          latitude: 30.0511,
+          longitude: 31.3656,
+        ),
+        DeliveryAddress(
+          id: 'addr-alex',
+          label: 'Parents',
+          recipientName: 'Demo Customer',
+          phone: '01012345678',
+          governorateCode: 'alexandria',
+          city: 'Smouha',
+          street: 'Victor Emmanuel',
+          latitude: 31.2156,
+          longitude: 29.9553,
+        ),
+      ],
+    );
+    await pumpPage(tester, nestedShell: true);
+
+    // Edit the non-selected address, change it, then leave
+    // without saving: the selection, fee and row stay put.
+    await tester.tap(find.byTooltip('Edit address').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'City / area'),
+      'Changed City',
+    );
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Smouha'), findsOneWidget);
+    expect(find.textContaining('Changed City'), findsNothing);
+    expect(find.text('55,050 EGP'), findsWidgets);
+    expect(checkoutCubit.state.selectedAddressId, 'addr-home');
+    expect(checkoutRepository.saveCalls, 0);
+  });
+
+  testWidgets('address edit button in Arabic at large text scale', (
+    tester,
+  ) async {
+    await setUpSignedIn(savedAddress: FakeCheckoutRepository.sampleAddress);
+    await pumpPage(tester, locale: const Locale('ar'), textScale: 1.5);
+
+    expect(find.byTooltip('تعديل العنوان'), findsOneWidget);
+    await tester.tap(find.byTooltip('تعديل العنوان'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تعديل العنوان'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('adding a new address at checkout keeps the saved ones', (
     tester,
   ) async {

@@ -167,6 +167,56 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     emit(state.copyWith(addingNewAddress: true, pinDropped: false));
   }
 
+  /// Saves an edit of a saved address from the checkout
+  /// picker. The address carries its row id, so the same row
+  /// is updated — never a new one — and it stays (or becomes)
+  /// the default exactly as the form's toggle said. On
+  /// success the edited address is the selected one and the
+  /// shipping fee and pin follow it; on failure nothing in
+  /// the picker changes. Returns null on success, or the
+  /// failure to show over the editor.
+  Future<Failure?> updateSavedAddress(DeliveryAddress address) {
+    if (state.placing || state.status != CheckoutStatus.ready) {
+      return Future.value();
+    }
+    return _repository.saveAddress(address).then((result) {
+      if (isClosed) return null;
+      return result.fold((failure) => failure, (saved) {
+        emit(_withSavedAddress(saved));
+        return null;
+      });
+    });
+  }
+
+  /// The picker state with [saved] applied: the row replaces
+  /// its old copy (clearing the old default when it became
+  /// the default), the list stays default-first, and the
+  /// saved address is selected with its governorate and pin.
+  CheckoutState _withSavedAddress(DeliveryAddress saved) {
+    return state.copyWith(
+      addresses: [
+        for (final address in state.addresses)
+          if (address.id != saved.id)
+            if (saved.isDefault)
+              address.copyWith(isDefault: false)
+            else
+              address,
+        saved,
+      ]..sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0)),
+      selectedAddressId: saved.id,
+      addingNewAddress: false,
+      governorateCode:
+          state.rates.any(
+            (rate) => rate.governorateCode == saved.governorateCode,
+          )
+          ? saved.governorateCode
+          : state.governorateCode,
+      latitude: saved.latitude,
+      longitude: saved.longitude,
+      pinDropped: saved.hasPin,
+    );
+  }
+
   /// Picks the delivery governorate; the shipping fee and the
   /// payable total follow it.
   void selectGovernorate(String governorateCode) {
@@ -223,21 +273,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     // Keep the saved row in state: if placing fails, the retry
     // reuses this address instead of inserting another, and a
     // new address joins the picker as the selected one.
-    emit(
-      state.copyWith(
-        addresses: [
-          for (final address in state.addresses)
-            if (address.id != saved.id)
-              if (saved.isDefault)
-                address.copyWith(isDefault: false)
-              else
-                address,
-          saved,
-        ]..sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0)),
-        selectedAddressId: saved.id,
-        addingNewAddress: false,
-      ),
-    );
+    emit(_withSavedAddress(saved));
 
     final promoCode = _cartCubit.state.promo?.code;
     final payable = state.totalsFor(_cartCubit.state.totals).total;

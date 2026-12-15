@@ -21,6 +21,7 @@ import 'package:matjary/features/checkout/domain/entities/checkout.dart';
 import 'package:matjary/features/checkout/domain/services/current_location_service.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_cubit.dart';
 import 'package:matjary/features/checkout/presentation/cubit/checkout_state.dart';
+import 'package:matjary/features/checkout/presentation/pages/checkout_address_edit_page.dart';
 import 'package:matjary/features/checkout/presentation/widgets/address_card.dart';
 import 'package:matjary/features/checkout/presentation/widgets/address_form.dart';
 import 'package:matjary/features/checkout/presentation/widgets/address_map_picker.dart';
@@ -383,7 +384,8 @@ class _CheckoutForm extends StatelessWidget {
 }
 
 /// The address choice: saved addresses as selectable cards
-/// (default pre-selected) plus "add a new address", which
+/// (default pre-selected, each with an edit button that
+/// updates the same saved row) plus "add a new address", which
 /// opens the shared address form pre-filled with the account's
 /// name and phone. A saved address without a pin asks for one
 /// on the map before the order can be placed.
@@ -399,6 +401,36 @@ class _AddressSection extends StatelessWidget {
   final GlobalKey<AddressFormState> addressFormKey;
   final AddressMapPickerBuilder mapPickerBuilder;
   final CurrentLocationService locationService;
+
+  /// Opens the editor for one saved address. Saving updates
+  /// the same row and selects it (the cubit follows its
+  /// governorate fee); backing out changes nothing.
+  Future<void> _editAddress(
+    BuildContext context,
+    DeliveryAddress address,
+  ) async {
+    final cubit = context.read<CheckoutCubit>();
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => BlocProvider.value(
+          value: cubit,
+          child: CheckoutAddressEditPage(
+            address: address,
+            rates: state.rates,
+            mapPickerBuilder: mapPickerBuilder,
+            locationService: locationService,
+          ),
+        ),
+      ),
+    );
+    if (saved == true && context.mounted) {
+      showAppSnackBar(
+        context,
+        message: context.l10n.addressesSaved,
+        kind: AppSnackBarKind.success,
+      );
+    }
+  }
 
   String _governorateName(BuildContext context, DeliveryAddress address) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
@@ -443,6 +475,9 @@ class _AddressSection extends StatelessWidget {
                   : () => context.read<CheckoutCubit>().selectAddress(
                       address.id!,
                     ),
+              onEdit: state.placing || address.id == null
+                  ? null
+                  : () => unawaited(_editAddress(context, address)),
             ),
             const SizedBox(height: AppSpacing.s12),
           ],

@@ -8,14 +8,16 @@ import 'package:matjary/features/checkout/domain/entities/checkout.dart';
 /// One saved address as a card: its label (or recipient), the
 /// default badge, and the delivery lines. Shared by the
 /// checkout picker (where [selected] draws the primary border
-/// and check, like the payment methods) and the profile
-/// address book (where [actions] carries edit/delete/default).
+/// and check, like the payment methods, and [onEdit] adds an
+/// edit button beside the check) and the profile address book
+/// (where [actions] carries edit/delete/default).
 class AddressCard extends StatelessWidget {
   const new({
     required this.address,
     required this.governorateName,
     this.selected = false,
     this.onTap,
+    this.onEdit,
     this.actions,
     this.recipientName,
     this.phone,
@@ -30,6 +32,10 @@ class AddressCard extends StatelessWidget {
 
   final bool selected;
   final VoidCallback? onTap;
+
+  /// Opens the address editor (checkout picker only). Its tap
+  /// is separate from [onTap], so editing never just selects.
+  final VoidCallback? onEdit;
 
   /// Trailing actions (address book only).
   final Widget? actions;
@@ -151,25 +157,56 @@ class AddressCard extends StatelessWidget {
               selected ? Icons.check_circle : Icons.radio_button_unchecked,
               color: selected ? colors.textAccent : colors.textSecondary,
             ),
+            // Space for the edit button, which overlays this
+            // spot outside the card's semantics node (below).
+            if (onEdit != null) const SizedBox(width: 48, height: 48),
           ],
         ],
       ),
     );
 
     if (onTap == null) return content;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: title,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: InkWell(
+    // The edit button sits outside the card's semantics node,
+    // like the wishlist heart on product cards: inside
+    // ExcludeSemantics it would be unreachable for screen
+    // readers, and merged into the card node it could not be
+    // activated separately. It overlays the 48dp space the
+    // content reserves beside the check icon (card padding
+    // 16 from the top and end edges), so its tap never falls
+    // through to selecting the card.
+    return Stack(
+      children: [
+        Semantics(
+          container: true,
+          button: true,
+          selected: selected,
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: content,
+          label: title,
+          child: ExcludeSemantics(
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                child: content,
+              ),
+            ),
+          ),
         ),
-      ),
+        if (onEdit != null)
+          PositionedDirectional(
+            top: AppSpacing.s16,
+            end: AppSpacing.s16,
+            child: IconButton(
+              tooltip: l10n.addressesEdit,
+              onPressed: onEdit,
+              // A full 48dp target, like the map buttons.
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(Icons.edit_outlined),
+            ),
+          ),
+      ],
     );
   }
 }
