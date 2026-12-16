@@ -1,5 +1,5 @@
 name: matjary
-description: "Matjary - an Arabic/English e-commerce app built with Flutter and Supabase."
+description: "Matjary - an Arabic/English/Spanish e-commerce app built with Flutter and Supabase."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
